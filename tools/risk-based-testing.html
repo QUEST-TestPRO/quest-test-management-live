@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TestPRO | Risk-Based Testing (RBT) Register &amp; TestPRO Quality Characteristics Matrix</title>
+<!-- Google Fonts with graceful offline system fallbacks -->
+<style>
+    :root {
+      --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --tp-navy-950: #07111f;
+      --tp-navy-900: #0b192c;
+      --tp-navy-800: #132743;
+      --tp-navy-700: #1e3a5f;
+      --tp-orange-600: #ea580c;
+      --tp-orange-500: #f97316;
+      --tp-orange-100: #ffedd5;
+      --tp-orange-50: #fff7ed;
+      --tp-blue-600: #0284c7;
+      --tp-blue-50: #f0f9ff;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --risk-c-bg: #dc2626;
+      --risk-c-soft: #fef2f2;
+      --risk-c-border: #fecaca;
+      --risk-h-bg: #f97316;
+      --risk-h-soft: #fff7ed;
+      --risk-h-border: #fed7aa;
+      --risk-m-bg: #eab308;
+      --risk-m-soft: #fefce8;
+      --risk-m-border: #fef08a;
+      --risk-l-bg: #16a34a;
+      --risk-l-soft: #f0fdf4;
+      --risk-l-border: #bbf7d0;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 4px 20px -2px rgba(11, 25, 44, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .brand-logo, .wf-title, .card-title, .kpi-val, .m-score, .guide-char-name {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    /* Header - www.testproeg.com Identity */
+    header {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 55%, var(--tp-navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--tp-orange-500);
+      box-shadow: 0 4px 16px rgba(7, 17, 31, 0.22);
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-logo {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      font-weight: 800;
+      font-size: 1.38rem;
+      padding: 7px 15px;
+      border-radius: 10px;
+      letter-spacing: -0.03em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .brand-logo span {
+      color: var(--tp-orange-500);
+    }
+
+    .header-titles h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .header-titles p {
+      font-size: 0.83rem;
+      color: var(--slate-300);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding-top: 10px;
+      box-shadow: 0 1px 4px rgba(11, 25, 44, 0.04);
+    }
+
+    .tabs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+      font-family: var(--font-display);
+      letter-spacing: -0.01em;
+    }
+
+    .tab-btn:hover {
+      color: var(--tp-navy-900);
+      background: var(--slate-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn.active {
+      color: var(--tp-orange-600);
+      border-bottom-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-weight: 700;
+      font-family: var(--font-body);
+    }
+
+    .tab-btn.active .tab-pill {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--font-display);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-orange {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.32);
+    }
+    .btn-orange:hover:not(:disabled) {
+      background: var(--tp-orange-600);
+    }
+
+    .btn-navy {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+    }
+    .btn-navy:hover:not(:disabled) {
+      background: var(--tp-navy-700);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--slate-100);
+      border-color: var(--slate-400);
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-header:hover {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: var(--tp-orange-500);
+    }
+
+    .btn-danger-soft {
+      background: var(--risk-c-soft);
+      color: var(--risk-c-bg);
+      border-color: var(--risk-c-border);
+    }
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      padding: 22px 0 36px;
+    }
+
+    /* 4-Step RBT Workflow Banner (VOC -> CTQ -> CTC -> RMA) */
+    .workflow-banner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .workflow-banner {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .workflow-banner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wf-step {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-top: 4px solid var(--tp-navy-800);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .wf-step.accent {
+      border-top-color: var(--tp-orange-500);
+    }
+
+    .wf-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .wf-title {
+      font-size: 0.87rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+    }
+
+    .wf-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+      border: 1px solid var(--tp-orange-100);
+      letter-spacing: 0.02em;
+    }
+
+    .wf-desc {
+      font-size: 0.78rem;
+      color: var(--slate-600);
+    }
+
+    /* Top Layout: Form + Matrix & Analytics */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 1120px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      min-width: 26px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--tp-navy-900);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-label span.hint {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--tp-orange-600);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--tp-navy-900);
+      background: #ffffff;
+      font-family: var(--font-body);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--tp-orange-500);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Live RPN Preview Strip */
+    .rpn-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      margin-bottom: 14px;
+    }
+
+    .rpn-formula {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--tp-navy-800);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Risk Level Pills */
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .lvl-C { background: var(--risk-c-bg); color: #ffffff; }
+    .lvl-H { background: var(--risk-h-bg); color: #ffffff; }
+    .lvl-M { background: var(--risk-m-bg); color: var(--tp-navy-950); }
+    .lvl-L { background: var(--risk-l-bg); color: #ffffff; }
+
+    /* Right Side: RPN Matrix + Analytics */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 3x3 RPN Matrix Table */
+    .matrix-wrapper {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      text-align: center;
+    }
+
+    .matrix-axis-y {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding-right: 2px;
+    }
+
+    .matrix-axis-x {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding-top: 4px;
+    }
+
+    .matrix-hdr {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      padding: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix-cell {
+      height: 64px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+      border: 2px solid transparent;
+      user-select: none;
+    }
+
+    .matrix-cell:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .matrix-cell.active-filter {
+      border-color: var(--tp-navy-950);
+      box-shadow: 0 0 0 3px rgba(11, 25, 44, 0.25);
+    }
+
+    .m-score {
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-count {
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-top: 3px;
+      opacity: 0.94;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-C { background: var(--risk-c-bg); color: #ffffff; }
+    .cell-H { background: var(--risk-h-bg); color: #ffffff; }
+    .cell-M { background: var(--risk-m-bg); color: var(--tp-navy-950); }
+    .cell-L { background: var(--risk-l-bg); color: #ffffff; }
+
+    .matrix-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Summary Cards & Breakdown Tables */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 3px;
+    }
+
+    /* ISO 25010 FIRM SPFSC Grid */
+    .iso-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .iso-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .iso-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-200);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .iso-chip:hover {
+      border-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+    }
+
+    .iso-chip.active-filter {
+      border-color: var(--tp-orange-500);
+      background: var(--tp-orange-100);
+    }
+
+    .iso-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--tp-orange-600);
+      background: var(--tp-orange-50);
+      border: 1px solid var(--tp-orange-100);
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 6px;
+      display: inline-block;
+    }
+
+    .iso-name {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--tp-navy-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .iso-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--tp-navy-900);
+      background: var(--slate-100);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Risk Register Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+    }
+
+    table.register-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    table.register-table thead {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+    }
+
+    table.register-table th {
+      padding: 11px 12px;
+      font-family: var(--font-display);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      border-bottom: 3px solid var(--tp-orange-500);
+    }
+
+    table.register-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--slate-100);
+      vertical-align: middle;
+    }
+
+    table.register-table tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+
+    .st-mitigated {
+      background: var(--risk-l-soft);
+      color: #15803d;
+      border-color: var(--risk-l-border);
+    }
+
+    .st-not {
+      background: var(--risk-h-soft);
+      color: var(--tp-orange-600);
+      border-color: var(--risk-h-border);
+    }
+
+    .st-unmitigated {
+      background: var(--risk-c-soft);
+      color: var(--risk-c-bg);
+      border-color: var(--risk-c-border);
+    }
+
+    .action-icon-btn {
+      background: transparent;
+      border: 1px solid var(--slate-200);
+      color: var(--slate-600);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-body);
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .action-icon-btn:hover {
+      background: var(--slate-100);
+      color: var(--tp-navy-900);
+    }
+
+    .action-icon-btn.del:hover {
+      background: var(--risk-c-soft);
+      color: var(--risk-c-bg);
+      border-color: var(--risk-c-border);
+    }
+
+    /* =====================================================================
+     * TAB 2: TestPRO Quality Characteristics GUIDELINE & EXAMPLES STYLES
+     * ===================================================================== */
+    .guide-toolbar {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .guide-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .guide-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .guide-pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: var(--font-display);
+      letter-spacing: -0.01em;
+    }
+
+    .guide-pill-btn:hover {
+      border-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+    }
+
+    .guide-pill-btn.active {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      border-color: var(--tp-navy-900);
+    }
+
+    .guide-search-box {
+      min-width: 270px;
+      flex: 0 1 340px;
+    }
+
+    .guide-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .guide-char-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      border-left: 5px solid var(--tp-orange-500);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .guide-char-header {
+      background: linear-gradient(to right, var(--tp-navy-900), var(--tp-navy-800));
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .guide-char-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .guide-big-code {
+      font-family: var(--font-mono);
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 4px 11px;
+      border-radius: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .guide-char-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .guide-char-def {
+      padding: 12px 20px;
+      background: var(--tp-orange-50);
+      border-bottom: 1px solid var(--tp-orange-100);
+      font-size: 0.87rem;
+      color: var(--tp-navy-900);
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    .guide-char-def strong {
+      color: var(--tp-orange-600);
+      font-weight: 700;
+    }
+
+    table.guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    table.guide-table th {
+      background: var(--slate-100);
+      color: var(--tp-navy-900);
+      padding: 10px 18px;
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    table.guide-table td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--slate-100);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    table.guide-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.guide-table tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    .subchar-badge {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--tp-navy-900);
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.81rem;
+      white-space: nowrap;
+    }
+
+    .example-box {
+      background: var(--tp-blue-50);
+      border-left: 3px solid var(--tp-blue-600);
+      padding: 7px 11px;
+      border-radius: 5px;
+      color: var(--slate-800);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .cross-note {
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 5px;
+      background: var(--tp-orange-50);
+      border-left: 3px solid var(--tp-orange-500);
+      font-size: 0.78rem;
+      color: var(--tp-navy-900);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--tp-orange-500);
+      box-shadow: 0 10px 25px rgba(7, 17, 31, 0.28);
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--tp-navy-950);
+      color: var(--slate-300);
+      border-top: 3px solid var(--tp-orange-500);
+      padding: 15px 0;
+      font-size: 0.8rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+  
+    .brand-logo-image { width: 176px; min-width: 150px; padding: 5px 8px; background: #ffffff; border-radius: 9px; box-shadow: 0 3px 10px rgba(0,0,0,.22); }
+    .brand-logo-image img { display: block; width: 100%; height: auto; }
+  
+/* QUEST standard header — aligned with State Transition Workbench */
+header { background:#fff !important; border-bottom:1px solid var(--line, #d9e1eb) !important; padding:14px 22px !important; display:flex; align-items:center; gap:14px; }
+header .container.header-inner { width:100%; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+header .brand-group { display:flex; align-items:center; gap:14px; min-width:0; }
+header .brand-logo-image { display:flex; align-items:center; flex:0 0 auto; }
+header .brand-logo-image img { display:block; width:210px; max-width:32vw; height:auto; object-fit:contain; }
+header .header-titles, header .headcopy { border-left:1px solid var(--line, #d9e1eb); padding-left:15px; min-width:0; }
+header .header-titles h1, header .headcopy h1, header h1 { font-size:21px; line-height:1.25; margin:0; color:var(--navy, #17365d); }
+header .header-titles p, header .headcopy p, header p { margin:2px 0 0; color:var(--muted, #66758a); }
+header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:7px; }
+@media(max-width:760px){ header { padding:10px 12px !important; align-items:flex-start; } header .container.header-inner { flex-wrap:wrap; } header .brand-group { align-items:flex-start; } header .brand-logo-image img { width:125px; max-width:30vw; } header .header-titles, header .headcopy { padding-left:10px; } header .header-titles h1, header .headcopy h1, header h1 { font-size:18px; } header .header-actions { justify-content:flex-start; width:100%; padding-left:0; } }
+
+/* QUEST master header — matched to the State Transition page */
+.quest-master-header{background:#fff;border-bottom:1px solid var(--line,#d9e1eb);padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid var(--line,#d9e1eb);padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:var(--navy,#17365d);font-weight:700}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:var(--muted,#66758a);font-size:14px}
+.quest-master-header .header-actions,.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .header-actions,.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+</style>
+<!-- Header -->
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>Risk-Based Testing (RBT) Register &amp; TestPRO Quality Characteristics Matrix</h1><p>TestPRO Workshop Tool — Quality Characteristics (FIRM SPFSC) &amp; RPN Assessment</p></div><div class="quest-master-actions">
+<button class="btn btn-header" id="btnLoadSampleSet" type="button">
+          Sample Risk Register Preset
+        </button>
+<button class="btn btn-orange" id="btnSaveOffline" type="button">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="16">
+<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+          Save Tool (.html)
+        </button>
+<span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../management-dashboard.html">← Project Dashboard</a><a class="quest-header-link" href="../index.html">QUEST Home</a></div></header>
+<!-- Navigation Tabs -->
+<nav class="tabs-bar">
+<div class="container tabs-list">
+<button class="tab-btn active" data-tab="tabRbtRegister" type="button">
+<span>1. RBT Register &amp; RPN Matrix</span>
+<span class="tab-pill">Interactive Workspace</span>
+</button>
+<button class="tab-btn" data-tab="tabIsoGuide" type="button">
+<span>2. TestPRO Quality Characteristics Guideline &amp; Examples</span>
+<span class="tab-pill">FIRM SPFSC Reference</span>
+</button>
+</div>
+</nav>
+<main class="container">
+<!-- ===================================================================== -->
+<!-- TAB 1: RBT REGISTER & RPN MATRIX                                      -->
+<!-- ===================================================================== -->
+<section class="tab-panel active" id="tabRbtRegister">
+<!-- 4-Step RBT Methodology Strip (VOC -> CTQ -> CTC -> RMA) -->
+<div class="workflow-banner">
+<div class="wf-step">
+<div class="wf-top">
+<span class="wf-title">1-Risk Item</span>
+<span class="wf-tag">VOC</span>
+</div>
+<div class="wf-desc">Voice of Customer / Stakeholder failure scenario or quality risk item.</div>
+</div>
+<div class="wf-step accent">
+<div class="wf-top">
+<span class="wf-title">2-Risk Category</span>
+<span class="wf-tag">CTQ · FIRM SPFSC</span>
+</div>
+<div class="wf-desc">Critical to Quality classification per TestPRO Quality Characteristics.</div>
+</div>
+<div class="wf-step">
+<div class="wf-top">
+<span class="wf-title">3-RPN (Weight &amp; Mapping)</span>
+<span class="wf-tag">CTC · P × I</span>
+</div>
+<div class="wf-desc">Critical to Control: Probability (1–3) × Impact (1–3) mapped to C, H, M, L.</div>
+</div>
+<div class="wf-step accent">
+<div class="wf-top">
+<span class="wf-title">4-RMA &amp; Status</span>
+<span class="wf-tag">MITIGATION</span>
+</div>
+<div class="wf-desc">Risk Mitigation Action (testing depth/technique) &amp; tracking status.</div>
+</div>
+</div>
+<!-- Top Workspace: Risk Entry Form + RPN Matrix & ISO 25010 Dashboard -->
+<div class="top-grid">
+<!-- Left: Add / Edit Risk Form -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">+</span> <span id="formHeading">Add Quality Risk Item</span></h2>
+<p class="card-subtitle">Classify risk by TestPRO Quality Characteristics (FIRM SPFSC) and compute RPN.</p>
+</div>
+</div>
+<form id="riskForm">
+<input id="editRiskId" type="hidden" value=""/>
+<!-- 1-Risk Item (VOC) -->
+<div class="form-group">
+<label class="form-label" for="inputRiskItem">
+                1-Risk Item (VOC)
+                <span class="hint">Required</span>
+</label>
+<input id="inputRiskItem" placeholder="e.g., Can't Login, Arabic RTL Overlap, Contact List PII..." required="" type="text"/>
+</div>
+<!-- 2-Risk Category (ISO 25010 FIRM SPFSC) & Sub-Charac -->
+<div class="row-2">
+<div class="form-group">
+<label class="form-label" for="selectCategory">
+                  2-Risk Category
+                  <span class="hint">FIRM SPFSC</span>
+</label>
+<select id="selectCategory">
+<option value="F">F — Functional Suitability</option>
+<option value="I">I — Interaction Capability</option>
+<option value="R">R — Reliability</option>
+<option value="M">M — Maintainability</option>
+<option value="S">S — Safety</option>
+<option value="P">P — Performance Efficiency</option>
+<option value="Fx">Fx — Flexibility</option>
+<option value="Sc">Sc — Security</option>
+<option value="C">C — Compatibility</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label" for="selectSubChar">
+                  Sub-Charac
+                  <span class="hint">ISO 25010</span>
+</label>
+<select id="selectSubChar">
+<!-- Dynamically populated -->
+</select>
+</div>
+</div>
+<!-- 3-RPN: Probability & Impact -->
+<div class="row-2">
+<div class="form-group">
+<label class="form-label" for="selectProb">Probability (1–3)</label>
+<select id="selectProb">
+<option value="3">3 — High (Likely)</option>
+<option value="2">2 — Medium (Possible)</option>
+<option value="1">1 — Low (Rare)</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label" for="selectImpact">Impact (1–3)</label>
+<select id="selectImpact">
+<option value="3">3 — High (Severe)</option>
+<option value="2">2 — Medium (Moderate)</option>
+<option value="1">1 — Low (Minor)</option>
+</select>
+</div>
+</div>
+<!-- Live RPN Preview -->
+<div class="rpn-preview-bar">
+<span class="rpn-formula" id="liveRpnText">3-RPN Weight: 3 × 3 = 9</span>
+<span class="level-badge lvl-C" id="liveMappingBadge">Mapping: C (Critical)</span>
+</div>
+<!-- 4-RMA & Status -->
+<div class="form-group">
+<label class="form-label" for="inputRMA">4-RMA (Risk Mitigation Action)</label>
+<input id="inputRMA" placeholder="e.g., BVA + Equivalence Partitioning + Negative Auth Suite" type="text"/>
+</div>
+<div class="form-group">
+<label class="form-label" for="selectStatus">Mitigation Status</label>
+<select id="selectStatus">
+<option value="Mitigated">Mitigated</option>
+<option value="Not Mitigated">Not Mitigated</option>
+<option value="Unmitigated">Unmitigated</option>
+</select>
+</div>
+<div style="display: flex; gap: 8px; margin-top: 14px;">
+<button class="btn btn-orange" id="btnSubmitRisk" style="flex: 1;" type="submit">
+                Add to Risk Register
+              </button>
+<button class="btn btn-outline" id="btnCancelEdit" style="display: none;" type="button">
+                Cancel
+              </button>
+</div>
+</form>
+</div>
+<!-- Right: 3x3 RPN Matrix + Status KPIs + ISO 25010 Breakdown -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">RPN</span> 3×3 Risk Matrix &amp; TestPRO Quality Characteristics Coverage</h2>
+<p class="card-subtitle">Click any Matrix cell or ISO 25010 category chip to filter the Risk Register below.</p>
+</div>
+<button class="btn btn-outline" id="btnClearFilters" style="padding: 5px 11px; font-size: 0.76rem; display: none;" type="button">
+              Clear Active Filter
+            </button>
+</div>
+<!-- Status KPI Strip -->
+<div class="kpi-strip">
+<div class="kpi-box">
+<div class="kpi-val" id="kpiTotal">0</div>
+<div class="kpi-lbl">Total Risks</div>
+</div>
+<div class="kpi-box" style="border-bottom: 3px solid var(--risk-l-bg);">
+<div class="kpi-val" id="kpiMitigated" style="color: #15803d;">0</div>
+<div class="kpi-lbl">Mitigated</div>
+</div>
+<div class="kpi-box" style="border-bottom: 3px solid var(--tp-orange-500);">
+<div class="kpi-val" id="kpiNotMitigated" style="color: var(--tp-orange-600);">0</div>
+<div class="kpi-lbl">Not Mitigated</div>
+</div>
+<div class="kpi-box" style="border-bottom: 3px solid var(--risk-c-bg);">
+<div class="kpi-val" id="kpiUnmitigated" style="color: var(--risk-c-bg);">0</div>
+<div class="kpi-lbl">Unmitigated</div>
+</div>
+</div>
+<div class="analytics-grid">
+<!-- 3x3 RPN Matrix -->
+<div class="matrix-wrapper">
+<div style="font-family: var(--font-display); font-size: 0.8rem; font-weight: 800; color: var(--tp-navy-900); margin-bottom: 8px; text-align: center;">
+                RPN Matrix (Probability × Impact)
+              </div>
+<table class="matrix-table">
+<tbody>
+<tr>
+<td class="matrix-axis-y" rowspan="3">Probability</td>
+<td class="matrix-hdr">3</td>
+<td class="matrix-cell cell-M" data-rpn-filter="3" title="P=3, I=1 -&gt; Weight 3 (M)">
+<div class="m-score">3</div>
+<div class="m-count" id="cell-3-1">0 risks</div>
+</td>
+<td class="matrix-cell cell-H" data-rpn-filter="6" title="P=3, I=2 -&gt; Weight 6 (H)">
+<div class="m-score">6</div>
+<div class="m-count" id="cell-3-2">0 risks</div>
+</td>
+<td class="matrix-cell cell-C" data-rpn-filter="9" title="P=3, I=3 -&gt; Weight 9 (C)">
+<div class="m-score">9</div>
+<div class="m-count" id="cell-3-3">0 risks</div>
+</td>
+</tr>
+<tr>
+<td class="matrix-hdr">2</td>
+<td class="matrix-cell cell-L" data-rpn-filter="2" title="P=2, I=1 -&gt; Weight 2 (L)">
+<div class="m-score">2</div>
+<div class="m-count" id="cell-2-1">0 risks</div>
+</td>
+<td class="matrix-cell cell-M" data-rpn-filter="4" title="P=2, I=2 -&gt; Weight 4 (M)">
+<div class="m-score">4</div>
+<div class="m-count" id="cell-2-2">0 risks</div>
+</td>
+<td class="matrix-cell cell-H" data-rpn-filter="6" title="P=2, I=3 -&gt; Weight 6 (H)">
+<div class="m-score">6</div>
+<div class="m-count" id="cell-2-3">0 risks</div>
+</td>
+</tr>
+<tr>
+<td class="matrix-hdr">1</td>
+<td class="matrix-cell cell-L" data-rpn-filter="1" title="P=1, I=1 -&gt; Weight 1 (L)">
+<div class="m-score">1</div>
+<div class="m-count" id="cell-1-1">0 risks</div>
+</td>
+<td class="matrix-cell cell-L" data-rpn-filter="2" title="P=1, I=2 -&gt; Weight 2 (L)">
+<div class="m-score">2</div>
+<div class="m-count" id="cell-1-2">0 risks</div>
+</td>
+<td class="matrix-cell cell-M" data-rpn-filter="3" title="P=1, I=3 -&gt; Weight 3 (M)">
+<div class="m-score">3</div>
+<div class="m-count" id="cell-1-3">0 risks</div>
+</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td class="matrix-hdr">1</td>
+<td class="matrix-hdr">2</td>
+<td class="matrix-hdr">3</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td class="matrix-axis-x" colspan="3">Impact</td>
+</tr>
+</tbody>
+</table>
+<div class="matrix-legend">
+<span><span class="level-badge lvl-C">C</span> = 9</span>
+<span><span class="level-badge lvl-H">H</span> = 6</span>
+<span><span class="level-badge lvl-M">M</span> = 3–4</span>
+<span><span class="level-badge lvl-L">L</span> = 1–2</span>
+</div>
+</div>
+<!-- TestPRO Quality Characteristics (FIRM SPFSC) Breakdown -->
+<div>
+<div style="font-family: var(--font-display); font-size: 0.82rem; font-weight: 800; color: var(--tp-navy-900); margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;">
+<span>TestPRO Quality Characteristics — FIRM SPFSC Breakdown</span>
+<span style="color: var(--tp-orange-600); font-weight: 700;">Fx = Flexibility · Sc = Security</span>
+</div>
+<div class="iso-grid" id="isoGrid">
+<!-- Populated dynamically -->
+</div>
+<!-- Risk Level Distribution Bar -->
+<div style="margin-top: 14px; padding: 11px 13px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md);">
+<div style="font-family: var(--font-display); font-size: 0.78rem; font-weight: 800; color: var(--tp-navy-900); margin-bottom: 6px; display: flex; justify-content: space-between;">
+<span>Risk Exposure Distribution (C / H / M / L)</span>
+<span id="mitigationPctText" style="color: #15803d;">Mitigation Rate: 0%</span>
+</div>
+<div id="exposureBar" style="height: 20px; border-radius: 6px; overflow: hidden; display: flex; background: var(--slate-200);"></div>
+<div id="exposureLegend" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 0.74rem; color: var(--slate-600);"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Card: Risk Register Table -->
+<div class="card">
+<div class="table-toolbar">
+<div>
+<h2 class="card-title"><span class="step-num">REG</span> Risk Register <span id="activeFilterLabel" style="font-size: 0.78rem; font-weight: 700; color: var(--tp-orange-600); margin-left: 6px;"></span></h2>
+<p class="card-subtitle">Click any <strong>Status</strong> pill in the table to cycle between Mitigated, Not Mitigated, and Unmitigated.</p>
+</div>
+<div class="filter-pills">
+<button class="btn btn-outline" id="btnSortRpn" type="button">
+              Sort: Highest RPN First
+            </button>
+<button class="btn btn-navy" id="btnCopyTSV" type="button">
+              Copy Table (Excel / PPT)
+            </button>
+<button class="btn btn-outline" id="btnDownloadCSV" type="button">
+              Download CSV
+            </button>
+<button class="btn btn-danger-soft" id="btnResetRegister" type="button">
+              Reset Default
+            </button>
+</div>
+</div>
+<div class="table-wrapper">
+<table class="register-table">
+<thead>
+<tr>
+<th>Risk ID</th>
+<th>2-Risk Category</th>
+<th>Sub-Charac</th>
+<th>1-Risk Item (VOC)</th>
+<th>P × I</th>
+<th>Weight (3-RPN)</th>
+<th>Mapping</th>
+<th>4-RMA (Mitigation Action)</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="registerTableBody">
+<!-- Populated dynamically -->
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- ===================================================================== -->
+<!-- TAB 2: TestPRO Quality Characteristics GUIDELINE & EXAMPLES                             -->
+<!-- ===================================================================== -->
+<section class="tab-panel" id="tabIsoGuide">
+<!-- Guideline Header & Filter Controls -->
+<div class="guide-toolbar">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<div>
+<h2 class="card-title"><span class="step-num">TQ</span> TestPRO Quality Characteristics — Workshop Guide &amp; Practical Examples</h2>
+<p class="card-subtitle">Quick reference for all 9 Quality Characteristics (<strong>FIRM SPFSC</strong>) and their <strong>Sub-Charac</strong> definitions, including real-world mobile &amp; web cases.</p>
+</div>
+<span style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: var(--tp-orange-600); background: var(--tp-orange-50); border: 1px solid var(--tp-orange-100); padding: 5px 11px; border-radius: 999px;">
+            Mnemonic: F · I · R · M · S · P · Fx · Sc · C
+          </span>
+</div>
+<div class="guide-controls-row">
+<div class="guide-filter-pills" id="guideFilterPills">
+<button class="guide-pill-btn active" data-guide-cat="ALL" type="button">All (9 Characteristics)</button>
+<button class="guide-pill-btn" data-guide-cat="F" type="button">F — Functional</button>
+<button class="guide-pill-btn" data-guide-cat="I" type="button">I — Interaction</button>
+<button class="guide-pill-btn" data-guide-cat="R" type="button">R — Reliability</button>
+<button class="guide-pill-btn" data-guide-cat="M" type="button">M — Maintainability</button>
+<button class="guide-pill-btn" data-guide-cat="S" type="button">S — Safety</button>
+<button class="guide-pill-btn" data-guide-cat="P" type="button">P — Performance</button>
+<button class="guide-pill-btn" data-guide-cat="Fx" type="button">Fx — Flexibility</button>
+<button class="guide-pill-btn" data-guide-cat="Sc" type="button">Sc — Security</button>
+<button class="guide-pill-btn" data-guide-cat="C" type="button">C — Compatibility</button>
+</div>
+<div class="guide-search-box">
+<input id="guideSearchInput" placeholder="Search Language, iOS, Contact List, Screen Size..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Cards Container -->
+<div class="guide-cards-list" id="guideCardsContainer">
+<!-- Populated dynamically -->
+</div>
+</section>
+</main>
+<!-- Toast Notification -->
+<div class="toast" id="toast" role="status">
+<span id="toastText">Action completed</span>
+</div>
+<!-- Footer -->
+<footer>
+<div class="container footer-inner">
+<div>
+<strong style="color: #ffffff; font-family: var(--font-display);">Test<span style="color: var(--tp-orange-500);">PRO</span></strong> for Software Testing Services | <strong style="color: #ffffff;">Samer Desouky</strong> · <span style="color: var(--tp-orange-500);">www.testproeg.com</span>
+</div>
+<div>
+        TestPRO — Risk-Based Testing &amp; TestPRO Quality Characteristics Offline Tool
+      </div>
+</div>
+</footer>
+<script defer="" src="../shared/testpro-export.js"></script>
+<script src="../core/storage/project-repository.js"></script>
+<script src="../core/storage/tool-data.js"></script>
+<script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * TestPRO Quality Characteristics — FIRM SPFSC TAXONOMY + GUIDELINE & EXAMPLES
+       * ===================================================================== */
+      const ISO_CATEGORIES = {
+        F: {
+          code: 'F',
+          name: 'Functional Suitability',
+          definition: 'Degree to which a product or system provides functions that meet stated and implied needs when used under specified conditions.',
+          subs: [
+            {
+              name: 'Completeness',
+              guideline: 'All specified tasks and user objectives are covered by the implemented functions without missing steps.',
+              example: 'An e-commerce checkout supports adding items, applying promo codes, paying, and downloading the tax invoice.'
+            },
+            {
+              name: 'Correctness',
+              guideline: 'Functions provide accurate, right results with the needed degree of precision.',
+              example: 'VAT (14%) and discount calculations match accounting rules down to two decimal places without rounding errors.'
+            },
+            {
+              name: 'Appropriateness',
+              guideline: 'Functions facilitate the accomplishment of specified tasks without unnecessary or overly complex steps.',
+              example: 'A quick "Reorder Previous Basket" button lets returning grocery buyers finish in 2 clicks instead of re-searching 20 items.'
+            }
+          ]
+        },
+        I: {
+          code: 'I',
+          name: 'Interaction Capability',
+          definition: 'Degree to which a product or system can be interacted with by specified users to exchange information via the user interface.',
+          subs: [
+            {
+              name: 'Appropriateness recognizability',
+              guideline: 'Users can immediately recognize whether the product or feature is suitable for their needs.',
+              example: 'Clear dashboard labels and onboarding previews show a new user how to issue a refund within seconds.'
+            },
+            {
+              name: 'Learnability',
+              guideline: 'Users can quickly learn how to use the system effectively with minimal training.',
+              example: 'A junior teller processes their first international wire transfer in under 3 minutes using step-by-step wizard prompts.'
+            },
+            {
+              name: 'Operability',
+              guideline: 'The product has attributes that make it easy to operate, navigate, and control.',
+              example: 'Keyboard shortcuts, clear tab order, and clickable buttons remaining accessible without clipping on mobile viewports.'
+            },
+            {
+              name: 'User error protection',
+              guideline: 'The system prevents users from making destructive mistakes or catches invalid actions early.',
+              example: 'Confirmation modal + IBAN checksum validation prevents transferring funds to a malformed account number.'
+            },
+            {
+              name: 'User engagement',
+              guideline: 'The interface presents information and feedback in an inviting, motivating, and satisfying manner.',
+              example: 'Interactive progress trackers and instant visual confirmations keep applicants engaged during a 4-step loan form.'
+            },
+            {
+              name: 'Inclusivity',
+              guideline: 'Usable by people with the widest range of characteristics, languages, cultures, and abilities (ISO 25010:2023 addition).',
+              example: 'Multi-language support (Arabic RTL & English LTR) with proper layout mirroring, localized dates/numbers, and screen-reader accessible design.',
+              crossNote: 'Cross-classification tip: If the risk is adding a new language pack easily without code rewrites, classify under Fx (Flexibility → Adaptability). If the language toggle button itself is broken, classify under F (Functional Suitability).'
+            },
+            {
+              name: 'User assistance',
+              guideline: 'Provides contextual help, tooltips, and clear error recovery guidance when users get stuck.',
+              example: 'Inline tooltip explains SWIFT/BIC format in the user’s selected language alongside a "Need Help?" live guidance drawer.'
+            },
+            {
+              name: 'Self-descriptiveness',
+              guideline: 'The system clearly communicates its current state, required inputs, and next actions without external manuals.',
+              example: 'Password field dynamically displays green checkmarks for length, uppercase, and symbol rules as the user types.'
+            }
+          ]
+        },
+        R: {
+          code: 'R',
+          name: 'Reliability',
+          definition: 'Degree to which a system, product, or component performs specified functions under specified conditions for a specified period.',
+          subs: [
+            {
+              name: 'Faultlessness',
+              guideline: 'The system operates without unexpected crashes, freezes, or unhandled exceptions during normal operation.',
+              example: 'Mobile banking app runs 1,000 consecutive balance checks and transfers with zero crashes or memory leaks.'
+            },
+            {
+              name: 'Availability',
+              guideline: 'The system is operational and accessible whenever users require it (uptime SLA).',
+              example: 'Payment gateway maintains 99.95% uptime during peak salary transfer days.'
+            },
+            {
+              name: 'Fault tolerance',
+              guideline: 'The system continues operating properly despite hardware glitches, network drops, or invalid external inputs.',
+              example: 'If the SMS OTP provider slows down, the system automatically fails over to email/authenticator OTP without blocking login.'
+            },
+            {
+              name: 'Recoverability',
+              guideline: 'After an interruption or failure, the system can recover affected data and re-establish its desired state.',
+              example: 'If power/network drops mid-checkout, database transaction rollback prevents double-charging the customer.'
+            }
+          ]
+        },
+        M: {
+          code: 'M',
+          name: 'Maintainability',
+          definition: 'Degree of effectiveness and efficiency with which a product or system can be modified to improve, correct, or adapt it.',
+          subs: [
+            {
+              name: 'Modularity',
+              guideline: 'System is composed of discrete, loosely coupled components so changes in one have minimal impact on others.',
+              example: 'Updating the Egyptian tax calculation module requires zero changes to the UI or notification services.'
+            },
+            {
+              name: 'Reusability',
+              guideline: 'An asset or component can be used in more than one system or in building other features.',
+              example: 'The unified Authentication & OTP microservice is reused across Web, iOS, and Android apps.'
+            },
+            {
+              name: 'Analysability',
+              guideline: 'Ease of diagnosing deficiencies, root causes of failures, or identifying parts to be modified.',
+              example: 'Structured JSON logs with Correlation IDs let engineers trace a failed API call across 5 microservices in 30 seconds.'
+            },
+            {
+              name: 'Modifiability',
+              guideline: 'Product can be effectively and efficiently modified without introducing defects or degrading quality.',
+              example: 'Adding a new payment currency is driven by a configuration table rather than hardcoded if/else statements.'
+            },
+            {
+              name: 'Testability',
+              guideline: 'Ease of establishing test criteria and executing automated or manual tests to verify behavior.',
+              example: 'Exposing mockable API endpoints and deterministic test hooks allows automated regression runs in isolation.'
+            }
+          ]
+        },
+        S: {
+          code: 'S',
+          name: 'Safety',
+          definition: 'Degree to which a product or system avoids a state in which human life, health, property, or the environment is endangered.',
+          subs: [
+            {
+              name: 'Operational constraint',
+              guideline: 'Enforces safe operating limits and prevents execution outside validated safety boundaries.',
+              example: 'Medical infusion pump software blocks dosage entries exceeding maximum safe patient thresholds.'
+            },
+            {
+              name: 'Risk identification',
+              guideline: 'System monitors conditions and detects hazardous states or anomalies before harm occurs.',
+              example: 'Battery management software detects abnormal thermal rise and flags an immediate high-risk alert.'
+            },
+            {
+              name: 'Fail safe',
+              guideline: 'Automatically transitions into a safe, non-hazardous state when a critical fault or breach occurs.',
+              example: 'If a railway signal sensor loses connection, signals automatically default to Red (Stop) rather than Green.'
+            },
+            {
+              name: 'Hazard warning',
+              guideline: 'Provides unmistakable visual/audible warnings when dangerous conditions are approached or reached.',
+              example: 'Industrial control dashboard triggers an unmissable red alarm banner when pressure exceeds 85% limit.'
+            },
+            {
+              name: 'Safe integration',
+              guideline: 'Maintains safety guarantees when connected with external devices, third-party APIs, or subsystems.',
+              example: 'Third-party diagnostic plugin runs in a sandbox so it cannot override core vehicle braking commands.'
+            }
+          ]
+        },
+        P: {
+          code: 'P',
+          name: 'Performance Efficiency',
+          definition: 'Performance relative to the amount of resources used under stated conditions.',
+          subs: [
+            {
+              name: 'Time behaviour',
+              guideline: 'Response times, processing times, and throughput rates meet defined SLA targets.',
+              example: 'Search results return in under 1.2 seconds for 95% of queries under normal load.'
+            },
+            {
+              name: 'Resource utilization',
+              guideline: 'Amounts and types of CPU, memory, disk, and network bandwidth used stay within acceptable budgets.',
+              example: 'Background report generator consumes less than 40% CPU and releases memory cleanly after PDF export.'
+            },
+            {
+              name: 'Capacity',
+              guideline: 'Maximum limits of database size, concurrent users, or transaction volume meet business requirements.',
+              example: 'Ticketing platform handles 10,000 concurrent seat reservations during a concert launch without queuing errors.'
+            }
+          ]
+        },
+        Fx: {
+          code: 'Fx',
+          name: 'Flexibility',
+          definition: 'Degree to which a product or system can be adapted to changes in requirements, contexts of use, or system environments (replaces Portability in ISO 25010:2023).',
+          subs: [
+            {
+              name: 'Adaptability',
+              guideline: 'Can effectively adapt to different or evolving OS platforms, devices, screen sizes, or operational environments.',
+              example: '1) iOS & Android OS Support: App adapts seamlessly across iOS 17/18 and Android 14/15 (Samsung OneUI, Pixel). 2) Different Screen Sizes: Responsive layout adapts across compact phones (360px), tablets, and foldable devices without clipping.',
+              crossNote: 'Cross-classification tip: If a small screen size hides or blocks a button so the user cannot tap it, also evaluate under I (Interaction Capability → Operability).'
+            },
+            {
+              name: 'Scalability',
+              guideline: 'Can handle growing workloads efficiently by scaling resources up/out or down without architectural rewrites.',
+              example: 'Kubernetes auto-scaler adds 8 container pods within 60 seconds when Black Friday traffic spikes 5x.'
+            },
+            {
+              name: 'Installability',
+              guideline: 'Ease and reliability of installing, configuring, or upgrading the product in a specified environment.',
+              example: 'Clean installation, upgrade, and permission onboarding across Apple App Store (iOS) and Google Play (Android) builds.'
+            },
+            {
+              name: 'Replaceability',
+              guideline: 'Can replace another specified software product for the same purpose in the same environment.',
+              example: 'New cloud CRM imports legacy customer CSV/SQL schemas and replaces the old desktop CRM with zero data loss.'
+            }
+          ]
+        },
+        Sc: {
+          code: 'Sc',
+          name: 'Security',
+          definition: 'Degree to which a product or system protects information and data so persons or systems have appropriate access.',
+          subs: [
+            {
+              name: 'Confidentiality',
+              guideline: 'Ensures sensitive data is accessible only to authorized parties and strictly respects user privacy permissions.',
+              example: 'Getting Data from Contact List: App requests explicit OS runtime permission, never uploads the address book silently in the background, and blocks access if permission is denied.',
+              crossNote: 'Cross-classification tip: When testing how the app parses Arabic names, emojis, or +20 vs 010 phone formats from the OS Contacts Provider, classify under C (Compatibility → Interoperability).'
+            },
+            {
+              name: 'Integrity',
+              guideline: 'Prevents unauthorized modification or tampering of data and programs.',
+              example: 'HMAC signatures on API payloads detect if an attacker alters the transfer amount in transit.'
+            },
+            {
+              name: 'Non-repudiation',
+              guideline: 'Actions or events can be proven to have taken place so they cannot be denied later.',
+              example: 'Digitally signed approval timestamps prove which manager authorized a 500,000 EGP wire transfer.'
+            },
+            {
+              name: 'Accountability',
+              guideline: 'Actions of an entity can be traced uniquely to that entity via tamper-evident audit trails.',
+              example: 'Immutable audit log records user ID, IP address, timestamp, and before/after values for every role permission change.'
+            },
+            {
+              name: 'Authenticity',
+              guideline: 'Identity of a subject or resource can be proved to be the one claimed.',
+              example: 'Multi-Factor Authentication (MFA) and mutual TLS certificates verify both user and partner server identities.'
+            },
+            {
+              name: 'Resistance',
+              guideline: 'The system sustains operations and defends against malicious cyberattacks (e.g., SQLi, XSS, DDoS, brute force).',
+              example: 'WAF rules, parameterized queries, and rate-limiting block automated credential stuffing and SQL injection attempts.'
+            }
+          ]
+        },
+        C: {
+          code: 'C',
+          name: 'Compatibility',
+          definition: 'Degree to which a product, system, or component can exchange information and share the same environment with others.',
+          subs: [
+            {
+              name: 'Co-existence',
+              guideline: 'Performs its required functions efficiently while sharing a common environment and resources with other products.',
+              example: 'Mobile banking app co-exists smoothly alongside active VoIP calls, VPNs, and screen-overlay apps without crashing.'
+            },
+            {
+              name: 'Interoperability',
+              guideline: 'Two or more systems or OS services can exchange information and mutually use the data that has been exchanged.',
+              example: 'Getting Data from Contact List: App accurately reads and normalizes contacts from iOS/Android Contacts Provider (handling Arabic script, emojis, and +20 / 010 prefixes) + ISO 20022 bank API exchange.',
+              crossNote: 'Cross-classification tip: Privacy/consent risks when reading the Contact List belong under Sc (Security → Confidentiality).'
+            }
+          ]
+        }
+      };
+
+      const CATEGORY_ORDER = ['F', 'I', 'R', 'M', 'S', 'P', 'Fx', 'Sc', 'C'];
+
+      /* =====================================================================
+       * TAB NAVIGATION
+       * ===================================================================== */
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          tabButtons.forEach((b) => b.classList.remove('active'));
+          tabPanels.forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(targetId).classList.add('active');
+        });
+      });
+
+      /* =====================================================================
+       * APPLICATION STATE (TAB 1)
+       * ===================================================================== */
+      const DEFAULT_RISKS = [
+        {
+          id: 1,
+          category: 'F',
+          subChar: 'Correctness',
+          item: "Can't Login",
+          prob: 3,
+          impact: 3,
+          rma: 'Auth Boundary & Negative Login Suite + Session Token Verification',
+          status: 'Mitigated'
+        }
+      ];
+
+      const SAMPLE_WORKSHOP_RISKS = [
+        {
+          id: 1,
+          category: 'F',
+          subChar: 'Correctness',
+          item: "Can't Login",
+          prob: 3,
+          impact: 3,
+          rma: 'Auth Boundary & Negative Login Suite + Session Token Verification',
+          status: 'Mitigated'
+        },
+        {
+          id: 2,
+          category: 'I',
+          subChar: 'Inclusivity',
+          item: 'Language Support: Arabic (RTL) & English (LTR) text truncation and layout mirroring defects',
+          prob: 3,
+          impact: 2,
+          rma: 'Bi-directional (RTL/LTR) UI Localization Matrix & String Overflow Checklist',
+          status: 'Mitigated'
+        },
+        {
+          id: 3,
+          category: 'Fx',
+          subChar: 'Adaptability',
+          item: 'iOS and Android OS Support: App crashes or breaks on iOS 18 / Android 15 OEM skins',
+          prob: 2,
+          impact: 3,
+          rma: 'Cross-Platform Device Farm Smoke & OS Upgrade Matrix (iOS & Android)',
+          status: 'Not Mitigated'
+        },
+        {
+          id: 4,
+          category: 'Sc',
+          subChar: 'Confidentiality',
+          item: 'Getting Data from Contact List: Unauthorized background upload of user address book PII',
+          prob: 3,
+          impact: 3,
+          rma: 'Runtime Permission Audit, MITM Traffic Sniffing & Denied-Permission Flow Test',
+          status: 'Mitigated'
+        },
+        {
+          id: 5,
+          category: 'C',
+          subChar: 'Interoperability',
+          item: 'Getting Data from Contact List: Fails to parse Arabic names, emojis, or +20 / 010 formats',
+          prob: 2,
+          impact: 2,
+          rma: 'OS Contacts Provider Integration Suite (Unicode, Multiple Numbers & E.164 Formats)',
+          status: 'Not Mitigated'
+        },
+        {
+          id: 6,
+          category: 'Fx',
+          subChar: 'Adaptability',
+          item: 'Different Screen Sizes: Checkout CTA hidden on 360px small phones & foldable split-screen',
+          prob: 2,
+          impact: 2,
+          rma: 'Responsive Breakpoint Testing (360px, 412px, Tablet, Foldable & Landscape Rotation)',
+          status: 'Mitigated'
+        },
+        {
+          id: 7,
+          category: 'P',
+          subChar: 'Time behaviour',
+          item: 'Checkout payment gateway exceeds 5s response under peak load',
+          prob: 2,
+          impact: 3,
+          rma: 'Load & Spike Performance Test (500 concurrent users)',
+          status: 'Unmitigated'
+        },
+        {
+          id: 8,
+          category: 'R',
+          subChar: 'Recoverability',
+          item: 'Duplicate debit transaction if network drops mid-transfer',
+          prob: 2,
+          impact: 3,
+          rma: 'Idempotency Key & Network Interruption Fault Injection',
+          status: 'Unmitigated'
+        },
+        {
+          id: 9,
+          category: 'M',
+          subChar: 'Testability',
+          item: 'Hardcoded third-party tax rules prevent isolated regression runs',
+          prob: 1,
+          impact: 2,
+          rma: 'Service Virtualization / Test Double Stubbing',
+          status: 'Mitigated'
+        },
+        {
+          id: 10,
+          category: 'S',
+          subChar: 'Fail safe',
+          item: 'System fails open instead of locking account after 10 invalid OTP attempts',
+          prob: 1,
+          impact: 1,
+          rma: 'State Transition Table Verification (Lockout Guard)',
+          status: 'Mitigated'
+        }
+      ];
+
+      let risks = []; // Project data is loaded from the central repository; no sample risks are injected.
+      let sortByRpnDesc = false;
+      let activeFilter = null; // { type: 'category' | 'rpn', value: string | number }
+      let projectDataReady = false;
+      async function persistRisks() {
+        if (!projectDataReady) return;
+        try { await window.QUESTToolData.save('risk', { risks }); }
+        catch (err) { showToast('Save failed: ' + (err.message || 'Unable to save project data')); console.error(err); }
+      }
+      async function initializeProjectData() {
+        const context = await window.QUESTToolData.getContext();
+        const loaded = await window.QUESTToolData.load('risk', { risks: [] });
+        risks = Array.isArray(loaded) ? loaded : (Array.isArray(loaded?.risks) ? loaded.risks : []);
+        projectDataReady = true;
+        const host = document.createElement('div');
+        host.id = 'quest-project-context';
+        host.style.cssText = 'padding:9px 18px;background:#f3f6fb;border-bottom:1px solid #d9e2ed;color:#17365d;font:600 13px system-ui;';
+        host.textContent = 'Active project: ' + context.name + (context.code ? ' (' + context.code + ')' : '') + '  ·  ';
+        const back = document.createElement('a'); back.href = '../management-dashboard.html'; back.textContent = 'Project Dashboard'; back.style.cssText = 'color:#c45a12;font-weight:800;text-decoration:none;'; host.appendChild(back);
+        document.body.insertBefore(host, document.body.firstChild);
+      }
+
+      /* =====================================================================
+       * HELPERS
+       * ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /**
+       * Map RPN Weight (1..9) to C, H, M, L:
+       * 9 -> C (Critical)
+       * 6 -> H (High)
+       * 3, 4 -> M (Medium)
+       * 1, 2 -> L (Low)
+       */
+      function mapRpnToLevel(weight) {
+        if (weight >= 9) return { code: 'C', label: 'Critical' };
+        if (weight >= 6) return { code: 'H', label: 'High' };
+        if (weight >= 3) return { code: 'M', label: 'Medium' };
+        return { code: 'L', label: 'Low' };
+      }
+
+      /* =====================================================================
+       * FORM & SUB-CHARAC SYNC
+       * ===================================================================== */
+      const selectCategory = document.getElementById('selectCategory');
+      const selectSubChar = document.getElementById('selectSubChar');
+      const selectProb = document.getElementById('selectProb');
+      const selectImpact = document.getElementById('selectImpact');
+
+      function populateSubCharacteristics(catCode, selectedSub = null) {
+        const cat = ISO_CATEGORIES[catCode] || ISO_CATEGORIES.F;
+        selectSubChar.innerHTML = cat.subs
+          .map((subObj) => {
+            const subName = subObj.name;
+            return `<option value="${escapeHTML(subName)}" ${subName === selectedSub ? 'selected' : ''}>${escapeHTML(subName)}</option>`;
+          })
+          .join('');
+      }
+
+      function updateLiveRpnPreview() {
+        const p = Number(selectProb.value);
+        const i = Number(selectImpact.value);
+        const w = p * i;
+        const lvl = mapRpnToLevel(w);
+
+        document.getElementById('liveRpnText').textContent = `3-RPN Weight: ${p} × ${i} = ${w}`;
+        const badge = document.getElementById('liveMappingBadge');
+        badge.textContent = `Mapping: ${lvl.code} (${lvl.label})`;
+        badge.className = `level-badge lvl-${lvl.code}`;
+      }
+
+      selectCategory.addEventListener('change', () => {
+        populateSubCharacteristics(selectCategory.value);
+      });
+
+      selectProb.addEventListener('change', updateLiveRpnPreview);
+      selectImpact.addEventListener('change', updateLiveRpnPreview);
+
+      /* Form Submit (Add or Update) */
+      document.getElementById('riskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const itemText = document.getElementById('inputRiskItem').value.trim();
+        if (!itemText) return;
+
+        const editId = document.getElementById('editRiskId').value;
+        const category = selectCategory.value;
+        const subChar = selectSubChar.value;
+        const prob = Number(selectProb.value);
+        const impact = Number(selectImpact.value);
+        const rma = document.getElementById('inputRMA').value.trim() || '—';
+        const status = document.getElementById('selectStatus').value;
+
+        if (editId) {
+          const idx = risks.findIndex((r) => r.id === Number(editId));
+          if (idx !== -1) {
+            risks[idx] = { id: Number(editId), category, subChar, item: itemText, prob, impact, rma, status };
+            showToast(`Updated Risk #${editId}`);
+          }
+          exitEditMode();
+        } else {
+          const nextId = risks.length > 0 ? Math.max(...risks.map((r) => r.id)) + 1 : 1;
+          risks.push({ id: nextId, category, subChar, item: itemText, prob, impact, rma, status });
+          showToast(`Added Risk #${nextId} (${category} — ${subChar})`);
+        }
+
+        document.getElementById('inputRiskItem').value = '';
+        document.getElementById('inputRMA').value = '';
+        renderAll();
+        persistRisks();
+      });
+
+      function startEditRisk(id) {
+        const r = risks.find((x) => x.id === id);
+        if (!r) return;
+        document.getElementById('editRiskId').value = String(r.id);
+        document.getElementById('formHeading').textContent = `Edit Risk #${r.id}`;
+        document.getElementById('btnSubmitRisk').textContent = 'Save Changes';
+        document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+
+        document.getElementById('inputRiskItem').value = r.item;
+        selectCategory.value = r.category;
+        populateSubCharacteristics(r.category, r.subChar);
+        selectProb.value = String(r.prob);
+        selectImpact.value = String(r.impact);
+        document.getElementById('inputRMA').value = r.rma === '—' ? '' : r.rma;
+        document.getElementById('selectStatus').value = r.status;
+        updateLiveRpnPreview();
+
+        document.getElementById('riskForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function exitEditMode() {
+        document.getElementById('editRiskId').value = '';
+        document.getElementById('formHeading').textContent = 'Add Quality Risk Item';
+        document.getElementById('btnSubmitRisk').textContent = 'Add to Risk Register';
+        document.getElementById('btnCancelEdit').style.display = 'none';
+      }
+
+      document.getElementById('btnCancelEdit').addEventListener('click', () => {
+        exitEditMode();
+        document.getElementById('inputRiskItem').value = '';
+        document.getElementById('inputRMA').value = '';
+      });
+
+      /* =====================================================================
+       * RENDERING TAB 1: MATRIX, KPIs, ISO 25010 CHIPS, REGISTER TABLE
+       * ===================================================================== */
+      function renderAnalytics() {
+        const total = risks.length;
+        const mitCount = risks.filter((r) => r.status === 'Mitigated').length;
+        const notMitCount = risks.filter((r) => r.status === 'Not Mitigated').length;
+        const unmitCount = risks.filter((r) => r.status === 'Unmitigated').length;
+
+        document.getElementById('kpiTotal').textContent = String(total);
+        document.getElementById('kpiMitigated').textContent = String(mitCount);
+        document.getElementById('kpiNotMitigated').textContent = String(notMitCount);
+        document.getElementById('kpiUnmitigated').textContent = String(unmitCount);
+
+        const mitPct = total > 0 ? Math.round((mitCount / total) * 100) : 0;
+        document.getElementById('mitigationPctText').textContent = `Mitigation Rate: ${mitPct}%`;
+
+        // Update 3x3 Matrix counts
+        for (let p = 1; p <= 3; p++) {
+          for (let i = 1; i <= 3; i++) {
+            const cnt = risks.filter((r) => r.prob === p && r.impact === i).length;
+            const cellEl = document.getElementById(`cell-${p}-${i}`);
+            if (cellEl) {
+              cellEl.textContent = cnt === 1 ? '1 risk' : `${cnt} risks`;
+            }
+          }
+        }
+
+        // Highlight active RPN matrix filter
+        document.querySelectorAll('.matrix-cell').forEach((cell) => {
+          const w = Number(cell.getAttribute('data-rpn-filter'));
+          const isMatch = activeFilter && activeFilter.type === 'rpn' && activeFilter.value === w;
+          cell.classList.toggle('active-filter', Boolean(isMatch));
+        });
+
+        // Render ISO 25010 FIRM SPFSC Chips
+        const isoGrid = document.getElementById('isoGrid');
+        isoGrid.innerHTML = CATEGORY_ORDER.map((code) => {
+          const cat = ISO_CATEGORIES[code];
+          const count = risks.filter((r) => r.category === code).length;
+          const isMatch = activeFilter && activeFilter.type === 'category' && activeFilter.value === code;
+          return `
+            <div class="iso-chip ${isMatch ? 'active-filter' : ''}" data-cat-filter="${code}" title="${escapeHTML(cat.name)}">
+              <div style="display:flex; align-items:center; min-width:0;">
+                <span class="iso-code">${code}</span>
+                <span class="iso-name">${escapeHTML(cat.name)}</span>
+              </div>
+              <span class="iso-count">${count}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Bind ISO chip clicks
+        isoGrid.querySelectorAll('.iso-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const code = chip.getAttribute('data-cat-filter');
+            if (activeFilter && activeFilter.type === 'category' && activeFilter.value === code) {
+              activeFilter = null;
+            } else {
+              activeFilter = { type: 'category', value: code };
+            }
+            renderAll();
+          });
+        });
+
+        // Render Exposure Stacked Bar (C, H, M, L)
+        const levels = [
+          { code: 'C', label: 'Critical (9)', color: '#dc2626' },
+          { code: 'H', label: 'High (6)', color: '#f97316' },
+          { code: 'M', label: 'Medium (3–4)', color: '#eab308' },
+          { code: 'L', label: 'Low (1–2)', color: '#16a34a' }
+        ];
+
+        const barEl = document.getElementById('exposureBar');
+        const legEl = document.getElementById('exposureLegend');
+        barEl.innerHTML = '';
+        legEl.innerHTML = '';
+
+        levels.forEach((lvl) => {
+          const cnt = risks.filter((r) => mapRpnToLevel(r.prob * r.impact).code === lvl.code).length;
+          const pct = total > 0 ? ((cnt / total) * 100).toFixed(0) : 0;
+
+          if (cnt > 0) {
+            const seg = document.createElement('div');
+            seg.style.width = `${(cnt / total) * 100}%`;
+            seg.style.backgroundColor = lvl.color;
+            seg.style.display = 'flex';
+            seg.style.alignItems = 'center';
+            seg.style.justifyContent = 'center';
+            seg.style.fontFamily = 'var(--font-mono)';
+            seg.style.fontSize = '0.7rem';
+            seg.style.fontWeight = '700';
+            seg.style.color = lvl.code === 'M' ? '#07111f' : '#ffffff';
+            if (Number(pct) >= 10) seg.textContent = `${cnt} (${pct}%)`;
+            barEl.appendChild(seg);
+          }
+
+          const item = document.createElement('span');
+          item.innerHTML = `<strong style="color:${lvl.color};">■ ${lvl.label}:</strong> <span class="mono-num" style="font-weight:700;">${cnt}</span>`;
+          legEl.appendChild(item);
+        });
+
+        // Filter indicator button
+        const clearBtn = document.getElementById('btnClearFilters');
+        const filterLbl = document.getElementById('activeFilterLabel');
+        if (activeFilter) {
+          clearBtn.style.display = 'inline-flex';
+          if (activeFilter.type === 'category') {
+            const catObj = ISO_CATEGORIES[activeFilter.value];
+            filterLbl.textContent = `[Filtered by ${catObj.code} — ${catObj.name}]`;
+          } else {
+            filterLbl.textContent = `[Filtered by RPN Weight = ${activeFilter.value}]`;
+          }
+        } else {
+          clearBtn.style.display = 'none';
+          filterLbl.textContent = '';
+        }
+      }
+
+      function renderTable() {
+        let displayList = [...risks];
+
+        if (activeFilter) {
+          if (activeFilter.type === 'category') {
+            displayList = displayList.filter((r) => r.category === activeFilter.value);
+          } else if (activeFilter.type === 'rpn') {
+            displayList = displayList.filter((r) => r.prob * r.impact === activeFilter.value);
+          }
+        }
+
+        if (sortByRpnDesc) {
+          displayList.sort((a, b) => b.prob * b.impact - a.prob * a.impact || a.id - b.id);
+        } else {
+          displayList.sort((a, b) => a.id - b.id);
+        }
+
+        const tbody = document.getElementById('registerTableBody');
+        if (displayList.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="10" style="text-align:center; padding:24px; color:var(--slate-500); font-weight:600;">
+                No risk items match the current filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = displayList
+          .map((r) => {
+            const weight = r.prob * r.impact;
+            const lvl = mapRpnToLevel(weight);
+            const cat = ISO_CATEGORIES[r.category] || { code: r.category, name: r.category };
+            const statusClass =
+              r.status === 'Mitigated'
+                ? 'st-mitigated'
+                : r.status === 'Not Mitigated'
+                ? 'st-not'
+                : 'st-unmitigated';
+
+            return `
+              <tr>
+                <td class="mono-num" style="font-weight:700; color:var(--tp-navy-900);">#${r.id}</td>
+                <td>
+                  <span class="iso-code">${escapeHTML(cat.code)}</span>
+                  <strong style="color:var(--tp-navy-900); font-size:0.82rem; font-weight:600;">${escapeHTML(cat.name)}</strong>
+                </td>
+                <td style="color:var(--slate-600); font-weight:600; font-size:0.81rem;">${escapeHTML(r.subChar)}</td>
+                <td style="font-weight:600; color:var(--tp-navy-900); max-width:260px;">${escapeHTML(r.item)}</td>
+                <td class="mono-num" style="font-weight:600; color:var(--slate-600);">${r.prob} × ${r.impact}</td>
+                <td class="mono-num" style="font-weight:700; font-size:0.95rem; color:var(--tp-navy-900);">${weight}</td>
+                <td><span class="level-badge lvl-${lvl.code}">${lvl.code} (${lvl.label})</span></td>
+                <td style="color:var(--slate-700); max-width:260px;">${escapeHTML(r.rma)}</td>
+                <td>
+                  <span class="status-pill ${statusClass}" data-cycle-status="${r.id}" title="Click to toggle status">
+                    ${escapeHTML(r.status)}
+                  </span>
+                </td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="action-icon-btn" data-edit-id="${r.id}">Edit</button>
+                  <button type="button" class="action-icon-btn del" data-del-id="${r.id}">Del</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Bind Status Cycle Click
+        tbody.querySelectorAll('[data-cycle-status]').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            const id = Number(pill.getAttribute('data-cycle-status'));
+            const item = risks.find((x) => x.id === id);
+            if (!item) return;
+            const order = ['Mitigated', 'Not Mitigated', 'Unmitigated'];
+            const next = order[(order.indexOf(item.status) + 1) % order.length];
+            item.status = next;
+            persistRisks();
+            renderAll();
+          });
+        });
+
+        // Bind Edit & Delete
+        tbody.querySelectorAll('[data-edit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => startEditRisk(Number(btn.getAttribute('data-edit-id'))));
+        });
+
+        tbody.querySelectorAll('[data-del-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-del-id'));
+            risks = risks.filter((x) => x.id !== id);
+            persistRisks();
+            if (Number(document.getElementById('editRiskId').value) === id) {
+              exitEditMode();
+            }
+            renderAll();
+            showToast(`Removed Risk #${id}`);
+          });
+        });
+      }
+
+      function renderAll() {
+        renderAnalytics();
+        renderTable();
+      }
+
+      /* =====================================================================
+       * RENDERING TAB 2: TestPRO Quality Characteristics GUIDELINE & EXAMPLES
+       * ===================================================================== */
+      let guideSelectedCat = 'ALL';
+      let guideSearchQuery = '';
+
+      function renderIsoGuideline() {
+        const container = document.getElementById('guideCardsContainer');
+        const q = guideSearchQuery.trim().toLowerCase();
+
+        const catsToShow = CATEGORY_ORDER.filter((code) => guideSelectedCat === 'ALL' || guideSelectedCat === code);
+
+        const cardsHtml = catsToShow
+          .map((code) => {
+            const cat = ISO_CATEGORIES[code];
+            const filteredSubs = cat.subs.filter((sub) => {
+              if (!q) return true;
+              const hay = `${cat.code} ${cat.name} ${cat.definition} ${sub.name} ${sub.guideline} ${sub.example} ${sub.crossNote || ''}`.toLowerCase();
+              return hay.includes(q);
+            });
+
+            if (filteredSubs.length === 0) return '';
+
+            const rowsHtml = filteredSubs
+              .map(
+                (sub) => `
+                <tr>
+                  <td style="width: 225px;"><span class="subchar-badge">${escapeHTML(sub.name)}</span></td>
+                  <td style="color: var(--slate-700);">${escapeHTML(sub.guideline)}</td>
+                  <td style="width: 44%;">
+                    <div class="example-box"><strong>Example:</strong> ${escapeHTML(sub.example)}</div>
+                    ${sub.crossNote ? `<div class="cross-note">${escapeHTML(sub.crossNote)}</div>` : ''}
+                  </td>
+                </tr>
+              `
+              )
+              .join('');
+
+            return `
+              <div class="guide-char-card">
+                <div class="guide-char-header">
+                  <div class="guide-char-title-group">
+                    <span class="guide-big-code">${escapeHTML(cat.code)}</span>
+                    <span class="guide-char-name">${escapeHTML(cat.name)}</span>
+                  </div>
+                  <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--slate-300); font-weight: 600;">
+                    ${filteredSubs.length} Sub-Charac
+                  </span>
+                </div>
+                <div class="guide-char-def">
+                  <strong>Definition:</strong> ${escapeHTML(cat.definition)}
+                </div>
+                <div style="overflow-x: auto;">
+                  <table class="guide-table">
+                    <thead>
+                      <tr>
+                        <th>Sub-Charac</th>
+                        <th>Guideline / Meaning</th>
+                        <th>Practical Testing Example</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rowsHtml}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          })
+          .filter(Boolean)
+          .join('');
+
+        container.innerHTML =
+          cardsHtml ||
+          `<div class="card" style="text-align:center; padding:32px; color:var(--slate-500); font-weight:700;">
+            No TestPRO Quality Characteristics or Sub-Charac match "${escapeHTML(guideSearchQuery)}".
+          </div>`;
+      }
+
+      document.getElementById('guideFilterPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-guide-cat]');
+        if (!btn) return;
+        guideSelectedCat = btn.getAttribute('data-guide-cat');
+        document.querySelectorAll('#guideFilterPills .guide-pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderIsoGuideline();
+      });
+
+      document.getElementById('guideSearchInput').addEventListener('input', (e) => {
+        guideSearchQuery = e.target.value;
+        renderIsoGuideline();
+      });
+
+      /* =====================================================================
+       * MATRIX FILTER, SORT & EXPORT HANDLERS
+       * ===================================================================== */
+      document.querySelectorAll('.matrix-cell').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          const w = Number(cell.getAttribute('data-rpn-filter'));
+          if (activeFilter && activeFilter.type === 'rpn' && activeFilter.value === w) {
+            activeFilter = null;
+          } else {
+            activeFilter = { type: 'rpn', value: w };
+          }
+          renderAll();
+        });
+      });
+
+      document.getElementById('btnClearFilters').addEventListener('click', () => {
+        activeFilter = null;
+        renderAll();
+      });
+
+      document.getElementById('btnSortRpn').addEventListener('click', (e) => {
+        sortByRpnDesc = !sortByRpnDesc;
+        e.target.textContent = sortByRpnDesc ? 'Sort: Risk ID (1 → N)' : 'Sort: Highest RPN First';
+        e.target.classList.toggle('btn-orange', sortByRpnDesc);
+        e.target.classList.toggle('btn-outline', !sortByRpnDesc);
+        renderTable();
+      });
+
+      document.getElementById('btnLoadSampleSet').addEventListener('click', () => {
+        risks = JSON.parse(JSON.stringify(SAMPLE_WORKSHOP_RISKS));
+        persistRisks();
+        activeFilter = null;
+        exitEditMode();
+        renderAll();
+        showToast('Loaded 10 TestPRO Quality Characteristics workshop risks (incl. Language, iOS/Android, Contacts & Screen Sizes)!');
+      });
+
+      document.getElementById('btnResetRegister').addEventListener('click', () => {
+        risks = JSON.parse(JSON.stringify(DEFAULT_RISKS));
+        persistRisks();
+        activeFilter = null;
+        exitEditMode();
+        renderAll();
+        showToast('Reset to initial RBT register.');
+      });
+
+      /* Copy Table (TSV for Excel / PPT) */
+      document.getElementById('btnCopyTSV').addEventListener('click', () => {
+        const header = [
+          'Risk ID',
+          '2-Risk Category',
+          'Sub-Charac',
+          '1-Risk Item (VOC)',
+          'Probability',
+          'Impact',
+          'Weight (3-RPN)',
+          'Mapping',
+          '4-RMA',
+          'Status'
+        ];
+        const lines = [
+          header.join('\t'),
+          ...risks.map((r) => {
+            const w = r.prob * r.impact;
+            const lvl = mapRpnToLevel(w);
+            const cat = ISO_CATEGORIES[r.category];
+            return [
+              r.id,
+              `${cat.code} (${cat.name})`,
+              r.subChar,
+              r.item,
+              r.prob,
+              r.impact,
+              w,
+              lvl.code,
+              r.rma,
+              r.status
+            ].join('\t');
+          })
+        ];
+
+        const ta = document.createElement('textarea');
+        ta.value = lines.join('\n');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied Risk Register (TSV) — ready to paste into Excel or PowerPoint!');
+        } catch (err) {
+          showToast('Copy failed. Please use Download CSV.');
+        }
+        document.body.removeChild(ta);
+      });
+
+      /* Download CSV */
+      document.getElementById('btnDownloadCSV').addEventListener('click', () => {
+        const header = [
+          'Risk ID',
+          '2-Risk Category',
+          'Sub-Charac',
+          '1-Risk Item (VOC)',
+          'Probability',
+          'Impact',
+          'Weight (3-RPN)',
+          'Mapping',
+          '4-RMA',
+          'Status'
+        ];
+        const lines = [
+          header.join(','),
+          ...risks.map((r) => {
+            const w = r.prob * r.impact;
+            const lvl = mapRpnToLevel(w);
+            const cat = ISO_CATEGORIES[r.category];
+            return [
+              r.id,
+              `${cat.code} (${cat.name})`,
+              r.subChar,
+              r.item,
+              r.prob,
+              r.impact,
+              w,
+              lvl.code,
+              r.rma,
+              r.status
+            ]
+              .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+              .join(',');
+          })
+        ];
+
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'TestPRO_RBT_Risk_Register.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded TestPRO_RBT_Risk_Register.csv');
+      });
+
+      /* Save Offline HTML */
+      document.getElementById('btnSaveOffline').addEventListener('click', () => {
+        try {
+          const htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'TestPRO_RBT_Register_Tool.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Saved TestPRO_RBT_Register_Tool.html for offline use!');
+        } catch (err) {
+          showToast('Use Ctrl+S in your browser to save this tool locally.');
+        }
+      });
+
+      /* Initial Boot */
+      (async function bootProjectTool() {
+        try { await initializeProjectData(); }
+        catch (err) { showToast('Project load failed: ' + (err.message || 'Unable to load project')); console.error(err); return; }
+        populateSubCharacteristics('F', 'Correctness');
+        updateLiveRpnPreview();
+        renderAll();
+        renderIsoGuideline();
+      })();
+    })();
+  </script>
+<style id="testpro-global-toolbar-style">
+#testpro-sticky-toolbar{position:sticky;top:var(--tp-sticky-offset,0px);z-index:990;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 5px 16px rgba(15,35,60,.09);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17365d}
+#testpro-sticky-toolbar .tp-version-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.04em;white-space:nowrap}\n#testpro-sticky-toolbar .tp-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;}
+#testpro-sticky-toolbar .tp-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;cursor:pointer;list-style:none}
+#testpro-sticky-toolbar button:hover,#testpro-sticky-toolbar summary:hover{background:#e8eff8}
+#testpro-sticky-toolbar .tp-primary{background:#17365d;color:#fff;border-color:#17365d}
+#testpro-sticky-toolbar details{position:relative}
+#testpro-sticky-toolbar details[open] .tp-menu{display:flex}
+#testpro-sticky-toolbar .tp-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:230px;max-width:min(340px,85vw);max-height:55vh;overflow:auto;flex-direction:column;gap:5px;padding:8px;background:#fff;border:1px solid #d9e2ed;border-radius:9px;box-shadow:0 12px 28px rgba(15,35,60,.18)}
+#testpro-sticky-toolbar .tp-menu button{text-align:left!important;justify-content:flex-start!important;width:100%;white-space:normal;background:#fff}
+.tp-source-preset{display:none!important}
+@media(max-width:650px){#testpro-sticky-toolbar{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:7px}#testpro-sticky-toolbar .tp-toolbar-title{max-width:100%}#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start;width:100%}#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{padding:7px 9px;font-size:11px}}
+
+#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start!important}
+#testpro-sticky-toolbar .tp-export-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-preset-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-export-menu button{display:flex!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;width:100%!important}
+#testpro-sticky-toolbar .tp-export-menu button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script id="testpro-global-toolbar-script">
+(function(){
+ 'use strict';
+ const cfg={"clear":["btnClearFilters"],"reset":["btnResetRegister"],"export":["btnDownloadCSV"]};
+ const header=document.querySelector('body > header, body > .sub-header');
+ const title=(document.querySelector('h1')?.textContent||document.title||'TestPRO Workbench').trim();
+ const bar=document.createElement('div');bar.id='testpro-sticky-toolbar';
+ const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
+ const actions=document.createElement('div');actions.className='tp-toolbar-actions';
+ bar.append(label,actions);
+
+ if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
+ updateOffset();window.addEventListener('resize',updateOffset);
+ function sourceButton(id){return document.getElementById(id);}
+ function addAction(text,ids,cls){const available=ids.filter(id=>sourceButton(id));if(!available.length)return;const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls||'';b.addEventListener('click',()=>available.forEach(id=>sourceButton(id)?.click()));actions.appendChild(b);}
+ const presetSources=[...document.querySelectorAll('button')].filter(b=>!b.closest('#testpro-sticky-toolbar')&&(/preset\s*$/i.test((b.textContent||'').trim())||b.hasAttribute('data-preset')));
+ const unique=[];const seen=new Set();
+ presetSources.forEach(src=>{
+   const label=(src.textContent||src.getAttribute('data-preset')||'Example').trim().replace(/\s+/g,' ');
+   const key=(src.getAttribute('data-preset')||label).trim().toLowerCase();
+   src.classList.add('tp-source-preset');
+   src.setAttribute('aria-hidden','true');
+   if(!seen.has(key)){seen.add(key);unique.push({src,label});}
+ });
+ if(unique.length){
+   const presetDetails=document.createElement('details');presetDetails.className='tp-preset-dropdown';
+   const presetSummary=document.createElement('summary');presetSummary.textContent='Presets ('+unique.length+')';presetDetails.appendChild(presetSummary);
+   const presetMenu=document.createElement('div');presetMenu.className='tp-menu tp-preset-menu';
+   unique.forEach(item=>{const option=document.createElement('button');option.type='button';option.textContent=item.label;option.addEventListener('click',()=>{item.src.click();presetDetails.open=false;});presetMenu.appendChild(option);});
+   presetDetails.appendChild(presetMenu);actions.appendChild(presetDetails);
+   document.addEventListener('click',event=>{if(!presetDetails.contains(event.target))presetDetails.open=false;});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape')presetDetails.open=false;});
+ }
+
+ addAction('Clear',[...(cfg.clear||[]),...(cfg.reset||[])].filter((id,i,a)=>a.indexOf(id)===i));
+ const sources=(cfg.export||[]).map(id=>sourceButton(id)).filter(Boolean);
+ const fmt=src=>{const text=((src.textContent||'')+' '+src.id+' '+(src.getAttribute('aria-label')||'')).toLowerCase();return /json|download.file/.test(text)?'json':/csv|excel|spreadsheet/.test(text)?'csv':null;};
+ const csvSources=sources.filter(s=>fmt(s)==='csv');
+ const jsonSources=sources.filter(s=>fmt(s)==='json');
+ // Hide original export controls so all export actions live in this single menu.
+ sources.forEach(s=>{s.style.display='none';s.setAttribute('aria-hidden','true');});
+ const d=document.createElement('details');d.className='tp-export-dropdown';
+ const summary=document.createElement('summary');summary.textContent='Export';d.appendChild(summary);
+ const menu=document.createElement('div');menu.className='tp-menu tp-export-menu';
+ function option(name,enabled,run){const b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!enabled;if(enabled)b.addEventListener('click',()=>{run();d.open=false;});menu.appendChild(b);}
+ option('CSV',csvSources.length>0,()=>csvSources.forEach(s=>s.click()));
+ option('JSON',jsonSources.length>0,()=>jsonSources.forEach(s=>s.click()));
+ option('Excel',!!document.querySelector('script[src*="testpro-export.js"]'),()=>{
+   if(typeof window.TestPROExport?.download!=='function'){alert('Excel export is not ready. Please reload this tool and try again.');return;}
+   window.TestPROExport.download();
+ });
+ d.appendChild(menu);actions.appendChild(d);
+ document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
+})();
+</script>
+</html>
