@@ -1,0 +1,12 @@
+{
+  "name": "quest-test-management",
+  "private": true,
+  "version": "7.3.04",
+  "description": "QUEST Test Management Suite SQLite migration validation",
+  "scripts": {
+    "test:sqlite": "node --test tests/sqlite-schema.test.cjs"
+  },
+  "devDependencies": {
+    "sql.js": "1.13.0"
+  }
+}
