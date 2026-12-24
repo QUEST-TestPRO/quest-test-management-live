@@ -378,5 +378,20 @@
     }
   };
 
-  root.QUESTSQLiteRepository = Object.freeze(api);
+  const frozenApi = Object.freeze(api);
+  // Preserve the existing repository contract for every current page/tool.
+  // Calls are lazy-initialized, so legacy pages can keep their async boot flow.
+  const compatibility = Object.freeze(new Proxy({}, {
+    get(_target, property) {
+      if (property === "then") return undefined;
+      if (property === "initialize") return initialize;
+      if (typeof property !== "string" || typeof frozenApi[property] !== "function") return undefined;
+      return async (...args) => {
+        await initialize();
+        return frozenApi[property](...args);
+      };
+    }
+  }));
+  root.QUESTSQLiteRepository = frozenApi;
+  root.QUESTProjectRepository = compatibility;
 })(typeof window !== "undefined" ? window : globalThis);
