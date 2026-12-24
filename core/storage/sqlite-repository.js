@@ -145,7 +145,7 @@
     if (!root.indexedDB) return [];
     return new Promise((resolve, reject) => {
       const request = root.indexedDB.open(LEGACY_DB);
-      request.onerror = () => reject(request.error || new Error("Unable to read the legacy project database."));
+      request.onerror = () => { if (request.error?.name === "AbortError") resolve([]); else reject(request.error || new Error("Unable to read the legacy project database.")); };
       request.onsuccess = async () => {
         const legacy = request.result;
         try {
@@ -157,6 +157,7 @@
         } catch (error) { legacy.close(); reject(error); }
       };
       request.onupgradeneeded = () => { request.transaction.abort(); };
+      request.onblocked = () => reject(new Error("Legacy project database is blocked by another QUEST tab."));
     });
   }
   async function migrateLegacyProjects() {
@@ -229,6 +230,10 @@
       }
       ready = true;
       if (!cached) await persist();
+      // Import existing IndexedDB projects once, but never erase the source store.
+      const migration = await migrateLegacyProjects();
+      if (migration.migrated) await persist();
+      root.QUESTProjectRepository = root.QUESTSQLiteRepository = api;
       return api;
     })().catch(error => { initPromise = null; ready = false; throw error; });
     return initPromise;
