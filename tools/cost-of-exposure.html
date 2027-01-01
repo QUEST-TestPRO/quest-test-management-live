@@ -67,9 +67,9 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 @media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
 
 .legend{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.lv{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}.l1{background:#dcfce7;color:#166534}.l2{background:#fef9c3;color:#713f12}.l3{background:#ffedd5;color:#9a3412}.l4{background:#fee2e2;color:#991b1b}.re{font-size:15px}.guide{min-width:720px}td .rowbtns{flex-direction:row;align-items:center}#rows td{vertical-align:middle}
-</style></head><body>
+</style><script src="../shared/quest-mode.js"></script></head><body>
 <header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Cost of Exposure</h1><p>Risk exposure per function · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
-<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Rate and rank</button><button class="tab" type="button" data-tab="scales">Reference</button></div><div class="actions"><button class="btn" id="exampleBtn" type="button">Load Example</button><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Rate and rank</button><button class="tab" type="button" data-tab="scales">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Electric switch</option><option value="1">Mobile banking app</option><option value="2">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
 <p class="project" id="project">Loading project…</p>
 <div id="work">
@@ -113,6 +113,9 @@ const row=(id,name,...r)=>({id,name,cv:r[0],cc:r[1],nf:r[2],sh:r[3],tb:r[4],cx:r
 const weights=()=>Object.fromEntries(FK.map(k=>[k,FACTORS[k][1]]));
 const blank=()=>({weights:weights(),items:[]});
 const EXAMPLE={weights:weights(),items:[row(1,'Unclear Marks',1,2,1,1,1,1),row(2,'Switch Jamming',3,2,1,3,2,2),row(3,'Reversed functionality',2,2,1,3,1,1),row(4,'No response',3,3,1,3,3,2),row(5,'Late response',2,2,1,2,3,1)]};
+const EXAMPLES=[EXAMPLE,
+{weights:weights(),items:[row(1,'Transfer money',3,3,3,2,2,3),row(2,'Fingerprint login',2,3,3,3,3,2),row(3,'Bill payment',3,2,2,2,2,2),row(4,'Account balance',2,2,1,1,2,1),row(5,'Statement download',1,2,1,1,1,1)]},
+{weights:weights(),items:[row(1,'Card payment',3,3,2,3,3,2),row(2,'Discount codes',3,1,3,1,1,3),row(3,'Product search',2,2,2,1,1,2),row(4,'Order tracking',1,2,1,2,2,1),row(5,'Wish list',1,1,3,1,1,1)]}];
 const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),copy=v=>JSON.parse(JSON.stringify(v));
 let db=blank(),risks=[],ready=false,editId=null,dirty=false,sendId=null,toastTimer=null;
 
@@ -164,7 +167,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 /* ---------- toolbar ---------- */
 function replaceAll(next){db=copy(next);fillWeights();resetForm();render();return save()}
 const hasData=()=>db.items.length||dirty||FK.some(k=>db.weights[k]!==FACTORS[k][1]);
-$('exampleBtn').onclick=async()=>{if(hasData()&&!confirm('Load the example? The list and weights saved in this project will be replaced. This cannot be undone.'))return;if(await replaceAll(EXAMPLE))toast('Example loaded')};
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The list and weights saved in this project will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
 $('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this list? All items will be removed and the weights reset. This cannot be undone.'))return;if(await replaceAll(blank()))toast('List cleared')};
 $('excelBtn').onclick=()=>{if(!db.items.length){toast('Add an item first, then export.');return}
   const r=results(db.items),last=4+r.length,rows=[['Cost of Exposure'],['Weights','','','',...FK.map(k=>db.weights[k])],[],['Function / Failure','C(v) (1 - 3)','C(c) (1 - 3)','Average cost',...FK.map(k=>FACTORS[k][0]+' (1 - 3)'),'Weighted average','Probability P(f)','Risk exposure Re(f)']];

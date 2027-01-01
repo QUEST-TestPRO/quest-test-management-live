@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>QUEST | Risk to Test Effort Planner</title>
+<style>
+:root{--navy:#0b192c;--blue:#17365d;--orange:#f97316;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--paper:#f8fafc;--shadow:0 4px 20px -2px rgba(11,25,44,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.container{max-width:1500px;width:100%;margin:0 auto;padding:0 22px}
+main{flex:1;padding-top:18px!important;padding-bottom:36px!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:9px;padding:8px 13px;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#f1f5f9}.btn.primary{background:#c2410c;border-color:#c2410c;color:#fff}.btn.primary:hover{background:#9a3412}
+.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+:is(.btn,.tab,input,select,textarea):focus-visible{outline:3px solid #f9731666;outline-offset:1px}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0b192c0a}
+.bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid transparent;background:none;color:#475569;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.tab.active{background:#fff1e7;color:#9a3412;border-color:#fed7aa}
+.project{font-weight:700;color:var(--blue);margin:0 0 12px;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.field textarea{min-height:62px;resize:vertical}.hint{font-size:12px;color:var(--muted);min-height:18px}
+.kpis{margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}.kpi b{font-size:23px;color:var(--navy);line-height:1.35}.kpi small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 0 0;min-width:0}legend{font-weight:800;color:var(--blue);font-size:13px;padding:0 8px 0 0}
+.score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px}#rows{min-width:1120px}
+th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
+.rpn{font-size:17px;font-weight:800;color:var(--navy)}.meter{height:5px;width:52px;margin:3px auto 0;background:#e9eef5;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--orange)}
+.flag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}.sev{background:#fee2e2;color:#991b1b;border-radius:6px;padding:2px 6px;font-weight:800}
+.note{display:block;color:#92400e;font-size:12px}.rowbtns{display:flex;flex-direction:column;gap:5px}.in-reg{font-size:12px;font-weight:700;color:#166534}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}.empty .actions{justify-content:center;margin-top:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.scale th:first-child,.scale td:first-child{width:64px;text-align:center;font-weight:800}.scale{margin-top:8px}
+dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24px));box-shadow:0 20px 60px #0b192c55;color:var(--ink)}dialog::backdrop{background:#0b192c88}dialog h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;font-size:13px;z-index:60;max-width:90vw}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+.row3{display:grid;gap:9px;margin-top:10px}.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe}
+.pair .field textarea{min-height:52px}.field input,.field select,.field textarea{padding:6px 9px}.hint{font-size:12px;line-height:1.35}.panel{padding:14px 16px}
+.formfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.formfoot .score{margin:0 auto 0 0;font-size:15px;color:var(--navy)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.rate{width:100%;border:1px solid #cbd5e1;border-radius:9px;border-collapse:separate;border-spacing:0;overflow:hidden}.rate caption{text-align:left;font-weight:800;color:var(--blue);font-size:13px;padding:0 0 5px}.rate td,.rate th{padding:7px 10px;vertical-align:middle}.rate tr:first-child td{border-top:0}.rate select,.rate input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.rate label{font-weight:700;color:var(--navy)}.rate .hint{min-height:0}
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+
+.legend{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.lv{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}.l1{background:#dcfce7;color:#166534}.l2{background:#fef9c3;color:#713f12}.l3{background:#ffedd5;color:#9a3412}.l4{background:#fee2e2;color:#991b1b}.re{font-size:15px}.guide{min-width:720px}td .rowbtns{flex-direction:row;align-items:center}#rows td{vertical-align:middle}
+.line{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe;margin-top:8px}#depths .line{align-items:center;flex-wrap:nowrap}#depths textarea{min-height:52px}.check{display:flex;align-items:center;gap:7px;font-size:13px;padding-bottom:7px}.check input{width:16px;height:16px}.line .score{margin:0 0 6px auto;font-size:15px;color:var(--navy)}#rows,#cutRows{min-width:940px}#rows td,#cutRows td{vertical-align:middle}.own{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:13px}.meter.wide{width:100%;height:7px;margin:4px 0 0}.vC{background:#fee2e2;color:#991b1b}.vH{background:#ffedd5;color:#9a3412}.vM{background:#fef9c3;color:#713f12}.vL{background:#dcfce7;color:#166534}.st{font-weight:700;font-size:12px;white-space:nowrap}.sF{color:#166534}.sP{color:#92400e}.sN{color:#b91c1c}
+</style><script src="../shared/quest-mode.js"></script></head><body>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Risk to Test Effort Planner</h1><p>More test hours for the higher risks · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="plan">Plan hours</button><button class="tab" type="button" data-tab="cutTab">If time is cut</button><button class="tab" type="button" data-tab="depthTab">Test depth</button></div><div class="actions"><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<main class="container">
+<p class="project" id="project">Loading project…</p>
+<div id="plan">
+<section class="panel"><h2>Plan test hours by risk</h2><p class="sub">Hours are shared by each risk's score in the Risk Register (probability × impact). Type your own hours for a risk to fix them, and the rest is shared again.</p>
+<div class="line"><div class="field"><label for="hours">Total test hours</label><input id="hours" type="number" min="1" max="100000" step="1" placeholder="e.g. 120"></div><label class="check"><input type="checkbox" id="mitigated"> Include risks already marked Mitigated</label><div class="score" id="planScore" aria-live="polite"></div></div>
+<p class="error" id="planError" role="alert" hidden></p></section>
+<section class="panel"><h2>Hours per risk</h2><p class="sub">Highest risk first. This is also the order to start testing in.</p><div id="planList"></div></section>
+</div>
+<div id="cutTab" hidden>
+<section class="panel"><h2>If time is cut</h2><p class="sub">See what is still tested, and what risk is left, when you get fewer hours than planned.</p>
+<div class="line"><div class="field"><label for="left">Hours you really have</label><input id="left" type="number" min="0" step="1"></div><div class="field" style="flex:1 1 300px"><label for="order">How to spend them</label><select id="order"><option value="depth">Depth first: finish the highest risk, then the next</option><option value="breadth">Breadth first: a first pass on every risk, then the highest</option></select></div><div class="field" id="passField"><label for="pass">First pass, % of planned hours</label><input id="pass" type="number" min="5" max="95" step="5"></div></div>
+<p class="error" id="cutError" role="alert" hidden></p></section>
+<section class="grid g3 kpis" id="cutKpis"></section>
+<section class="panel"><div class="head"><div><h2>What is covered</h2><p class="sub" style="margin:0" id="cutText"></p></div><button class="btn" id="copyBtn" type="button">Copy Summary</button></div><div id="cutList"></div></section>
+</div>
+<div id="depthTab" hidden>
+<section class="panel"><h2>Test depth for each risk level</h2><p class="sub">Suggested depth. Change the wording to match your project. It appears beside each risk in the plan.</p><div id="depths"></div></section>
+<section class="panel"><h2>How it is calculated</h2><p class="formula"><b>Risk score</b> = probability × impact, from the Risk Register (9 Critical, 6 High, 3–4 Medium, 1–2 Low)<br><b>Planned hours</b> = hours to share × risk score ÷ total of the scores, rounded to half an hour<br><b>Risk fully tested</b> = total score of the risks that get all their planned hours ÷ total score of all the risks</p><p class="sub" style="margin:0">This shows how much of the planned testing can be finished, weighted by risk. It does not mean that the product has no defects.</p></section>
+</div>
+</main>
+<footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+<div id="toast" role="status" hidden></div>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/testpro-export.js"></script>
+<script>
+(function(){
+'use strict';
+const LEVELS={C:['Critical','Test first with the most experienced testers. Review the requirement and the code, combine several test techniques, and run a full regression.'],H:['High','Test early. Use at least two techniques, including negative tests, and include it in every regression.'],M:['Medium','Use one main technique with the most important positive and negative cases. Regression on the main flow.'],L:['Low','A short exploratory session or a smoke check.']};
+const level=n=>n>=9?'C':n>=6?'H':n>=3?'M':'L';
+const blank=()=>({hours:null,mitigated:false,custom:{},left:null,order:'depth',pass:25,depth:Object.fromEntries(Object.entries(LEVELS).map(([k,v])=>[k,v[1]]))});
+const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let db=blank(),all=[],ready=false,timer=null,toastTimer=null,projectName='';
+const hrs=n=>(Math.round(n*10)/10).toLocaleString('en-US')+' h',badge=c=>'<span class="lv v'+c+'">'+LEVELS[c][0]+'</span>';
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
+async function save(){if(!ready)return;clearTimeout(timer);timer=null;try{await QUESTToolData.save('effort',db)}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'))}}
+const later=()=>{clearTimeout(timer);timer=setTimeout(save,250)};
+
+/* ---------- calculation ---------- */
+function risks(){return all.filter(r=>db.mitigated||r.status!=='Mitigated').map(r=>({...r,score:r.prob*r.impact,lv:level(r.prob*r.impact)})).sort((a,b)=>b.score-a.score||b.impact-a.impact||a.id-b.id)}
+/* Shares hours in half-hour steps; the largest remainders get the last steps so the total stays exact. */
+function plan(){
+  const list=risks(),fixed=r=>db.custom[r.id]!=null,used=list.filter(fixed).reduce((n,r)=>n+db.custom[r.id],0),free=list.filter(r=>!fixed(r)),total=free.reduce((n,r)=>n+r.score,0),share=Math.max(0,(db.hours||0)-used);
+  const steps=Math.floor(share*2+1e-9),parts=free.map(r=>{const q=total?steps*r.score/total:0;return{id:r.id,n:Math.floor(q+1e-9),rest:q-Math.floor(q+1e-9)}});
+  let spare=steps-parts.reduce((n,p)=>n+p.n,0);[...parts].sort((a,b)=>b.rest-a.rest).forEach(p=>{if(spare>0){p.n++;spare--}});
+  const got=new Map(parts.map(p=>[p.id,p.n/2]));
+  return{list:list.map(r=>({...r,fixed:fixed(r),h:fixed(r)?db.custom[r.id]:got.get(r.id)})),used,over:used-(db.hours||0)};
+}
+function cut(rows){
+  const planned=rows.reduce((n,r)=>n+r.h,0);let left=Math.min(db.left==null?planned:db.left,planned);const done=new Map(rows.map(r=>[r.id,0])),give=(r,want)=>{const g=Math.min(left,want);done.set(r.id,done.get(r.id)+g);left-=g};
+  if(db.order==='breadth')rows.forEach(r=>give(r,r.h*db.pass/100));
+  rows.forEach(r=>give(r,r.h-done.get(r.id)));
+  const out=rows.map(r=>{const d=done.get(r.id),f=r.h?d/r.h:0;return{...r,d,f,st:f>=1-1e-9?'Full':f>0?'Partial':'Not tested'}}),sum=out.reduce((n,r)=>n+r.score,0);
+  return{out,planned,covered:sum?out.filter(r=>r.st==='Full').reduce((n,r)=>n+r.score,0)/sum:0};
+}
+const state=()=>{if(!all.length)return'The Risk Register of this project is empty. <a href="risk-based-testing.html">Add risks there</a>, or send them from <a href="fmea.html">FMEA</a> or <a href="cost-of-exposure.html">Cost of Exposure</a>.';if(!risks().length)return'Every risk in the register is marked Mitigated. Tick the box above to include them.';return''};
+
+/* ---------- plan ---------- */
+function render(){renderPlan();renderCut()}
+function renderPlan(){
+  const msg=state();$('planError').hidden=true;$('planScore').textContent='';
+  if(msg){$('planList').innerHTML='<div class="empty">'+(ready?msg:'')+'</div>';return}
+  const p=plan(),max=Math.max(...p.list.map(r=>r.h),.1);
+  if(db.hours){$('planScore').textContent=p.list.length+' risks · '+hrs(p.list.reduce((n,r)=>n+r.h,0))+' planned';if(p.over>0){$('planError').hidden=false;$('planError').textContent='The hours you fixed are '+hrs(p.over)+' more than the total. Raise the total or lower them.'}else if(p.list.some(r=>!r.h)){$('planError').hidden=false;$('planError').textContent='Some risks get no hours. Raise the total, or accept that they will not be tested.'}}
+  else $('planScore').textContent='Enter the total hours to see the plan.';
+  $('planList').innerHTML='<div class="wrap"><table id="rows"><thead><tr><th class="n">Order</th><th style="width:30%">Risk</th><th>Level</th><th class="n">Score</th><th>Test depth</th><th style="width:150px">Hours</th><th style="width:150px">Your own hours</th></tr></thead><tbody>'+p.list.map((r,i)=>'<tr data-id="'+r.id+'"><td class="n">'+(i+1)+'</td><td dir="auto"><span class="k">Risk #'+r.id+'</span><b>'+esc(r.item)+'</b></td><td>'+badge(r.lv)+'</td><td class="n">'+r.prob+' × '+r.impact+' = '+r.score+'</td><td dir="auto">'+esc(db.depth[r.lv])+'</td><td>'+(db.hours?'<b class="h">'+hrs(r.h)+'</b><div class="meter wide"><i style="width:'+Math.round(r.h/max*100)+'%"></i></div>':'—')+'</td><td><input class="own" type="number" min="0" step="0.5" aria-label="Your own hours for risk '+r.id+'" value="'+(r.fixed?r.h:'')+'" placeholder="Automatic"></td></tr>').join('')+'</tbody></table></div>';
+}
+$('planList').addEventListener('change',e=>{if(!e.target.classList.contains('own')||!ready)return;const id=e.target.closest('tr').dataset.id,raw=e.target.value.trim(),v=Number(raw);if(raw===''&&!e.target.validity.badInput)delete db.custom[id];else if(e.target.validity.badInput||!(v>=0)){toast('Enter 0 or more hours, or leave it empty.');renderPlan();return}else db.custom[id]=Math.round(v*2)/2;render();save()});
+$('hours').addEventListener('input',()=>{const v=Number($('hours').value);db.hours=v>0?v:null;render();later()});
+$('mitigated').onchange=()=>{db.mitigated=$('mitigated').checked;render();save()};
+
+/* ---------- time cut ---------- */
+let summary='';
+function renderCut(){
+  const msg=state()||(db.hours?'':'Enter the total hours in Plan hours first.');$('passField').hidden=db.order!=='breadth';$('cutError').hidden=true;$('copyBtn').disabled=!!msg;summary='';
+  if(msg){$('cutKpis').innerHTML='';$('cutText').textContent='';$('cutList').innerHTML='<div class="empty">'+(ready?msg:'')+'</div>';return}
+  const c=cut(plan().list),has=db.left==null?c.planned:db.left,none=c.out.filter(r=>r.st==='Not tested'),part=c.out.filter(r=>r.st==='Partial'),big=[...none,...part].filter(r=>r.lv==='C'||r.lv==='H'),pct=Math.round(c.covered*100),kpi=(l,v,s)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b><small>'+s+'</small></div>';
+  if(has>c.planned){$('cutError').hidden=false;$('cutError').textContent='That is more than the '+hrs(c.planned)+' planned, so nothing is cut.'}
+  $('cutKpis').innerHTML=kpi('Risk fully tested',pct+'%',hrs(Math.min(has,c.planned))+' of '+hrs(c.planned)+' planned')+kpi('Not tested',none.length,part.length+' only partly tested')+kpi('Critical or High not finished',big.length,big.length?'Decide on these with the stakeholders':'All of them are fully tested');
+  const missing=Math.max(0,c.planned-has);
+  $('cutText').textContent=missing<.05?'All planned testing fits in the time you have.':big.length?'Ask for up to '+hrs(missing)+' more, or agree with the stakeholders to accept the risks that are left.':'The risks left are Medium or Low. The stakeholders can decide whether to accept them.';
+  const names=a=>a.map(r=>'- '+LEVELS[r.lv][0]+': '+r.item+(r.st==='Partial'?' ('+Math.round(r.f*100)+'% of its hours)':'')).join('\n');
+  summary='Testing by risk'+(projectName?' - '+projectName:'')+'\nHours available: '+hrs(Math.min(has,c.planned))+' of '+hrs(c.planned)+' planned\nRisk fully tested: '+pct+'% of the total risk score\n'+(none.length?'\nNot tested:\n'+names(none)+'\n':'')+(part.length?'\nPartly tested:\n'+names(part)+'\n':'')+'\n'+$('cutText').textContent;
+  $('cutList').innerHTML='<div class="wrap"><table id="cutRows"><thead><tr><th class="n">Order</th><th style="width:45%">Risk</th><th>Level</th><th class="n">Planned</th><th class="n">Possible</th><th style="width:150px">Done</th><th>Result</th></tr></thead><tbody>'+c.out.map((r,i)=>'<tr><td class="n">'+(i+1)+'</td><td dir="auto"><b>'+esc(r.item)+'</b></td><td>'+badge(r.lv)+'</td><td class="n">'+hrs(r.h)+'</td><td class="n">'+hrs(r.d)+'</td><td><div class="meter wide"><i style="width:'+Math.round(r.f*100)+'%"></i></div></td><td><span class="st s'+r.st[0]+'">'+r.st+'</span></td></tr>').join('')+'</tbody></table></div>';
+}
+$('left').addEventListener('input',()=>{const raw=$('left').value,v=Number(raw);db.left=raw===''||!(v>=0)?null:v;renderCut();later()});
+$('order').onchange=()=>{db.order=$('order').value;renderCut();save()};
+$('pass').addEventListener('change',()=>{const v=Math.min(95,Math.max(5,Number($('pass').value)||25));$('pass').value=db.pass=v;renderCut();save()});
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summary);toast('Summary copied')}catch(e){toast('The browser blocked copying. Use Export Excel instead.')}};
+
+/* ---------- depth, toolbar ---------- */
+$('depths').innerHTML=Object.keys(LEVELS).map(k=>'<div class="line"><div style="width:90px">'+badge(k)+'</div><div class="field" style="flex:1"><textarea id="depth-'+k+'" data-k="'+k+'" dir="auto" aria-label="Test depth for '+LEVELS[k][0]+' risks"></textarea></div></div>').join('');
+$('depths').addEventListener('input',e=>{if(!ready)return;db.depth[e.target.dataset.k]=e.target.value;renderPlan();later()});
+function fill(){$('hours').value=db.hours??'';$('mitigated').checked=db.mitigated;$('left').value=db.left??'';$('order').value=db.order;$('pass').value=db.pass;Object.keys(LEVELS).forEach(k=>$('depth-'+k).value=db.depth[k])}
+$('clearBtn').onclick=()=>{if(!confirm('Clear this plan? Your hours and depth wording will be reset. The risks in the register stay. This cannot be undone.'))return;db=blank();fill();render();save();toast('Plan cleared')};
+$('excelBtn').onclick=()=>{if(state()||!db.hours){toast('Add risks and the total hours first, then export.');return}
+  const c=cut(plan().list),last=4+c.out.length,rows=[['Risk to Test Effort Plan'],['Total test hours',db.hours,'','Hours available',db.left==null?c.planned:db.left,'','Order',db.order==='depth'?'Depth first':'Breadth first, '+db.pass+'% first pass'],[],['Order','Risk ID','Risk','Probability','Impact','Score','Level','Test depth','Planned hours','Possible hours','Result']];
+  c.out.forEach((r,i)=>{const n=rows.length+1;rows.push([i+1,r.id,r.item,r.prob,r.impact,{f:'D'+n+'*E'+n,v:r.score},LEVELS[r.lv][0],db.depth[r.lv],r.h,Math.round(r.d*100)/100,r.st])});
+  rows.push(['','','Total','','',{f:'SUM(F5:F'+last+')',v:c.out.reduce((n,r)=>n+r.score,0)},'','',{f:'SUM(I5:I'+last+')',v:c.planned},{f:'SUM(J5:J'+last+')',v:c.out.reduce((n,r)=>n+r.d,0)}]);
+  TestPROExport.saveWorkbook('QUEST_Test-Effort-Plan.xlsx',[{name:'Test Effort Plan',headerRow:4,widths:[18,10,44,15,12,9,12,50,14,14,14],rows}])};
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b===t);$(b.dataset.tab).hidden=b!==t});window.scrollTo(0,0)});
+window.addEventListener('pagehide',()=>{if(timer)save()});
+fill();render();
+(async()=>{try{const c=await QUESTToolData.getContext(),s=await QUESTToolData.load('effort',null),r=await QUESTToolData.load('risk',{risks:[]});
+  if(s&&typeof s==='object')db={...blank(),...s,custom:{...s.custom},depth:{...blank().depth,...s.depth}};
+  all=Array.isArray(r)?r:(r?.risks||[]);ready=true;projectName=c.name;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fill();render()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main textarea,main button,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+})();
+</script></body></html>
