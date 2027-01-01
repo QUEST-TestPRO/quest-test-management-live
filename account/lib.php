@@ -191,7 +191,24 @@ function quest_send_code(int $userId, string $email): bool {
         . "This code works only with this email address.\r\n"
         . "Use it within 24 hours the first time. After that, keep it: it is your code for every login.\r\n\r\n"
         . "If you did not ask for this, ignore this email.\r\n\r\nQUEST, powered by TestPRO\r\n";
-    return mail($email, 'Your QUEST login code', $text, implode("\r\n", [
-        'From: QUEST <' . $from . '>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Auto-Submitted: auto-generated',
+    // Many mail apps do not make a link out of plain text, so the same message is also sent as HTML with a button.
+    $e = function (string $v): string { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); };
+    $html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Your QUEST login code</title></head>'
+        . '<body style="margin:0;padding:24px;background:#f5f7fa;font-family:Segoe UI,Arial,sans-serif;font-size:16px;line-height:1.5;color:#182638">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #e3e9f0"><tr><td style="padding:28px">'
+        . '<p style="margin:0 0 16px">Hello,</p><p style="margin:0 0 20px">Press this button, then press <b>Log in</b> on the page that opens. Your email and code are already filled in.</p>'
+        . '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#b8480a" style="border-radius:8px"><a href="' . $e($link) . '" style="display:inline-block;padding:13px 28px;color:#ffffff;font-weight:bold;text-decoration:none">Log in to QUEST</a></td></tr></table>'
+        . '<p style="margin:24px 0 6px">Or type them yourself:</p><p style="margin:0">Email: <b>' . $e($email) . '</b></p>'
+        . '<p style="margin:0 0 20px">Code: <b style="font-family:Consolas,monospace;font-size:22px">' . substr($code, 0, 4) . '-' . substr($code, 4) . '</b></p>'
+        . '<p style="margin:0 0 20px;font-size:14px">If the button does not open, copy this address into your browser:<br><a href="' . $e($link) . '" style="color:#a64208;word-break:break-all">' . $e($link) . '</a></p>'
+        . '<p style="margin:0;font-size:14px;color:#55657a">This code works only with this email address. Use it within 24 hours the first time. After that, keep it: it is your code for every login.<br><br>If you did not ask for this, ignore this email.<br><br>QUEST, powered by TestPRO</p>'
+        . '</td></tr></table></td></tr></table></body></html>';
+    $mark = 'quest-' . bin2hex(random_bytes(12));
+    $part = function (string $type, string $body) use ($mark): string {
+        return "--$mark\r\nContent-Type: $type; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . quoted_printable_encode($body) . "\r\n";
+    };
+    return mail($email, 'Your QUEST login code', $part('text/plain', $text) . $part('text/html', $html) . "--$mark--\r\n", implode("\r\n", [
+        'From: QUEST <' . $from . '>', 'MIME-Version: 1.0', 'Content-Type: multipart/alternative; boundary="' . $mark . '"', 'Auto-Submitted: auto-generated',
     ]), '-f' . $from);
 }
