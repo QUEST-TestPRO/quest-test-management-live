@@ -11,7 +11,7 @@
       bar.append(data.user.name);
       const out=document.createElement('button');out.type='button';out.textContent='Log out';
       out.style.cssText='background:none;border:0;padding:0;color:#ffb783;font:inherit;font-weight:700;margin-left:16px;text-decoration:underline;cursor:pointer';
-      out.onclick=async()=>{try{await fetch(base+'api.php?action=logout',{method:'POST',headers:{'X-Quest':'1'}})}finally{location.href=base+'login.html'}};
+      out.onclick=async()=>{try{await QUESTRequest('logout')}finally{location.href=base+'login.html'}};
       bar.append(out);
     }else bar.append(link('Log in',base+'login.html'),link('Register',base+'register.html'));
     document.body.prepend(bar);

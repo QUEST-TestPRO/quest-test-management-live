@@ -5,8 +5,7 @@
   async function send(action,body,button){
     say('');button.disabled=true;
     try{
-      const r=await fetch('api.php?action='+action,{method:'POST',headers:{'Content-Type':'application/json','X-Quest':'1'},body:JSON.stringify(body)});
-      const d=await r.json();if(!d.ok)say(d.message);return d.ok;
+      const d=await QUESTRequest(action,body);if(!d.ok)say(d.message);return d.ok;
     }catch(e){say('QUEST could not be reached. Check your connection and try again.');return false}
     finally{button.disabled=false}
   }
