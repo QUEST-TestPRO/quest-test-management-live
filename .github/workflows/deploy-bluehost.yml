@@ -4,6 +4,9 @@ name: Upload QUEST Test Management to Bluehost
 on:
   push:
     branches: [main]
+  # On a pull request it only checks that the access details work. Nothing is uploaded.
+  pull_request:
+    paths: ['.github/upload-to-bluehost.sh', '.github/workflows/deploy-bluehost.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,7 +18,7 @@ concurrency:
 
 jobs:
   upload:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,4 +30,4 @@ jobs:
           FTP_SERVER: ${{ secrets.BLUEHOST_FTP_SERVER }}
           FTP_USER: ${{ secrets.BLUEHOST_FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.BLUEHOST_FTP_PASSWORD }}
-        run: .github/upload-to-bluehost.sh
+        run: .github/upload-to-bluehost.sh ${{ github.event_name == 'pull_request' && 'check' || '' }}
