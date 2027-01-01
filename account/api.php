@@ -71,14 +71,17 @@ try {
         if (!quest_allow("login:$email:$ip", 6, 900) || !quest_allow("login-ip:$ip", 400, 900) || !quest_allow("login-email:$email", 60, 3600))
             refuse(429, 'Too many tries. Please wait 15 minutes and try again.');
         $user = quest_run('SELECT * FROM quest_users WHERE email = ?', [$email])->fetch() ?: null;
-        $isNew = $user && $user['new_code_hash'] && $user['new_code_expires'] > quest_time() && password_verify($code, $user['new_code_hash']);
-        // Without an account the same work is still done, so the time taken does not reveal who is registered.
-        $isOld = !$isNew && password_verify($code, $user['code_hash'] ?? '$2y$10$kcz8OaVzdd7c.bscfXyPbORXV//1ZhIH42d.nPdE7yqhASeMCUVd2');
-        if (!$isNew && !$isOld) refuse(401, 'The email or the code is not right.');
+        $isNew = null;
+        foreach ($user ? quest_run('SELECT id, code_hash FROM quest_codes WHERE user_id = ? AND expires_at > ? ORDER BY id DESC LIMIT 5', [$user['id'], quest_time()])->fetchAll() : [] as $sent)
+            if (password_verify($code, $sent['code_hash'])) { $isNew = $sent; break; }
+        // Without an account a code is still checked, so a quick answer does not reveal who is registered.
+        if (!$isNew && !password_verify($code, $user['code_hash'] ?? '$2y$10$kcz8OaVzdd7c.bscfXyPbORXV//1ZhIH42d.nPdE7yqhASeMCUVd2'))
+            refuse(401, 'The email or the code is not right. If you got more than one code, use the newest email.');
         if ($user['status'] === 'blocked') refuse(403, 'This account is paused. Please contact TestPRO.');
         if ($isNew) {
-            quest_run("UPDATE quest_users SET code_hash = new_code_hash, new_code_hash = NULL, new_code_expires = NULL, status = 'active',
-                confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?", [quest_time(), $user['id']]);
+            quest_run("UPDATE quest_users SET code_hash = ?, status = 'active', confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?",
+                [$isNew['code_hash'], quest_time(), $user['id']]);
+            quest_run('DELETE FROM quest_codes WHERE user_id = ? AND id <= ?', [$user['id'], $isNew['id']]);
             quest_run('DELETE FROM quest_sessions WHERE user_id = ?', [$user['id']]); // the replaced code may have been seen by someone else
         }
         $admin = hash_equals(strtolower(quest_config()['admin_email']), $email) ? 1 : (int)$user['is_admin'];

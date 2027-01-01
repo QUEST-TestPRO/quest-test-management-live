@@ -67,6 +67,17 @@ function quest_create_tables(PDO $db): void {
         bucket CHAR(64) NOT NULL,
         at DATETIME NOT NULL,
         KEY bucket_at (bucket, at))' . $end);
+    // Codes that were emailed and not used yet. Each stays good for a day, so an earlier email still works after asking twice.
+    $db->exec('CREATE TABLE IF NOT EXISTS quest_codes (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        user_id INT UNSIGNED NOT NULL,
+        code_hash VARCHAR(255) NOT NULL,
+        expires_at DATETIME NOT NULL,
+        KEY user_id (user_id),
+        CONSTRAINT quest_codes_user FOREIGN KEY (user_id) REFERENCES quest_users (id) ON DELETE CASCADE)' . $end);
+    // The first version kept one unused code in quest_users.
+    $db->exec('INSERT INTO quest_codes (user_id, code_hash, expires_at) SELECT id, new_code_hash, new_code_expires FROM quest_users WHERE new_code_hash IS NOT NULL');
+    $db->exec('UPDATE quest_users SET new_code_hash = NULL, new_code_expires = NULL WHERE new_code_hash IS NOT NULL');
     // One row for each page opened. "visitor" is a random number kept in the visitor's browser, "day" is the date in Cairo.
     $db->exec("CREATE TABLE IF NOT EXISTS quest_views (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -99,6 +110,7 @@ function quest_allow(string $what, int $max, int $seconds): bool {
     if (random_int(1, 50) === 1) {
         quest_run('DELETE FROM quest_attempts WHERE at < ?', [quest_time(-86400)]);
         quest_run('DELETE FROM quest_sessions WHERE expires_at < ?', [quest_time()]);
+        quest_run('DELETE FROM quest_codes WHERE expires_at < ?', [quest_time()]);
         // People who registered but never used their code are forgotten after 30 days.
         quest_run("DELETE FROM quest_users WHERE status = 'pending' AND created_at < ?", [quest_time(-30 * 86400)]);
     }
@@ -160,11 +172,11 @@ function quest_new_code(): string {
     return $code;
 }
 
-/** Makes a new code and emails it. The old code keeps working until the new one is used, so nobody can lock a user out by asking for codes. */
+/** Makes a new code and emails it. Earlier codes keep working until a newer one is used, so nobody can lock a user out by asking for codes. */
 function quest_send_code(int $userId, string $email): bool {
     $code = quest_new_code();
-    quest_run('UPDATE quest_users SET new_code_hash = ?, new_code_expires = ? WHERE id = ?',
-        [password_hash($code, PASSWORD_DEFAULT), quest_time(86400), $userId]);
+    quest_run('INSERT INTO quest_codes (user_id, code_hash, expires_at) VALUES (?, ?, ?)',
+        [$userId, password_hash($code, PASSWORD_DEFAULT), quest_time(86400)]);
     $from = quest_config()['mail_from'];
     $text = "Hello,\r\n\r\nYour QUEST login code is:\r\n\r\n    " . substr($code, 0, 4) . '-' . substr($code, 4) . "\r\n\r\n"
         . "Log in with this email address and the code here:\r\n" . quest_config()['site_url'] . "account/login.html\r\n\r\n"
