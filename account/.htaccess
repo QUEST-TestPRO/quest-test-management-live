@@ -1,0 +1,20 @@
+# Only the pages and the two entry points are for visitors.
+<FilesMatch "^(lib|config)\.php$|\.htaccess$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Answers about a person, and pages behind the login, must not be kept by any shared cache.
+<IfModule mod_headers.c>
+  <Files "api.php">
+    Header set Cache-Control "private, no-store"
+  </Files>
+  <Files "gate.php">
+    Header set Cache-Control "private, no-cache"
+  </Files>
+</IfModule>
