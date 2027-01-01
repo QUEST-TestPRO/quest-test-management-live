@@ -1,5 +1,5 @@
 # Only the pages and the two entry points are for visitors.
-<FilesMatch "^(lib|config|stats)\.php$|\.htaccess$">
+<FilesMatch "^(lib|config|stats)\.php$|^login-off$|\.htaccess$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

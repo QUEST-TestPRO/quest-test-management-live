@@ -31,7 +31,7 @@ jobs:
           FTP_SERVER: box5525.bluehost.com
           FTP_USER: ${{ secrets.BLUEHOST_FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.BLUEHOST_FTP_PASSWORD }}
-          # For the login trial. Without these, the trial is skipped and the site uploads as before.
+          # For registration and login. Without these, the site uploads without them.
           QUEST_DB_NAME: ${{ secrets.QUEST_DB_NAME }}
           QUEST_DB_USER: ${{ secrets.QUEST_DB_USER }}
           QUEST_DB_PASSWORD: ${{ secrets.QUEST_DB_PASSWORD }}
