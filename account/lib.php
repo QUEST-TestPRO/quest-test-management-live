@@ -186,21 +186,25 @@ function quest_send_code(int $userId, string $email): bool {
     $from = quest_config()['mail_from'];
     // The part after # stays in the browser: it fills in the form and is never sent to a server or kept in a log.
     $link = quest_config()['site_url'] . 'account/login.html#email=' . rawurlencode($email) . '&code=' . $code;
-    $text = "Hello,\r\n\r\nOpen this link, then press Log in. Your email and code are already filled in:\r\n$link\r\n\r\n"
-        . "Or type them yourself:\r\n\r\n    Email: $email\r\n    Code:  " . substr($code, 0, 4) . '-' . substr($code, 4) . "\r\n\r\n"
+    $text = "Your QUEST login code is:\r\n\r\n    " . substr($code, 0, 4) . '-' . substr($code, 4) . "\r\n\r\nfor $email\r\n\r\n"
+        . "On another computer, type this email and code on the QUEST login page.\r\n"
+        . "On this device, open this link, then press Log in. Both are already filled in:\r\n$link\r\n\r\n"
         . "This code works only with this email address.\r\n"
         . "Use it within 24 hours the first time. After that, keep it: it is your code for every login.\r\n\r\n"
         . "If you did not ask for this, ignore this email.\r\n\r\nQUEST, powered by TestPRO\r\n";
     // Many mail apps do not make a link out of plain text, so the same message is also sent as HTML with a button.
     $e = function (string $v): string { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); };
-    $html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Your QUEST login code</title></head>'
-        . '<body style="margin:0;padding:24px;background:#f5f7fa;font-family:Segoe UI,Arial,sans-serif;font-size:16px;line-height:1.5;color:#182638">'
+    $html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your QUEST login code</title></head>'
+        . '<body style="margin:0;padding:12px;background:#f5f7fa;font-family:Segoe UI,Arial,sans-serif;font-size:16px;line-height:1.5;color:#182638">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #e3e9f0"><tr><td style="padding:28px">'
-        . '<p style="margin:0 0 16px">Hello,</p><p style="margin:0 0 20px">Press this button, then press <b>Log in</b> on the page that opens. Your email and code are already filled in.</p>'
-        . '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#b8480a" style="border-radius:8px"><a href="' . $e($link) . '" style="display:inline-block;padding:13px 28px;color:#ffffff;font-weight:bold;text-decoration:none">Log in to QUEST</a></td></tr></table>'
-        . '<p style="margin:24px 0 6px">Or type them yourself:</p><p style="margin:0">Email: <b>' . $e($email) . '</b></p>'
-        . '<p style="margin:0 0 20px">Code: <b style="font-family:Consolas,monospace;font-size:22px">' . substr($code, 0, 4) . '-' . substr($code, 4) . '</b></p>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #e3e9f0"><tr><td style="padding:24px 20px">'
+        // The code comes first and large: many people read it on a phone and type it on a laptop.
+        . '<p style="margin:0 0 4px;text-align:center">Your QUEST login code</p>'
+        . '<p style="margin:0 0 4px;text-align:center;font-family:Consolas,Menlo,monospace;font-size:38px;line-height:1.3;font-weight:bold;white-space:nowrap;color:#0b1728">' . substr($code, 0, 4) . '-' . substr($code, 4) . '</p>'
+        . '<p style="margin:0 0 20px;text-align:center;word-break:break-word">for <b>' . $e($email) . '</b></p>'
+        . '<p style="margin:0 0 20px"><b>On another computer?</b> Type this email and code on the QUEST login page there.</p>'
+        . '<p style="margin:0 0 10px"><b>On this device?</b> Press the button, then press Log in. Both are already filled in.</p>'
+        . '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 24px"><tr><td align="center" bgcolor="#b8480a" style="border-radius:8px"><a href="' . $e($link) . '" style="display:block;padding:14px 20px;color:#ffffff;font-weight:bold;text-decoration:none">Log in to QUEST</a></td></tr></table>'
         . '<p style="margin:0 0 20px;font-size:14px">If the button does not open, copy this address into your browser:<br><a href="' . $e($link) . '" style="color:#a64208;word-break:break-all">' . $e($link) . '</a></p>'
         . '<p style="margin:0;font-size:14px;color:#55657a">This code works only with this email address. Use it within 24 hours the first time. After that, keep it: it is your code for every login.<br><br>If you did not ask for this, ignore this email.<br><br>QUEST, powered by TestPRO</p>'
         . '</td></tr></table></td></tr></table></body></html>';
