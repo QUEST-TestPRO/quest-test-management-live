@@ -200,7 +200,7 @@ $('excelBtn').onclick=()=>{const R=ratioResult(),X=extraResult(),sheets=[],S=[['
 document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b===t);$(b.dataset.tab).hidden=b!==t});window.scrollTo(0,0)});
 
 /* ---------- start ---------- */
-fillSettings();render();
+fillSettings();render();if(new URLSearchParams(location.search).get('tab')==='extra')document.querySelector('[data-tab=extra]').click();
 (async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('ratio',null);agreed=await QUESTAgreedEstimate.load();if(stored&&Array.isArray(stored.past)&&Array.isArray(stored.iters))db={...blank(),...stored};ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();render()}
 catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
