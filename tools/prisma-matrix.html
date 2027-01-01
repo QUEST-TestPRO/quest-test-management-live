@@ -80,7 +80,7 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 .talklist{margin:0;padding-left:18px;font-size:13px}.talklist li{margin:4px 0}
 .set{display:grid;gap:8px}.line{display:grid;grid-template-columns:minmax(0,1fr) 110px 84px;gap:10px;align-items:center}.line.two{grid-template-columns:minmax(0,1fr) 84px}.line input,.line select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;background:#fff;font-size:13px}.box{border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:10px 12px;background:#fbfcfe}.box h3{margin:0 0 8px;font-size:13px;color:var(--blue)}.box h3+.k{margin-top:-5px}.k{display:block;font-size:12px;color:var(--muted)}
 @media(max-width:900px){.mx{grid-template-columns:1fr}}
-</style><script src="../shared/quest-mode.js"></script></head><body>
+</style><script src="../shared/quest-dialog.js"></script><script src="../shared/quest-draft.js"></script><script src="../shared/quest-mode.js"></script></head><body>
 <header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>PRISMA Matrix</h1><p>Product risk matrix scored by your team · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
 <nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Score risks</button><button class="tab" type="button" data-tab="matrix">Risk matrix</button><button class="tab" type="button" data-tab="setup">Team and factors</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app</option><option value="1">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
@@ -163,9 +163,9 @@ function drawMatrix(all,total){
   $('matrix').innerHTML='<section class="panel"><h2>Risk matrix</h2><p class="sub">Each number is a risk item. Items inside the dashed circle are too close to call, so discuss them.'+(total>all.length?' '+(total-all.length)+' item(s) with missing scores are not shown.':'')+'</p><div class="mx"><div class="plot"><div class="ylab">Likelihood →</div><div class="board"><div class="cell">I<br>Technical risk</div><div class="cell">II<br>Highest risk</div><div class="cell"><span>III<br>Lowest risk</span></div><div class="cell"><span>IV<br>Business risk</span></div><div class="ring"></div>'+dots.map(d=>'<span class="dot" style="left:'+at(d.x)+'%;top:'+(100-at(d.y)).toFixed(2)+'%" title="'+esc(d.ids.map(a=>a.x.id+'. '+a.x.name).join(', '))+'">'+d.ids.map(a=>a.x.id).join(', ')+'</span>').join('')+'</div><div class="xlab">Impact →</div></div><div>'+QUADS.map(([q])=>{const inQ=all.filter(a=>a.r.quad===q);return '<div class="qcard"><h3>'+pill(q)+'<span class="k">'+inQ.length+(inQ.length===1?' item':' items')+'</span></h3>'+(inQ.length?'<ul>'+inQ.map(a=>'<li dir="auto"><b>'+a.x.id+'.</b> '+esc(a.x.name)+'</li>').join('')+'</ul>':'')+'<p dir="auto"><b>Test approach:</b> '+esc(db.approach[q])+'</p></div>'}).join('')+'</div></div></section>'
   +(talk.length||flat.length?'<section class="panel" id="talk"><h2>Discuss before you finish</h2><ul class="talklist">'+talk.map(a=>'<li><b dir="auto">'+a.x.id+'. '+esc(a.x.name)+'</b>: '+[a.r.talk.length?'people gave very different scores for '+a.r.talk.map(esc).join(' and '):'',a.r.centre?'it sits near the centre of the matrix':''].filter(Boolean).join(', and ')+'.</li>').join('')+flat.map(f=>'<li><b dir="auto">'+esc(f.name)+'</b>: every item has the same score, so this factor does not separate the risks.</li>').join('')+'</ul></section>':'');
 }
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
+$('list').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
   if(b.dataset.do==='edit')startEdit(x);else if(b.dataset.do==='send')openSend(x);
-  else if(confirm('Delete "'+x.name+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
+  else if(await QUESTDialog.ask('Delete "'+x.name+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
 
 /* ---------- form ---------- */
 function buildForm(){
@@ -176,13 +176,14 @@ function draft(){const s={};picks().forEach(p=>{(s[p.dataset.f]??=[])[p.dataset.
 function preview(){const s=draft(),r=result(s);db.factors.forEach(f=>{const g=given(f,s).filter(v=>v!==null);$('avg-'+f.id).textContent=g.length?f1(avg(g)):'–'});
   $('nowScore').innerHTML=r?'Impact '+f1(r.impact)+' · Likelihood '+f1(r.likelihood)+' '+pill(r.quad):'Choose every score to see the quadrant'}
 function resetForm(){editId=null;dirty=false;$('form').reset();buildForm();$('formTitle').textContent='Add a risk item';$('saveBtn').textContent='Add to list';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
-function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;$('name').value=x.name;picks().forEach(p=>{p.value=x.scores[p.dataset.f]?.[p.dataset.i]??''});$('formTitle').textContent='Edit risk item '+x.id;$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('name').focus({preventScroll:true})}
+async function startEdit(x){if(dirty&&!await QUESTDialog.ask('Discard the changes in the form?'))return;resetForm();editId=x.id;$('name').value=x.name;picks().forEach(p=>{p.value=x.scores[p.dataset.f]?.[p.dataset.i]??''});$('formTitle').textContent='Edit risk item '+x.id;$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('name').focus({preventScroll:true})}
 $('form').addEventListener('input',()=>{dirty=true;preview()});$('cancelBtn').onclick=resetForm;
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const name=$('name').value.trim(),miss=picks().find(p=>p.value===''),bad=!name?[$('name'),'Enter the risk item.']:miss?[miss,'Choose every score. No factor can stay empty.']:null;
   $('formError').hidden=!bad;if(bad){$('formError').textContent=bad[1];bad[0].focus();return}
   const edited=editId;if(edited)Object.assign(db.items.find(k=>k.id===edited),{name,scores:draft()});else db.items.push({id:Math.max(0,...db.items.map(k=>k.id))+1,name,scores:draft()});
   resetForm();render();if(await save())toast((edited?'Saved: ':'Added: ')+name)});
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+/* An entry that is not saved yet stays when the page closes, and comes back on the next visit. */
+function keepDraft(project){QUESTDraft.keep(project,'prisma',()=>dirty&&{edit:editId,values:QUESTDraft.read($('form'))},d=>{const x=db.items.find(i=>i.id===d.edit);if(x)startEdit(x);QUESTDraft.write($('form'),d.values);dirty=true;preview();toast(QUESTDraft.message)})}
 
 /* ---------- team and factors ---------- */
 function drawSetup(){
@@ -192,24 +193,24 @@ function drawSetup(){
   $('scale').value=db.scale;$('gap').value=db.gap;
   $('approach').innerHTML=QUADS.map(([q])=>'<div class="field"><label for="ap-'+q+'">'+pill(q)+'</label><textarea id="ap-'+q+'" data-q="'+q+'" dir="auto">'+esc(db.approach[q])+'</textarea></div>').join('')}
 /* The entry form is rebuilt after a change here, so its unsaved scores are lost: ask first. */
-const mayRebuild=()=>!dirty||confirm('The risk item you are entering is not saved and will be cleared. Continue?');
+const mayRebuild=async()=>!dirty||await QUESTDialog.ask('Continue without saving? The risk item you are entering will be cleared.');
 function changed(){resetForm();drawSetup();render();save()}
 AXES.forEach(axis=>{
-  $('f-'+axis).addEventListener('click',e=>{if(!ready)return;if(e.target.closest('[data-add]')){if(!mayRebuild()||db.items.length&&!confirm('Add a factor? The items already in the list will need a score for it.'))return;db.factors.push({id:Math.max(...db.factors.map(f=>f.id))+1,axis,name:'New factor',weight:1});changed();const l=$('f-'+axis).querySelectorAll('input');l[l.length-1].select();return}
-    const line=e.target.closest('[data-rm]')?.closest('.line');if(!line||!mayRebuild())return;const f=db.factors.find(k=>k.id===Number(line.dataset.id));if(db.items.length&&!confirm('Remove "'+f.name+'"? Its scores will be deleted. This cannot be undone.'))return;db.factors=db.factors.filter(k=>k!==f);db.items.forEach(x=>delete x.scores[f.id]);changed()});
-  $('f-'+axis).addEventListener('change',e=>{if(!ready)return;const f=db.factors.find(k=>k.id===Number(e.target.closest('.line').dataset.id));if(!mayRebuild()){drawSetup();return}if(e.target.dataset.k==='weight')f.weight=Number(e.target.value);else if(e.target.value.trim())f.name=e.target.value.trim();setTimeout(changed)});
-  $('s-'+axis).addEventListener('click',e=>{if(!ready)return;const list=db.scorers[axis];if(e.target.closest('[data-add]')){if(!mayRebuild()||db.items.length&&!confirm('Add a person? The items already in the list will need their scores.'))return;list.push('Person '+(list.length+1));changed();const l=$('s-'+axis).querySelectorAll('input');l[l.length-1].select();return}
-    const line=e.target.closest('[data-rm]')?.closest('.line');if(!line||!mayRebuild())return;const i=Number(line.dataset.i);if(db.items.length&&!confirm('Remove "'+list[i]+'"? Their scores will be deleted. This cannot be undone.'))return;list.splice(i,1);db.items.forEach(x=>of(axis).forEach(f=>{if(Array.isArray(x.scores[f.id])){x.scores[f.id]=Array.from({length:list.length+1},(_,n)=>x.scores[f.id][n]??null);x.scores[f.id].splice(i,1)}}));changed()});
-  $('s-'+axis).addEventListener('change',e=>{if(!ready)return;if(!mayRebuild()){drawSetup();return}const i=Number(e.target.closest('.line').dataset.i);if(e.target.value.trim())db.scorers[axis][i]=e.target.value.trim();setTimeout(changed)})});
-$('scale').onchange=()=>{if(!mayRebuild()){$('scale').value=db.scale;return}db.scale=$('scale').value;changed()};
+  $('f-'+axis).addEventListener('click',async e=>{if(!ready)return;if(e.target.closest('[data-add]')){if(!await mayRebuild()||db.items.length&&!await QUESTDialog.ask('Add a factor? The items already in the list will need a score for it.'))return;db.factors.push({id:Math.max(...db.factors.map(f=>f.id))+1,axis,name:'New factor',weight:1});changed();const l=$('f-'+axis).querySelectorAll('input');l[l.length-1].select();return}
+    const line=e.target.closest('[data-rm]')?.closest('.line');if(!line||!await mayRebuild())return;const f=db.factors.find(k=>k.id===Number(line.dataset.id));if(db.items.length&&!await QUESTDialog.ask('Remove "'+f.name+'"? Its scores will be deleted. This cannot be undone.'))return;db.factors=db.factors.filter(k=>k!==f);db.items.forEach(x=>delete x.scores[f.id]);changed()});
+  $('f-'+axis).addEventListener('change',async e=>{if(!ready)return;const f=db.factors.find(k=>k.id===Number(e.target.closest('.line').dataset.id));if(!await mayRebuild()){drawSetup();return}if(e.target.dataset.k==='weight')f.weight=Number(e.target.value);else if(e.target.value.trim())f.name=e.target.value.trim();setTimeout(changed)});
+  $('s-'+axis).addEventListener('click',async e=>{if(!ready)return;const list=db.scorers[axis];if(e.target.closest('[data-add]')){if(!await mayRebuild()||db.items.length&&!await QUESTDialog.ask('Add a person? The items already in the list will need their scores.'))return;list.push('Person '+(list.length+1));changed();const l=$('s-'+axis).querySelectorAll('input');l[l.length-1].select();return}
+    const line=e.target.closest('[data-rm]')?.closest('.line');if(!line||!await mayRebuild())return;const i=Number(line.dataset.i);if(db.items.length&&!await QUESTDialog.ask('Remove "'+list[i]+'"? Their scores will be deleted. This cannot be undone.'))return;list.splice(i,1);db.items.forEach(x=>of(axis).forEach(f=>{if(Array.isArray(x.scores[f.id])){x.scores[f.id]=Array.from({length:list.length+1},(_,n)=>x.scores[f.id][n]??null);x.scores[f.id].splice(i,1)}}));changed()});
+  $('s-'+axis).addEventListener('change',async e=>{if(!ready)return;if(!await mayRebuild()){drawSetup();return}const i=Number(e.target.closest('.line').dataset.i);if(e.target.value.trim())db.scorers[axis][i]=e.target.value.trim();setTimeout(changed)})});
+$('scale').onchange=async()=>{if(!await mayRebuild()){$('scale').value=db.scale;return}db.scale=$('scale').value;changed()};
 $('gap').onchange=()=>{db.gap=$('gap').value;render();save()};
 $('approach').addEventListener('change',e=>{db.approach[e.target.dataset.q]=e.target.value.trim();render();save()});
 
 /* ---------- toolbar ---------- */
 function replaceAll(next){db=copy(next);resetForm();drawSetup();render();return save()}
 const hasData=()=>dirty||JSON.stringify(db)!==JSON.stringify(blank());
-$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The items, team and factors saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
-$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this tool? All items will be removed, and the team and factors reset. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!await QUESTDialog.ask('Load the example? The items, team and factors saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!await QUESTDialog.ask('Clear this tool? All items will be removed, and the team and factors reset. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
 const col=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
 $('excelBtn').onclick=()=>{const all=ranked().filter(a=>a.r);if(!all.length){toast('Score an item first, then export.');return}
   const head=['No.','Risk item'],weight=['Weight',''],avgCol={};
@@ -240,7 +241,7 @@ $('regCat').innerHTML=Object.entries(CATEGORIES).map(([k,v])=>'<option value="'+
 resetForm();drawSetup();render();
 (async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('prisma',null),risk=await QUESTToolData.load('risk',{risks:[]});
   if(stored&&Array.isArray(stored.items)&&Array.isArray(stored.factors))db={...blank(),...stored};
-  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');resetForm();drawSetup();render()}
+  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');resetForm();drawSetup();render();keepDraft(c.id)}
 catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main textarea,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
 </script></body></html>

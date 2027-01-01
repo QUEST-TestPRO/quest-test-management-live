@@ -75,7 +75,7 @@ main td{vertical-align:middle}td .rowbtns{flex-direction:row;justify-content:fle
 .votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.vote{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;min-height:50px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:7px 10px;background:#fbfcfe}.vote label,.vote b{font-weight:700;color:var(--navy);overflow-wrap:anywhere}.vote select,.vote input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.vote.done{grid-template-columns:minmax(0,1fr) auto auto;border-left-color:#16a34a;background:#f0fdf4}.vote.done span{color:#166534;font-size:12px;font-weight:700}
 .cmp{grid-template-columns:80px minmax(0,1fr) 110px;margin:12px 0 16px;gap:6px 14px}.cmp p{grid-column:2/-1;margin:0;font-size:13px;color:#475569}.cmp p b{color:var(--navy)}.track{margin:0 6px}.track em{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#9a3412;border:2px solid #fff}.agree .field.small{flex:0 1 180px}
 @media(max-width:800px){.cmp{grid-template-columns:1fr auto}.cmp p{grid-column:1/-1}.votes{grid-template-columns:1fr}}
-</style><script src="../shared/quest-mode.js"></script></head><body>
+</style><script src="../shared/quest-dialog.js"></script><script src="../shared/quest-draft.js"></script><script src="../shared/quest-mode.js"></script></head><body>
 <header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Planning Poker and Wideband Delphi</h1><p>Estimate together, round by round · Test Estimation</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../estimation-toolkit.html">← Test Estimation Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
 <nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="setup">Set up</button><button class="tab" type="button" data-tab="vote">Estimate</button><button class="tab" type="button" data-tab="result">Result</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app (Planning Poker)</option><option value="1">Online shop (Wideband Delphi)</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
@@ -125,7 +125,7 @@ const days=v=>Math.ceil(v/(db.people*db.perDay)-1e-9),h1=v=>v.toLocaleString('en
 
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
 async function save(){if(!ready)return false;try{await QUESTToolData.save('group',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
-const voted=()=>Object.keys(draft).length>0,dropDraft=()=>!voted()||confirm('Discard the estimates you entered for this round?');
+const voted=()=>Object.keys(draft).length>0,dropDraft=async()=>!voted()||await QUESTDialog.ask('Discard the estimates you entered for this round?');
 const state=x=>has(x.agreed)?'Agreed: '+val(x.agreed)+u():x.rounds.length?'Not agreed after '+x.rounds.length+(x.rounds.length===1?' round':' rounds'):'Not started';
 
 /* ---------- set up ---------- */
@@ -137,18 +137,18 @@ function renderSetup(){
   $('itemList').innerHTML=db.items.length?'<div class="wrap"><table><thead><tr><th style="width:55%">Item</th><th>Status</th><th></th></tr></thead><tbody>'+db.items.map(x=>'<tr data-id="'+x.id+'"><td dir="auto"><b>'+esc(x.name)+'</b></td><td>'+state(x)+'</td><td><div class="rowbtns"><button class="btn small" type="button" data-do="open">Estimate</button><button class="btn small" type="button" data-do="edit">Edit</button><button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No items yet.</div>';
 }
 const hasRounds=()=>db.items.some(x=>x.rounds.length);
-function dropRounds(text){if(!hasRounds()&&!voted())return true;if(!confirm(text+' All rounds and agreed values of this tool will be removed. This cannot be undone.'))return false;db.items.forEach(x=>{x.rounds=[];x.agreed=null});return true}
-$('method').onchange=()=>{const m=$('method').value;if(!ready||!dropRounds('Change the method?')){$('method').value=db.method;return}db.method=m;db.unit=m==='poker'?'points':'hours';draft={};voting=false;render();save()};
-$('unit').onchange=()=>{const v=$('unit').value;if(!ready||!dropRounds('Change the unit?')){$('unit').value=db.unit;return}db.unit=v;draft={};voting=false;render();save()};
+async function dropRounds(text){if(!hasRounds()&&!voted())return true;if(!await QUESTDialog.ask(text+' All rounds and agreed values of this tool will be removed. This cannot be undone.'))return false;db.items.forEach(x=>{x.rounds=[];x.agreed=null});return true}
+$('method').onchange=async()=>{const m=$('method').value;if(!ready||!await dropRounds('Change the method?')){$('method').value=db.method;return}db.method=m;db.unit=m==='poker'?'points':'hours';draft={};voting=false;render();save()};
+$('unit').onchange=async()=>{const v=$('unit').value;if(!ready||!await dropRounds('Change the unit?')){$('unit').value=db.unit;return}db.unit=v;draft={};voting=false;render();save()};
 $('expertForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const n=$('expertName').value.trim(),bad=!n?'Enter a name.':db.experts.some(x=>x.toLowerCase()===n.toLowerCase())?'This name is already in the list.':db.experts.length>=20?'You can add up to 20 experts.':'';$('expertError').hidden=!bad;$('expertError').textContent=bad;if(!bad){db.experts.push(n);$('expertName').value='';render();save()}$('expertName').focus()});
-$('experts').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||!ready)return;const n=db.experts[b.dataset.x];if(!confirm('Remove '+n+'? Saved rounds keep their estimates.'))return;db.experts.splice(b.dataset.x,1);delete draft[n];render();save()});
+$('experts').addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b||!ready)return;const n=db.experts[b.dataset.x];if(!await QUESTDialog.ask('Remove '+n+'? Saved rounds keep their estimates.'))return;db.experts.splice(b.dataset.x,1);delete draft[n];render();save()});
 function resetItem(){editItem=null;$('itemName').value='';$('itemSave').textContent='Add Item';$('itemCancel').hidden=true;$('itemError').hidden=true}
 $('itemCancel').onclick=resetItem;
 $('itemForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const name=$('itemName').value.trim();$('itemError').hidden=!!name;$('itemError').textContent='Enter the item.';if(name){if(editItem)db.items.find(x=>x.id===editItem).name=name;else db.items.push({id:Math.max(0,...db.items.map(x=>x.id))+1,name,agreed:null,rounds:[]});resetItem();render();save()}$('itemName').focus()});
-$('itemList').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
-  if(b.dataset.do==='open'){if(id!==current&&!dropDraft())return;if(id!==current){draft={};voting=false}current=id;show('vote');render()}
+$('itemList').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
+  if(b.dataset.do==='open'){if(id!==current&&!await dropDraft())return;if(id!==current){draft={};voting=false}current=id;show('vote');render()}
   else if(b.dataset.do==='edit'){editItem=id;$('itemName').value=x.name;$('itemSave').textContent='Save Changes';$('itemCancel').hidden=false;$('itemName').focus()}
-  else if(confirm('Delete "'+x.name+'" and its rounds? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(current===id){current=null;draft={};voting=false}if(editItem===id)resetItem();render();save()}});
+  else if(await QUESTDialog.ask('Delete "'+x.name+'" and its rounds? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(current===id){current=null;draft={};voting=false}if(editItem===id)resetItem();render();save()}});
 
 /* ---------- estimate ---------- */
 const voters=()=>poker()?db.experts:Array.from({length:db.count},(_,i)=>'Form '+(i+1));
@@ -169,14 +169,14 @@ function renderVote(){
     if(!open)out+='<section class="panel"><h2>'+(has(x.agreed)?'Agreed: '+val(x.agreed)+u():s.done?'Ready to agree':'Discuss, then estimate again')+'</h2><p class="sub">'+esc(has(x.agreed)?'This value is used in the result.':talk(x,s))+'</p><div class="agree">'+(has(x.agreed)?'<button class="btn" type="button" id="reopenBtn">Change the Agreed Value</button>'+(db.items.some(i=>!has(i.agreed))?'<button class="btn primary" type="button" id="nextBtn">Next Item</button>':'<button class="btn primary" type="button" id="toResult">See the Result</button>'):'<div class="field small"><label for="agreeValue">Agreed value, '+(points()?'points':'hours')+'</label>'+(poker()?'<select id="agreeValue">'+CARDS.map(c=>'<option value="'+c+'"'+(c===suggest(s)?' selected':'')+'>'+val(c)+'</option>').join('')+'</select>':'<input id="agreeValue" type="number" min="0" step="any" value="'+suggest(s)+'">')+'</div><button class="btn'+(s.done?' primary':'')+'" type="button" id="agreeItem">Save Agreed Value</button><button class="btn'+(s.done?'':' primary')+'" type="button" id="againBtn">Start Round '+(x.rounds.length+1)+'</button><button class="btn" type="button" id="undoBtn">Delete Round '+x.rounds.length+'</button>')+'</div><p class="error" id="voteError" role="alert" hidden></p></section>'}
   $('stage').innerHTML=out;
 }
-$('pick').onchange=()=>{if(!dropDraft()){$('pick').value=current;return}current=Number($('pick').value);draft={};voting=false;render()};
+$('pick').onchange=async()=>{if(!await dropDraft()){$('pick').value=current;return}current=Number($('pick').value);draft={};voting=false;render()};
 $('stage').addEventListener('change',e=>{const i=e.target.dataset.vote;if(i===undefined||!ready)return;const raw=e.target.value.trim(),v=Number(raw);if(raw===''||!(v>=0&&v<=1e6)){e.target.value='';toast('Enter a number, 0 or more.');return}draft[voters()[i]]=v;const next=document.activeElement===e.target?voters().findIndex((n,k)=>k>i&&!has(draft[n])):-1;renderVote();(next>=0?$('v'+next):$('revealBtn'))?.focus()});
-$('stage').addEventListener('click',e=>{const b=e.target.closest('button'),x=db.items.find(i=>i.id===current);if(!b||!x||!ready)return;
+$('stage').addEventListener('click',async e=>{const b=e.target.closest('button'),x=db.items.find(i=>i.id===current);if(!b||!x||!ready)return;
   if(b.dataset.change!==undefined){delete draft[voters()[b.dataset.change]];renderVote();$('v'+b.dataset.change).focus();return}
-  if(b.id==='revealBtn'){const list=voters(),missing=list.filter(n=>!has(draft[n]));if(missing.length&&!confirm('No estimate from '+missing.join(', ')+'. Show the others?'))return;const r=list.filter(n=>has(draft[n])).map(n=>({n,v:draft[n]}));x.rounds.push(poker()?r:r.map(y=>({v:y.v})).sort((p,q)=>p.v-q.v));draft={};voting=false}
-  else if(b.id==='stopBtn'){if(!dropDraft())return;draft={};voting=false}
+  if(b.id==='revealBtn'){const list=voters(),missing=list.filter(n=>!has(draft[n]));if(missing.length&&!await QUESTDialog.ask('Show the others? There is no estimate from '+missing.join(', ')+'.'))return;const r=list.filter(n=>has(draft[n])).map(n=>({n,v:draft[n]}));x.rounds.push(poker()?r:r.map(y=>({v:y.v})).sort((p,q)=>p.v-q.v));draft={};voting=false}
+  else if(b.id==='stopBtn'){if(!await dropDraft())return;draft={};voting=false}
   else if(b.id==='againBtn')voting=true;
-  else if(b.id==='undoBtn'){if(!confirm('Delete round '+x.rounds.length+'? This cannot be undone.'))return;x.rounds.pop()}
+  else if(b.id==='undoBtn'){if(!await QUESTDialog.ask('Delete round '+x.rounds.length+'? This cannot be undone.'))return;x.rounds.pop()}
   else if(b.id==='agreeItem'){const raw=$('agreeValue').value.trim(),v=Number(raw);if(raw===''||!(v>=0&&v<=1e6)){$('voteError').textContent='Enter the agreed value, 0 or more.';$('voteError').hidden=false;return}x.agreed=v}
   else if(b.id==='reopenBtn')x.agreed=null;
   else if(b.id==='nextBtn')current=db.items.find(i=>!has(i.agreed)).id;
@@ -194,7 +194,7 @@ function renderResult(){
   +(t.ok||agreed?'<section class="panel"><h2>Agreed estimate</h2><p class="sub">Save the total your team agreed on. Test Effort Variance in Measurement &amp; Control then starts with it as the planned hours.</p><div class="agree">'+(t.ok?'<button class="btn primary" id="agreeBtn" type="button">Save '+h1(t.e)+' as Agreed Estimate</button>':'')+(agreed?'<button class="btn" id="unagreeBtn" type="button">Remove</button>':'')+'</div>'+(agreed?'<p class="sub" id="agreedText" style="margin:10px 0 0">'+QUESTAgreedEstimate.text(agreed,TOOL,t.ok?t.e:NaN)+'</p>':'')+'</section>':'');
 }
 $('totals').addEventListener('click',async e=>{if(!ready)return;try{
-  if(e.target.id==='agreeBtn'){const t=totals();if(t.open&&!confirm(t.open+(t.open===1?' item is':' items are')+' not agreed yet. Save the total without '+(t.open===1?'it':'them')+'?'))return;agreed=await QUESTAgreedEstimate.save(t.e,TOOL,t.e);render();toast('Agreed estimate saved: '+h1(agreed.hours))}
+  if(e.target.id==='agreeBtn'){const t=totals();if(t.open&&!await QUESTDialog.ask('Save the total without '+(t.open===1?'one item':t.open+' items')+'? '+(t.open===1?'It is':'They are')+' not agreed yet.'))return;agreed=await QUESTAgreedEstimate.save(t.e,TOOL,t.e);render();toast('Agreed estimate saved: '+h1(agreed.hours))}
   else if(e.target.id==='unagreeBtn'){agreed=await QUESTAgreedEstimate.remove();render()}}catch(err){console.error(err);toast('Not saved: '+(err.message||'unable to save'))}});
 function render(){renderSetup();renderVote();renderResult()}
 
@@ -203,13 +203,14 @@ const LIMITS={count:[v=>Number.isInteger(v)&&v>=2&&v<=20,'The number of experts 
 const fields=[...document.querySelectorAll('[data-set]')];
 function fillSettings(){fields.forEach(el=>{el.value=db[el.id]??''});$('setupError').hidden=$('teamError').hidden=true}
 fields.forEach(el=>el.addEventListener('change',()=>{if(!ready)return;const L=LIMITS[el.id],raw=el.value.trim(),empty=raw===''&&!el.validity.badInput,good=empty?!!L[3]:raw!==''&&L[0](Number(raw));$(L[2]).hidden=good;if(!good){$(L[2]).textContent=L[1]+' The last valid value is still in use.';return}db[el.id]=empty?null:Number(raw);if(el.id==='count')draft={};render();save()}));
-window.addEventListener('beforeunload',e=>{if(voted()){e.preventDefault();e.returnValue=''}});
+/* A round that is not shown yet stays when the page closes, and comes back on the next visit. */
+function keepDraft(project){QUESTDraft.keep(project,'group',()=>voted()&&{current,draft},d=>{const x=db.items.find(i=>i.id===d.current);if(!x||has(x.agreed))return;current=x.id;draft=Object.fromEntries(Object.entries(d.draft).filter(([n])=>voters().includes(n)));voting=voted();show('vote');render();toast(QUESTDraft.message)})}
 
 /* ---------- toolbar ---------- */
 function replaceAll(next){db=copy(next);draft={};voting=false;current=null;resetItem();fillSettings();render();return save()}
 const hasData=()=>voted()||JSON.stringify(db)!==JSON.stringify(blank());
-$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The data saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
-$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this tool? Experts, items, rounds and team values will be removed. The agreed estimate stays. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!await QUESTDialog.ask('Load the example? The data saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!await QUESTDialog.ask('Clear this tool? Experts, items, rounds and team values will be removed. The agreed estimate stays. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
 $('excelBtn').onclick=()=>{if(!hasRounds()){toast('Finish one round first, then export.');return}
   const all=db.items.flatMap(x=>x.rounds.map((r,i)=>({x,r,i}))),names=poker()?[...new Set(all.flatMap(a=>a.r.map(y=>y.n)))]:Array.from({length:Math.max(...all.map(a=>a.r.length))},(_,i)=>'Estimate '+(i+1)),col=i=>{let s='';for(i++;i;i=(i-1-(i-1)%26)/26)s=String.fromCharCode(65+(i-1)%26)+s;return s},A='C',Z=col(names.length+1),c=k=>col(names.length+1+k),T=totals();
   const rows=[['Item','Round',...names,'Lowest','Middle','Highest','Spread %']],at={};
@@ -224,7 +225,7 @@ document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>show(t.dataset.
 
 /* ---------- start ---------- */
 fillSettings();render();
-(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('group',null);agreed=await QUESTAgreedEstimate.load();if(stored&&Array.isArray(stored.items)&&Array.isArray(stored.experts))db={...blank(),...stored};const ask=new URLSearchParams(location.search).get('method');if(ask==='delphi'&&JSON.stringify(db)===JSON.stringify(blank()))Object.assign(db,{method:'delphi',unit:'hours'});ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();render()}
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('group',null);agreed=await QUESTAgreedEstimate.load();if(stored&&Array.isArray(stored.items)&&Array.isArray(stored.experts))db={...blank(),...stored};const ask=new URLSearchParams(location.search).get('method');if(ask==='delphi'&&JSON.stringify(db)===JSON.stringify(blank()))Object.assign(db,{method:'delphi',unit:'hours'});ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();render();keepDraft(c.id)}
 catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
 </script></body></html>

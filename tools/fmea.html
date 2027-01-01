@@ -69,7 +69,7 @@ details.info{padding:0}details.info summary,.act summary{cursor:pointer;list-sty
 @media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
 @media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
 
-</style><script src="../shared/quest-mode.js"></script></head><body>
+</style><script src="../shared/quest-dialog.js"></script><script src="../shared/quest-draft.js"></script><script src="../shared/quest-mode.js"></script></head><body>
 <header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>FMEA</h1><p>Failure Mode and Effects Analysis · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
 <nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="add">Add a failure mode</button><button class="tab" type="button" data-tab="acts">Actions</button><button class="tab" type="button" data-tab="scales">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">SUV driver assistance</option><option value="1">Mobile banking app</option><option value="2">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
@@ -198,10 +198,10 @@ function afterText(x){const r2=rpn2(x);return r2?'RPN '+rpn(x)+' → '+r2:AFTER.
 let actTimer=null;
 $('actList').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||!ready)return;const card=e.target.closest('.act'),x=db.items.find(i=>i.id===Number(card.dataset.id));
   x[k]=AFTER.includes(k)?(Number(e.target.value)||null):e.target.value;card.querySelector('summary').innerHTML=actHead(x);card.querySelector('.score').textContent=afterText(x);renderKpis();clearTimeout(actTimer);actTimer=setTimeout(()=>{actTimer=null;save()},250)});
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
+$('list').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
   if(b.dataset.do==='edit')startEdit(x);else if(b.dataset.do==='send')openSend(x);
   else if(b.dataset.do==='action'){$('filter').value='all';renderActions(id);showTab('acts');document.querySelector('.act[open]').scrollIntoView({block:'center'})}
-  else if(confirm('Delete "'+x.mode+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
+  else if(await QUESTDialog.ask('Delete "'+x.mode+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
 $('filter').onchange=$('sort').onchange=()=>renderActions();
 
 /* ---------- form ---------- */
@@ -210,7 +210,7 @@ function fillScales(){for(const k of NOW){const opts=SCALE[k].map(r=>'<option va
 function preview(){for(const k of NOW){const r=SCALE[k].find(r=>r[0]===num(k));$(k+'-hint').textContent=r?r[2]:''}
   const a=NOW.map(num),r=product3(...a);$('nowScore').textContent=r?'RPN = '+a.join(' × ')+' = '+r:'RPN = Severity × Occurrence × Detection'}
 function resetForm(){editId=null;dirty=false;$('form').reset();$('formTitle').textContent='Add a failure mode';$('saveBtn').textContent='Add to FMEA';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
-function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;TEXT.forEach(k=>$(k).value=x[k]||'');NOW.forEach(k=>$(k).value=x[k]||'');$('formTitle').textContent='Edit failure mode';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('step').focus({preventScroll:true})}
+async function startEdit(x){if(dirty&&!await QUESTDialog.ask('Discard the changes in the form?'))return;resetForm();editId=x.id;TEXT.forEach(k=>$(k).value=x[k]||'');NOW.forEach(k=>$(k).value=x[k]||'');$('formTitle').textContent='Edit failure mode';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('step').focus({preventScroll:true})}
 $('form').addEventListener('input',()=>{dirty=true;preview()});
 $('cancelBtn').onclick=resetForm;
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;
@@ -225,13 +225,14 @@ function infoLine(){const i=db.info;$('infoSummary').innerHTML='<b dir="auto">'+
 const fillInfo=()=>{INFO.forEach(k=>$(k).value=db.info[k]||'');infoLine()};
 $('info').addEventListener('input',e=>{if(!ready)return;db.info[e.target.id]=e.target.value;infoLine();clearTimeout(infoTimer);infoTimer=setTimeout(save,250)});
 window.addEventListener('pagehide',()=>{if(infoTimer||actTimer)save()});
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+/* An entry that is not saved yet stays when the page closes, and comes back on the next visit. */
+function keepDraft(project){QUESTDraft.keep(project,'fmea',()=>dirty&&{edit:editId,values:QUESTDraft.read($('form'))},d=>{const x=db.items.find(i=>i.id===d.edit);if(x)startEdit(x);QUESTDraft.write($('form'),d.values);dirty=true;preview();toast(QUESTDraft.message)})}
 
 /* ---------- toolbar ---------- */
 const hasData=()=>db.items.length||INFO.some(k=>db.info[k])||dirty;
 function replaceAll(next){db=copy(next);resetForm();fillInfo();render();return save()}
-$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The FMEA saved in this project will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
-$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this FMEA? All its failure modes will be removed. This cannot be undone.'))return;if(await replaceAll(blank()))toast('FMEA cleared')};
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!await QUESTDialog.ask('Load the example? The FMEA saved in this project will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!await QUESTDialog.ask('Clear this FMEA? All its failure modes will be removed. This cannot be undone.'))return;if(await replaceAll(blank()))toast('FMEA cleared')};
 $('excelBtn').onclick=()=>{if(!db.items.length){toast('Add a failure mode first, then export.');return}
   const i=db.info,rows=[['FMEA Form'],['Process/Product Name:',i.product,'','Prepared By:',i.preparedBy],['Responsible:',i.responsible,'','FMEA Date (Orig.):',i.dateOrig,'','(Rev.):',i.dateRev],[],
   ['Process Step/Input','Potential Failure Mode','Potential Failure Effects','SEVERITY (1 - 10)','Potential Causes','OCCURRENCE (1 - 10)','Current Controls','DETECTION (1 - 10)','RPN','Action Recommended','Resp.','Actions Taken','SEVERITY after (1 - 10)','OCCURRENCE after (1 - 10)','DETECTION after (1 - 10)','RPN after']];
@@ -258,7 +259,7 @@ $('regCat').innerHTML=Object.entries(CATEGORIES).map(([k,v])=>'<option value="'+
 fillScales();preview();infoLine();render();
 (async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('fmea',null),risk=await QUESTToolData.load('risk',{risks:[]});
   if(stored&&Array.isArray(stored.items))db={info:{...blank().info,...stored.info},items:stored.items};
-  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillInfo();render()}
+  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillInfo();render();keepDraft(c.id)}
 catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('#add input,#add select,#add textarea,#add button,#acts select,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
 </script></body></html>

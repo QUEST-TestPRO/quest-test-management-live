@@ -71,7 +71,7 @@ main td{vertical-align:middle}td .rowbtns{flex-direction:row;justify-content:fle
 .cmp{display:grid;grid-template-columns:110px minmax(0,1fr) 80px;gap:12px;align-items:center;margin:12px 0}.cmp span{font-weight:700;text-align:right}.track{position:relative;height:14px;border-radius:99px;background:#e2e8f0}.track i{position:absolute;top:0;bottom:0;background:#fdba74;border-radius:99px}.track u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#9a3412;border-radius:4px}
 .agree{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px}.agree .field{flex:0 1 380px}.talklist{margin:0;padding-left:18px}.talklist li{margin:4px 0}
 @media(max-width:800px){.line,.line:has(>[hidden]),.line3,.line4{grid-template-columns:1fr}.cmp{grid-template-columns:1fr auto}.cmp .track{grid-column:1/-1;grid-row:2}}
-</style><script src="../shared/quest-mode.js"></script></head><body>
+</style><script src="../shared/quest-dialog.js"></script><script src="../shared/quest-draft.js"></script><script src="../shared/quest-mode.js"></script></head><body>
 <header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Ratio and Extrapolation Estimator</h1><p>Estimate from past projects and finished iterations · Test Estimation</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../estimation-toolkit.html">← Test Estimation Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
 <nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="ratio">Ratio</button><button class="tab" type="button" data-tab="extra">Extrapolation</button><button class="tab" type="button" data-tab="result">Result</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app</option><option value="1">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
@@ -159,15 +159,17 @@ const FORMS={past:{noun:'Project',read(){const x={name:$('pastName').value.trim(
 iters:{noun:'Iteration',read(){const size=db.basis==='size',x={name:$('iterName').value.trim(),hours:number($('iterHours'))},s=number($('iterSize'));if(size)x.size=s;return!x.name?['iterName','Enter the iteration name.']:!okHours(x.hours)?['iterHours','Enter the test hours, 0 or more.']:size&&!(s>0&&s<=1e6)?['iterSize','The size must be more than 0.']:x},fill(x){$('iterName').value=x.name;$('iterHours').value=x.hours;$('iterSize').value=x.size??''}}};
 const wire=(key,form,list,first)=>{const F=FORMS[key],f=$(form),err=f.querySelector('.error'),go=f.querySelector('[type=submit]'),cancel=f.querySelector('[data-cancel]');
   F.edit=null;F.dirty=false;F.reset=()=>{F.edit=null;F.dirty=false;f.reset();err.hidden=true;cancel.hidden=true;go.textContent='Add '+F.noun};
+  F.start=x=>{F.reset();F.edit=x.id;F.fill(x);go.textContent='Save Changes';cancel.hidden=false};
   f.addEventListener('input',()=>{F.dirty=true});cancel.onclick=F.reset;
   f.addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const x=F.read();err.hidden=!Array.isArray(x);if(Array.isArray(x)){err.textContent=x[1];$(x[0]).focus();return}
     if(F.edit)Object.assign(db[key].find(k=>k.id===F.edit),x);else db[key].push({id:Math.max(0,...db[key].map(k=>k.id))+1,...x});F.reset();$(first).focus();render();if(await save())toast('Saved: '+x.name)});
-  $(list).addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db[key].find(k=>k.id===id);if(!x)return;
-    if(b.dataset.do==='edit'){if(F.dirty&&!confirm('Discard the changes in the form?'))return;F.reset();F.edit=id;F.fill(x);go.textContent='Save Changes';cancel.hidden=false;$(first).focus()}
-    else if(confirm('Delete "'+x.name+'"? This cannot be undone.')){db[key]=db[key].filter(k=>k.id!==id);if(F.edit===id)F.reset();render();save()}})};
+  $(list).addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db[key].find(k=>k.id===id);if(!x)return;
+    if(b.dataset.do==='edit'){if(F.dirty&&!await QUESTDialog.ask('Discard the changes in the form?'))return;F.start(x);$(first).focus()}
+    else if(await QUESTDialog.ask('Delete "'+x.name+'"? This cannot be undone.')){db[key]=db[key].filter(k=>k.id!==id);if(F.edit===id)F.reset();render();save()}})};
 wire('past','pastForm','pastList','pastName');wire('iters','iterForm','iterList','iterName');
 const dirty=()=>FORMS.past.dirty||FORMS.iters.dirty;
-window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+/* An entry that is not saved yet stays when the page closes, and comes back on the next visit. */
+function keepDraft(project){const ids={past:'pastForm',iters:'iterForm'},keys=Object.keys(ids);QUESTDraft.keep(project,'ratio',()=>dirty()&&Object.fromEntries(keys.filter(k=>FORMS[k].dirty).map(k=>[k,{edit:FORMS[k].edit,values:QUESTDraft.read($(ids[k]))}])),d=>{keys.filter(k=>d[k]).forEach(k=>{const F=FORMS[k],x=db[k].find(i=>i.id===d[k].edit);if(x)F.start(x);QUESTDraft.write($(ids[k]),d[k].values);F.dirty=true});toast(QUESTDraft.message)})}
 
 /* ---------- single values ---------- */
 const from0=v=>v>=0&&v<=1e7,LIMITS={dev:[from0,'The development effort must be 0 or more.','ratioError'],ownDev:[v=>v>0&&v<=1e6,'The development part must be more than 0.','ratioError'],ownTest:[from0,'The test part must be 0 or more.','ratioError'],left:[v=>from0(v)&&(db.basis==='size'||Number.isInteger(v)),'Enter what is left as 0 or more. Iterations must be a whole number.','extraError'],people:[v=>Number.isInteger(v)&&v>=1&&v<=500,'Testers must be a whole number from 1 to 500.','teamError'],perDay:[v=>v>=.5&&v<=24,'Test hours per day must be between 0.5 and 24.','teamError'],rate:[from0,'The cost per hour must be 0 or more.','teamError']};
@@ -181,8 +183,8 @@ fields.forEach(el=>el.addEventListener('change',()=>{if(!ready)return;const k=el
 /* ---------- toolbar ---------- */
 function replaceAll(next){db=copy(next);fillSettings();FORMS.past.reset();FORMS.iters.reset();render();return save()}
 const hasData=()=>dirty()||JSON.stringify(db)!==JSON.stringify(blank());
-$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The data saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
-$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this tool? Past projects, iterations and team values will be removed. The agreed estimate stays. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!await QUESTDialog.ask('Load the example? The data saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!await QUESTDialog.ask('Clear this tool? Past projects, iterations and team values will be removed. The agreed estimate stays. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
 $('excelBtn').onclick=()=>{const R=ratioResult(),X=extraResult(),sheets=[],S=[['Summary','Hours','From','To','Working days']],per="/("+db.people+'*'+db.perDay+')';
   if(R.need&&X.need){toast('Complete the ratio or the extrapolation first, then export.');return}
   const line=(name,ref,x)=>{const n=S.length+1;S.push([name,...['e','low','high'].map((k,i)=>({f:ref[i],v:x[k]})),{f:'ROUNDUP(ROUND(B'+n+per+',9),0)',v:days(x.e)}])};
@@ -201,7 +203,7 @@ document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.query
 
 /* ---------- start ---------- */
 fillSettings();render();if(new URLSearchParams(location.search).get('tab')==='extra')document.querySelector('[data-tab=extra]').click();
-(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('ratio',null);agreed=await QUESTAgreedEstimate.load();if(stored&&Array.isArray(stored.past)&&Array.isArray(stored.iters))db={...blank(),...stored};ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();render()}
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('ratio',null);agreed=await QUESTAgreedEstimate.load();if(stored&&Array.isArray(stored.past)&&Array.isArray(stored.iters))db={...blank(),...stored};ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();render();keepDraft(c.id)}
 catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
 </script></body></html>
