@@ -67,9 +67,11 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 @media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
 
 .legend{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.lv{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}.l1{background:#dcfce7;color:#166534}.l2{background:#fef9c3;color:#713f12}.l3{background:#ffedd5;color:#9a3412}.l4{background:#fee2e2;color:#991b1b}.re{font-size:15px}.guide{min-width:720px}td .rowbtns{flex-direction:row;align-items:center}#rows td{vertical-align:middle}
+.flist{display:grid;gap:10px}.fbox{display:grid;grid-template-columns:minmax(0,1.3fr) 84px repeat(3,minmax(0,1.5fr)) auto;gap:10px;align-items:end;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:10px 12px;background:#fbfcfe}.addline{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:14px}.addline .field{flex:0 1 340px}
+@media(max-width:900px){.fbox{grid-template-columns:minmax(0,1fr) 84px}.fbox .mean{grid-column:1/-1}}
 </style><script src="../shared/quest-mode.js"></script></head><body>
 <header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Cost of Exposure</h1><p>Risk exposure per function · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
-<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Rate and rank</button><button class="tab" type="button" data-tab="scales">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Electric switch</option><option value="1">Mobile banking app</option><option value="2">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Rate and rank</button><button class="tab" type="button" data-tab="factors">Probability factors</button><button class="tab" type="button" data-tab="scales">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Electric switch</option><option value="1">Mobile banking app</option><option value="2">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
 <p class="project" id="project">Loading project…</p>
 <div id="work">
@@ -77,14 +79,16 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 <form id="form" novalidate>
 <div class="field" style="margin:8px 0 12px"><label for="name">Function / Failure *</label><input id="name" dir="auto" placeholder="Which function, or which failure of it?"></div>
 <table class="rate"><caption>Cost if it fails</caption><tbody id="costRows"></tbody></table>
-<table class="rate" style="margin-top:12px"><caption>Probability of failure</caption><tbody id="factorRows"></tbody></table>
-<p class="error" id="weightError" role="alert" hidden></p><p class="error" id="formError" role="alert" hidden></p>
+<table class="rate" style="margin-top:12px"><caption>Probability of failure <button class="btn small" id="editFactors" type="button" style="margin-left:8px">Edit Factors</button></caption><tbody id="factorRows"></tbody></table>
+<p class="error" id="formError" role="alert" hidden></p>
 <div class="formfoot"><div class="score" id="nowScore" aria-live="polite"></div><button class="btn" id="cancelBtn" type="button" hidden>Cancel</button><button class="btn primary" id="saveBtn" type="submit">Add to list</button></div>
 </form></section>
 <section class="panel"><h2>Ranking by risk exposure</h2><p class="sub">The item most likely to fail always gets a probability of 100%, so scores and colours are relative to this list. Adding a more likely failure lowers the others. Do not compare them with another project.</p>
 <div class="legend"><span class="lv l1">Low · up to 1</span><span class="lv l2">Medium · up to 1.5</span><span class="lv l3">High · up to 2</span><span class="lv l4">Very high · above 2</span></div>
 <div id="list"></div></section>
 </div>
+<div id="factors" hidden><section class="panel"><h2>Probability factors</h2><p class="sub">What makes a failure more likely in your project? Every item is rated from 1 to 3 on each factor. A higher weight gives the factor more influence.</p><div id="factorList"></div>
+<div class="addline"><div class="field"><label for="pickFactor">Add a factor</label><select id="pickFactor"></select></div><button class="btn primary" id="addFactor" type="button">Add Factor</button><button class="btn" id="resetFactors" type="button">Reset to Default Four</button></div></section></div>
 <div id="scales" hidden></div>
 </main>
 <footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
@@ -97,32 +101,47 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 <script>
 (function(){
 'use strict';
-/* key: [label, weight by default, what 1, 2 and 3 mean] */
-const FACTORS={
-nf:['New Func.',4,['Unchanged and already used in production.','Changed since the last release.','New, or largely rewritten.']],
-sh:['SW/HW',3,['Known software and hardware, already proven together.','A changed version, device or interface.','New hardware, platform or integration.']],
-tb:['Test Bed',3,['Test environment matches production.','Some differences from production.','Missing, unstable or very different from production.']],
-cx:['Cmplx',2,['Simple logic with few conditions.','Several conditions or dependencies.','Many conditions, states or interfaces.']]};
+/* The four factors of the Cost of Exposure v1.1 sheet, with complexity raised from weight 2 to 3: [id, name, weight, what 1, 2 and 3 mean] */
+const DEFAULTS=[
+['nf','New Func.',4,['Unchanged, already in production.','Changed since the last release.','New, or largely rewritten.']],
+['sh','SW/HW',3,['Known, and already proven.','A changed version, device or interface.','New hardware, platform or integration.']],
+['tb','Test Bed',3,['Test environment matches production.','Some differences from production.','Missing, or very different.']],
+['cx','Cmplx',3,['Simple logic with few conditions.','Several conditions or dependencies.','Many conditions, states or interfaces.']]];
+/* Common factors to pick from; each starts with weight 3. */
+const COMMON=[
+['Design quality',['Reviewed design with few open points.','Some parts unclear or not reviewed.','Poor, missing or often changed design.']],
+['Size',['Small function.','Medium function.','Large function.']],
+['Past defects',['Few defects found before.','Some defects found before.','Many defects found before.']],
+['Time pressure',['Enough time for development.','Tight schedule.','Rushed, or finished very late.']],
+['New technology',['The team knows it well.','Used once or twice before.','First time for the team.']],
+['Number of people involved',['One developer.','A few developers.','Many developers or several teams.']],
+['Team turnover',['Same people from the start.','Some people changed.','Key people left.']],
+['Distributed team',['One location.','Two locations.','Several locations or time zones.']],
+['Team experience',['Experienced in this area.','Mixed experience.','New to this area.']],
+['Interfaces',['None or one.','A few interfaces.','Many interfaces or external systems.']],
+['Requirements stability',['Stable requirements.','Some late changes.','Frequent or late changes.']],
+['Performance tuning',['No tuning needed.','Some parts tuned.','Heavily tuned code.']]];
 const COSTS={
 cv:['C(v) · Cost to the vendor',['Small fix, no effect on reputation.','Noticeable support or maintenance effort.','Heavy support cost, or damage to reputation.']],
 cc:['C(c) · Cost to the customer',['Small inconvenience.','Work is delayed or needs a workaround.','Major loss, legal consequence or harm.']]};
-const FK=Object.keys(FACTORS),RATE=['cv','cc',...FK],LEVELS=['1 · Low','2 · Medium','3 · High'],mean=k=>(COSTS[k]?COSTS[k][1]:FACTORS[k][2]);
+const LEVELS=['1 · Low','2 · Medium','3 · High'],MAXF=8,defaults=()=>DEFAULTS.map(([id,name,weight,means])=>({id,name,weight,means:[...means]}));
+const fac=id=>db.factors.find(f=>f.id===id),rate=()=>['cv','cc',...db.factors.map(f=>f.id)],mean=k=>COSTS[k]?COSTS[k][1]:fac(k).means;
 /* Same categories and sub-characteristics as the Risk Register. */
 const CATEGORIES={"F": ["Functional Suitability", ["Completeness", "Correctness", "Appropriateness"]], "I": ["Interaction Capability", ["Appropriateness recognizability", "Learnability", "Operability", "User error protection", "User engagement", "Inclusivity", "User assistance", "Self-descriptiveness"]], "R": ["Reliability", ["Faultlessness", "Availability", "Fault tolerance", "Recoverability"]], "M": ["Maintainability", ["Modularity", "Reusability", "Analysability", "Modifiability", "Testability"]], "S": ["Safety", ["Operational constraint", "Risk identification", "Fail safe", "Hazard warning", "Safe integration"]], "P": ["Performance Efficiency", ["Time behaviour", "Resource utilization", "Capacity"]], "Fx": ["Flexibility", ["Adaptability", "Scalability", "Installability", "Replaceability"]], "Sc": ["Security", ["Confidentiality", "Integrity", "Non-repudiation", "Accountability", "Authenticity", "Resistance"]], "C": ["Compatibility", ["Co-existence", "Interoperability"]]};
 const row=(id,name,...r)=>({id,name,cv:r[0],cc:r[1],nf:r[2],sh:r[3],tb:r[4],cx:r[5]});
-const weights=()=>Object.fromEntries(FK.map(k=>[k,FACTORS[k][1]]));
-const blank=()=>({weights:weights(),items:[]});
-const EXAMPLE={weights:weights(),items:[row(1,'Unclear Marks',1,2,1,1,1,1),row(2,'Switch Jamming',3,2,1,3,2,2),row(3,'Reversed functionality',2,2,1,3,1,1),row(4,'No response',3,3,1,3,3,2),row(5,'Late response',2,2,1,2,3,1)]};
+const blank=()=>({factors:defaults(),items:[]});
+const EXAMPLE={factors:defaults(),items:[row(1,'Unclear Marks',1,2,1,1,1,1),row(2,'Switch Jamming',3,2,1,3,2,2),row(3,'Reversed functionality',2,2,1,3,1,1),row(4,'No response',3,3,1,3,3,2),row(5,'Late response',2,2,1,2,3,1)]};
 const EXAMPLES=[EXAMPLE,
-{weights:weights(),items:[row(1,'Transfer money',3,3,3,2,2,3),row(2,'Fingerprint login',2,3,3,3,3,2),row(3,'Bill payment',3,2,2,2,2,2),row(4,'Account balance',2,2,1,1,2,1),row(5,'Statement download',1,2,1,1,1,1)]},
-{weights:weights(),items:[row(1,'Card payment',3,3,2,3,3,2),row(2,'Discount codes',3,1,3,1,1,3),row(3,'Product search',2,2,2,1,1,2),row(4,'Order tracking',1,2,1,2,2,1),row(5,'Wish list',1,1,3,1,1,1)]}];
+{factors:defaults(),items:[row(1,'Transfer money',3,3,3,2,2,3),row(2,'Fingerprint login',2,3,3,3,3,2),row(3,'Bill payment',3,2,2,2,2,2),row(4,'Account balance',2,2,1,1,2,1),row(5,'Statement download',1,2,1,1,1,1)]},
+{factors:defaults(),items:[row(1,'Card payment',3,3,2,3,3,2),row(2,'Discount codes',3,1,3,1,1,3),row(3,'Product search',2,2,2,1,1,2),row(4,'Order tracking',1,2,1,2,2,1),row(5,'Wish list',1,1,3,1,1,1)]}];
 const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),copy=v=>JSON.parse(JSON.stringify(v));
 let db=blank(),risks=[],ready=false,editId=null,dirty=false,sendId=null,toastTimer=null;
 
 /* ---------- calculation ---------- */
 const avgCost=x=>(x.cv+x.cc)/2;
-const weighted=x=>FK.reduce((n,k)=>n+db.weights[k]*x[k],0)/FK.reduce((n,k)=>n+db.weights[k],0);
-function results(items){const max=Math.max(0,...items.map(weighted));return items.map(x=>{const w=weighted(x),p=w/max;return{x,w,p,re:p*avgCost(x)}}).sort((a,b)=>b.re-a.re||a.x.id-b.x.id)}
+const weighted=x=>db.factors.reduce((n,f)=>n+f.weight*x[f.id],0)/db.factors.reduce((n,f)=>n+f.weight,0);
+const rated=x=>rate().every(k=>x[k]);
+function results(all){const items=all.filter(rated),max=Math.max(0,...items.map(weighted));return items.map(x=>{const w=weighted(x),p=w/max;return{x,w,p,re:p*avgCost(x)}}).sort((a,b)=>b.re-a.re||a.x.id-b.x.id)}
 function level(re){const v=re-1e-9;return v<=1?[1,'Low']:v<=1.5?[2,'Medium']:v<=2?[3,'High']:[4,'Very high']}
 const f2=n=>n.toFixed(2);
 
@@ -131,49 +150,71 @@ async function save(){if(!ready)return false;try{await QUESTToolData.save('expos
 
 /* ---------- list ---------- */
 function render(){
-  const r=results(db.items);
-  if(!r.length){$('list').innerHTML='<div class="empty">Nothing rated yet. Add the first function above, or load the example to see how it works.</div>';return}
-  $('list').innerHTML='<div class="wrap"><table id="rows"><thead><tr><th class="n">Rank</th><th style="width:18%">Function / Failure</th><th class="n">C(v)</th><th class="n">C(c)</th><th class="n">Average<br>cost</th>'+FK.map(k=>'<th class="n">'+FACTORS[k][0]+'<br><span class="k">× '+db.weights[k]+'</span></th>').join('')+'<th class="n">Weighted<br>average</th><th class="n">Probability<br>P(f)</th><th class="n">Exposure<br>Re(f)</th><th></th></tr></thead><tbody>'+r.map(({x,w,p,re},i)=>{const l=level(re),linked=risks.some(k=>k.id===x.riskId);
-    return '<tr data-id="'+x.id+'"><td class="n">'+(i+1)+'</td><td dir="auto"><b>'+esc(x.name)+'</b></td><td class="n">'+x.cv+'</td><td class="n">'+x.cc+'</td><td class="n">'+avgCost(x)+'</td>'+FK.map(k=>'<td class="n">'+x[k]+'</td>').join('')+'<td class="n">'+f2(w)+'</td><td class="n">'+Math.round(p*100)+'%</td><td class="n"><span class="lv l'+l[0]+'"><strong class="re">'+f2(re)+'</strong> '+l[1]+'</span></td><td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button>'+(linked?'<span class="in-reg">In register as #'+x.riskId+'</span>':'<button class="btn small" type="button" data-do="send">Send to Register</button>')+'<button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>'}).join('')+'</tbody></table></div>';
+  const r=results(db.items),missing=db.items.filter(x=>!rated(x)),fs=db.factors;
+  if(!db.items.length){$('list').innerHTML='<div class="empty">Nothing rated yet. Add the first function above, or load the example to see how it works.</div>';return}
+  $('list').innerHTML='<div class="wrap"><table id="rows"><thead><tr><th class="n">Rank</th><th style="width:18%">Function / Failure</th><th class="n">C(v)</th><th class="n">C(c)</th><th class="n">Average<br>cost</th>'+fs.map(f=>'<th class="n" dir="auto">'+esc(f.name)+'<br><span class="k">× '+f.weight+'</span></th>').join('')+'<th class="n">Weighted<br>average</th><th class="n">Probability<br>P(f)</th><th class="n">Exposure<br>Re(f)</th><th></th></tr></thead><tbody>'+r.map(({x,w,p,re},i)=>{const l=level(re),linked=risks.some(k=>k.id===x.riskId);
+    return '<tr data-id="'+x.id+'"><td class="n">'+(i+1)+'</td><td dir="auto"><b>'+esc(x.name)+'</b></td><td class="n">'+x.cv+'</td><td class="n">'+x.cc+'</td><td class="n">'+avgCost(x)+'</td>'+fs.map(f=>'<td class="n">'+x[f.id]+'</td>').join('')+'<td class="n">'+f2(w)+'</td><td class="n">'+Math.round(p*100)+'%</td><td class="n"><span class="lv l'+l[0]+'"><strong class="re">'+f2(re)+'</strong> '+l[1]+'</span></td><td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button>'+(linked?'<span class="in-reg">In register as #'+x.riskId+'</span>':'<button class="btn small" type="button" data-do="send">Send to Register</button>')+'<button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>'}).join('')+missing.map(x=>'<tr data-id="'+x.id+'"><td class="n">–</td><td dir="auto"><b>'+esc(x.name)+'</b></td><td colspan="'+(fs.length+6)+'"><span class="flag" style="margin:0">Rating missing</span> Edit this item to rate: '+fs.filter(f=>!x[f.id]).map(f=>esc(f.name)).join(', ')+'</td><td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button><button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>').join('')+'</tbody></table></div>';
 }
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
   if(b.dataset.do==='edit')startEdit(x);else if(b.dataset.do==='send')openSend(x);
   else if(confirm('Delete "'+x.name+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
 
-/* ---------- weights ---------- */
-const rateRow=(k,label,weight)=>'<tr><td style="width:24%"><label for="'+k+'">'+label+' *</label></td><td style="width:20%"><select id="'+k+'"></select></td><td><div class="hint" id="'+k+'-hint"></div></td>'+(weight?'<td style="width:170px"><div style="display:flex;align-items:center;gap:7px"><span class="k" style="white-space:nowrap;overflow-wrap:normal">Weight</span><input id="w-'+k+'" aria-label="Weight of '+label+', used for every item" type="number" min="1" max="10" step="1"></div></td>':'')+'</tr>';
-$('costRows').innerHTML=Object.keys(COSTS).map(k=>rateRow(k,COSTS[k][0])).join('');$('factorRows').innerHTML=FK.map(k=>rateRow(k,FACTORS[k][0],true)).join('');
-const fillWeights=()=>{FK.forEach(k=>$('w-'+k).value=db.weights[k]);$('weightError').hidden=true};
-$('factorRows').addEventListener('change',e=>{if(!ready||!e.target.id.startsWith('w-'))return;const next=Object.fromEntries(FK.map(k=>[k,Number($('w-'+k).value)])),bad=FK.find(k=>!Number.isInteger(next[k])||next[k]<1||next[k]>10);
-  $('weightError').hidden=!bad;if(bad){$('weightError').textContent=FACTORS[bad][0]+' needs a whole number from 1 to 10. The last valid weights are still in use.';return}
-  db.weights=next;preview();render();save()});
+/* ---------- rating rows ---------- */
+const options='<option value="">Choose a rating</option>'+LEVELS.map((l,i)=>'<option value="'+(i+1)+'">'+l+'</option>').join('');
+const rateRow=(k,label,weight)=>'<tr><td style="width:24%"><label for="'+k+'" dir="auto">'+esc(label)+' *</label></td><td style="width:20%"><select id="'+k+'">'+options+'</select></td><td><div class="hint" id="'+k+'-hint" dir="auto"></div></td>'+(weight?'<td style="width:100px"><span class="k">Weight '+weight+'</span></td>':'')+'</tr>';
+$('costRows').innerHTML=Object.keys(COSTS).map(k=>rateRow(k,COSTS[k][0])).join('');
+/* Rebuilds the factor rows and keeps the ratings already chosen in the form. */
+function drawRates(){const keep={};$('factorRows').querySelectorAll('select').forEach(e=>keep[e.id]=e.value);$('factorRows').innerHTML=db.factors.map(f=>rateRow(f.id,f.name,f.weight)).join('');db.factors.forEach(f=>$(f.id).value=keep[f.id]||'')}
+
+/* ---------- probability factors ---------- */
+function drawFactors(){
+  $('factorList').innerHTML='<div class="flist">'+db.factors.map((f,i)=>'<div class="fbox" data-id="'+f.id+'"><div class="field"><label for="fn-'+i+'">Factor</label><input id="fn-'+i+'" data-k="name" maxlength="40" dir="auto" value="'+esc(f.name)+'"></div><div class="field"><label for="fw-'+i+'">Weight</label><input id="fw-'+i+'" data-k="weight" type="number" min="1" max="10" step="1" value="'+f.weight+'"></div>'+f.means.map((m,n)=>'<div class="field mean"><label for="fm-'+i+'-'+n+'">'+LEVELS[n]+' means</label><input id="fm-'+i+'-'+n+'" data-k="'+n+'" maxlength="120" dir="auto" value="'+esc(m)+'"></div>').join('')+'<button class="btn" type="button" data-rm aria-label="Remove '+esc(f.name)+'"'+(db.factors.length<2?' disabled':'')+'>Remove</button></div>').join('')+'</div>';
+  const used=db.factors.map(f=>f.name.toLowerCase());$('pickFactor').innerHTML='<option value="own">Write my own factor</option><optgroup label="Common factors">'+COMMON.map((c,i)=>used.includes(c[0].toLowerCase())?'':'<option value="'+i+'">'+c[0]+'</option>').join('')+'</optgroup>';
+  $('addFactor').disabled=!ready||db.factors.length>=MAXF;$('addFactor').title=db.factors.length>=MAXF?'The list can have up to '+MAXF+' factors':'';drawScales()}
+function factorsChanged(){drawRates();drawFactors();preview();render();return save()}
+$('factorList').addEventListener('change',e=>{if(!ready)return;const f=fac(e.target.closest('.fbox').dataset.id),k=e.target.dataset.k,v=e.target.value.trim();
+  if(k==='weight'){const n=Number(v);if(!Number.isInteger(n)||n<1||n>10){toast('The weight must be a whole number from 1 to 10.');e.target.value=f.weight;return}f.weight=n}
+  else if(k==='name'){if(!v||db.factors.some(o=>o!==f&&o.name.toLowerCase()===v.toLowerCase())){toast(v?'There is already a factor with this name.':'The factor needs a name.');e.target.value=f.name;return}f.name=v}
+  else f.means[k]=v;
+  drawRates();preview();render();drawScales();save()});
+$('factorList').addEventListener('click',e=>{const box=e.target.closest('[data-rm]')?.closest('.fbox');if(!box||!ready)return;const f=fac(box.dataset.id);
+  if(db.items.some(x=>x[f.id])&&!confirm('Remove "'+f.name+'"? Its ratings will be deleted from every item, and the ranking can change. This cannot be undone.'))return;
+  db.factors=db.factors.filter(o=>o!==f);db.items.forEach(x=>delete x[f.id]);factorsChanged()});
+$('addFactor').onclick=()=>{if(!ready)return;const pick=COMMON[$('pickFactor').value];
+  if(db.items.length&&!confirm('Add a factor? The '+db.items.length+' item(s) in the list will need a rating for it before they are ranked again.'))return;
+  let n=1;while(db.factors.some(f=>f.id==='f'+n))n++;let name=pick?pick[0]:'New factor',c=2;while(db.factors.some(f=>f.name===name))name='New factor '+c++;
+  db.factors.push({id:'f'+n,name,weight:3,means:pick?[...pick[1]]:['Low chance of failure.','Medium chance of failure.','High chance of failure.']});factorsChanged();if(!pick)$('fn-'+(db.factors.length-1)).select()};
+const isDefault=()=>JSON.stringify(db.factors)===JSON.stringify(defaults());
+$('resetFactors').onclick=()=>{if(!ready)return;if(isDefault()){toast('These are already the default factors.');return}if(!confirm('Go back to the four default factors? Your own factors, their ratings and your weights will be deleted. This cannot be undone.'))return;
+  db.factors.filter(f=>!DEFAULTS.some(d=>d[0]===f.id)).forEach(f=>db.items.forEach(x=>delete x[f.id]));db.factors=defaults();factorsChanged()};
+$('editFactors').onclick=()=>document.querySelector('[data-tab=factors]').click();
 
 /* ---------- form ---------- */
-RATE.forEach(k=>$(k).innerHTML='<option value="">Choose a rating</option>'+LEVELS.map((l,i)=>'<option value="'+(i+1)+'">'+l+'</option>').join(''));
-const num=id=>Number($(id).value)||null,draft=()=>Object.fromEntries(RATE.map(k=>[k,num(k)]));
-function preview(){const d=draft();RATE.forEach(k=>$(k+'-hint').textContent=d[k]?mean(k)[d[k]-1]:'');
-  if(RATE.some(k=>!d[k])){$('nowScore').textContent='Exposure = average cost × relative probability';return}
+const num=id=>Number($(id).value)||null,draft=()=>Object.fromEntries(rate().map(k=>[k,num(k)]));
+function preview(){const d=draft();rate().forEach(k=>$(k+'-hint').textContent=d[k]?mean(k)[d[k]-1]:'');
+  if(!rated(d)){$('nowScore').textContent='Exposure = average cost × relative probability';return}
   const me={id:editId||Infinity,...d},r=results([...db.items.filter(i=>i.id!==editId),me]).find(i=>i.x===me);
   $('nowScore').textContent='Exposure = '+avgCost(d)+' × '+Math.round(r.p*100)+'% = '+f2(r.re)+' ('+level(r.re)[1]+')'}
-function resetForm(){editId=null;dirty=false;$('form').reset();fillWeights();$('formTitle').textContent='Add a function or failure';$('saveBtn').textContent='Add to list';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
-function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;$('name').value=x.name;RATE.forEach(k=>$(k).value=x[k]);$('formTitle').textContent='Edit function or failure';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('name').focus({preventScroll:true})}
-$('form').addEventListener('input',e=>{if(e.target.id.startsWith('w-'))return;dirty=true;preview()});$('cancelBtn').onclick=resetForm;
-$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const x={name:$('name').value.trim(),...draft()},miss=RATE.find(k=>!x[k]),bad=!x.name?['name','Enter the function or failure.']:miss?[miss,'Choose all six ratings.']:null;
+function resetForm(){editId=null;dirty=false;$('form').reset();$('formTitle').textContent='Add a function or failure';$('saveBtn').textContent='Add to list';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
+function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;$('name').value=x.name;rate().forEach(k=>$(k).value=x[k]||'');$('formTitle').textContent='Edit function or failure';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('name').focus({preventScroll:true})}
+$('form').addEventListener('input',()=>{dirty=true;preview()});$('cancelBtn').onclick=resetForm;
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const x={name:$('name').value.trim(),...draft()},miss=rate().find(k=>!x[k]),bad=!x.name?['name','Enter the function or failure.']:miss?[miss,'Choose a rating in every row.']:null;
   $('formError').hidden=!bad;if(bad){$('formError').textContent=bad[1];$(bad[0]).focus();return}
   if(editId){const i=db.items.findIndex(k=>k.id===editId);db.items[i]={...db.items[i],...x}}else db.items.push({id:Math.max(0,...db.items.map(k=>k.id))+1,...x});
   const edited=editId;resetForm();render();if(await save())toast((edited?'Saved: ':'Added: ')+x.name)});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
 /* ---------- toolbar ---------- */
-function replaceAll(next){db=copy(next);fillWeights();resetForm();render();return save()}
-const hasData=()=>db.items.length||dirty||FK.some(k=>db.weights[k]!==FACTORS[k][1]);
-$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The list and weights saved in this project will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
-$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this list? All items will be removed and the weights reset. This cannot be undone.'))return;if(await replaceAll(blank()))toast('List cleared')};
-$('excelBtn').onclick=()=>{if(!db.items.length){toast('Add an item first, then export.');return}
-  const r=results(db.items),last=4+r.length,rows=[['Cost of Exposure'],['Weights','','','',...FK.map(k=>db.weights[k])],[],['Function / Failure','C(v) (1 - 3)','C(c) (1 - 3)','Average cost',...FK.map(k=>FACTORS[k][0]+' (1 - 3)'),'Weighted average','Probability P(f)','Risk exposure Re(f)']];
-  r.forEach(({x,w,p,re})=>{const n=rows.length+1;rows.push([x.name,x.cv,x.cc,{f:'AVERAGE(B'+n+':C'+n+')',v:avgCost(x)},...FK.map(k=>x[k]),{f:'SUMPRODUCT($E$2:$H$2,E'+n+':H'+n+')/SUM($E$2:$H$2)',v:w},{f:'I'+n+'/MAX($I$5:$I$'+last+')',v:p},{f:'D'+n+'*J'+n,v:re}])});
-  TestPROExport.saveWorkbook('QUEST_Cost-of-Exposure.xlsx',[{name:'Cost of Exposure',headerRow:4,widths:[34,10,10,11,12,12,12,12,13,14,15],rows},{name:'Rating Guide',headerRow:1,widths:[30,46,46,50],rows:[['Rating','1 (low)','2 (medium)','3 (high)'],...Object.values(COSTS).map(c=>[c[0],...c[1]]),...FK.map(k=>[FACTORS[k][0],...FACTORS[k][2]])]}])};
-document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===t));$('work').hidden=t.dataset.tab!=='work';$('scales').hidden=t.dataset.tab!=='scales';window.scrollTo(0,0)});
+function replaceAll(next){db=copy(next);drawRates();drawFactors();resetForm();render();return save()}
+const hasData=()=>db.items.length||dirty||!isDefault();
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The list and factors saved in this project will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this list? All items will be removed and the factors reset. This cannot be undone.'))return;if(await replaceAll(blank()))toast('List cleared')};
+$('excelBtn').onclick=()=>{const r=results(db.items);if(!r.length){toast('Rate an item first, then export.');return}
+  const fs=db.factors,col=i=>String.fromCharCode(65+i),first='E',end=col(3+fs.length),W=col(4+fs.length),P=col(5+fs.length),last=4+r.length,w$='$'+first+'$2:$'+end+'$2';
+  const rows=[['Cost of Exposure'],['Weights','','','',...fs.map(f=>f.weight)],[],['Function / Failure','C(v) (1 - 3)','C(c) (1 - 3)','Average cost',...fs.map(f=>f.name+' (1 - 3)'),'Weighted average','Probability P(f)','Risk exposure Re(f)']];
+  r.forEach(({x,w,p,re})=>{const n=rows.length+1;rows.push([x.name,x.cv,x.cc,{f:'AVERAGE(B'+n+':C'+n+')',v:avgCost(x)},...fs.map(f=>x[f.id]),{f:'SUMPRODUCT('+w$+','+first+n+':'+end+n+')/SUM('+w$+')',v:w},{f:W+n+'/MAX($'+W+'$5:$'+W+'$'+last+')',v:p},{f:'D'+n+'*'+P+n,v:re}])});
+  TestPROExport.saveWorkbook('QUEST_Cost-of-Exposure.xlsx',[{name:'Cost of Exposure',headerRow:4,widths:[34,10,10,11,...fs.map(()=>13),13,14,15],rows},{name:'Rating Guide',headerRow:1,widths:[30,46,46,50],rows:[['Rating','1 (low)','2 (medium)','3 (high)'],...Object.values(COSTS).map(c=>[c[0],...c[1]]),...fs.map(f=>[f.name,...f.means])]}])};
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===t));['work','factors','scales'].forEach(id=>$(id).hidden=t.dataset.tab!==id);window.scrollTo(0,0)});
 
 /* ---------- risk register ---------- */
 function fillSubs(){$('regSub').innerHTML=CATEGORIES[$('regCat').value][1].map(s=>'<option>'+esc(s)+'</option>').join('')}
@@ -186,12 +227,13 @@ $('regForm').addEventListener('submit',async e=>{e.preventDefault();const x=db.i
   catch(err){console.error(err);$('regDialog').close();toast('Not sent: '+(err.message||'unable to save'))}});
 
 /* ---------- start ---------- */
-$('scales').innerHTML='<section class="panel"><h2>How the score is calculated</h2><p class="formula"><b>Average cost</b> = (C(v) + C(c)) ÷ 2<br><b>Weighted average</b> = total of each factor rating × its weight, divided by the total of the weights<br><b>Probability P(f)</b> = weighted average ÷ the highest weighted average in the list<br><b>Risk exposure Re(f)</b> = average cost × probability</p><p class="sub" style="margin:0">The result is a relative score up to 3, not an amount of money.</p></section><section class="panel"><h2>What 1, 2 and 3 mean</h2><p class="sub">Suggested wording. Agree on your own before the team starts rating.</p><div class="wrap"><table class="guide"><thead><tr><th>Rating</th><th>1 · Low</th><th>2 · Medium</th><th>3 · High</th></tr></thead><tbody>'+[...Object.values(COSTS),...FK.map(k=>[FACTORS[k][0],FACTORS[k][2]])].map(c=>'<tr><td><b>'+c[0]+'</b></td>'+c[1].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
+function drawScales(){$('scales').innerHTML='<section class="panel"><h2>How the score is calculated</h2><p class="formula"><b>Average cost</b> = (C(v) + C(c)) ÷ 2<br><b>Weighted average</b> = total of each factor rating × its weight, divided by the total of the weights<br><b>Probability P(f)</b> = weighted average ÷ the highest weighted average in the list<br><b>Risk exposure Re(f)</b> = average cost × probability</p><p class="sub" style="margin:0">The result is a relative score up to 3, not an amount of money.</p></section><section class="panel"><h2>What 1, 2 and 3 mean</h2><p class="sub">Suggested wording. Agree on your own before the team starts rating.</p><div class="wrap"><table class="guide"><thead><tr><th>Rating</th><th>1 · Low</th><th>2 · Medium</th><th>3 · High</th></tr></thead><tbody>'+[...Object.values(COSTS),...db.factors.map(f=>[f.name,f.means])].map(c=>'<tr><td><b dir="auto">'+esc(c[0])+'</b></td>'+c[1].map(t=>'<td dir="auto">'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>'}
 $('regCat').innerHTML=Object.entries(CATEGORIES).map(([k,v])=>'<option value="'+k+'">'+k+' — '+v[0]+'</option>').join('');
-fillWeights();preview();render();
+drawRates();drawFactors();preview();render();
 (async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('exposure',null),risk=await QUESTToolData.load('risk',{risks:[]});
-  if(stored&&Array.isArray(stored.items))db={weights:{...weights(),...stored.weights},items:stored.items};
-  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillWeights();preview();render()}
-catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('#work input,#work select,#work button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+  if(stored&&Array.isArray(stored.items))/* Lists saved before factors could be edited hold only the four weights. */
+    db={factors:Array.isArray(stored.factors)&&stored.factors.length?stored.factors:defaults().map(f=>({...f,weight:stored.weights?.[f.id]||f.weight})),items:stored.items};
+  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');drawRates();drawFactors();preview();render()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('#work input,#work select,#work button,#factors input,#factors select,#factors button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
 </script></body></html>
