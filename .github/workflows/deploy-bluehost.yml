@@ -1,0 +1,30 @@
+name: Upload QUEST Test Management to Bluehost
+
+# Does nothing until the three BLUEHOST_FTP_* secrets exist in this repository.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bluehost
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Upload over encrypted FTP
+        env:
+          FTP_SERVER: ${{ secrets.BLUEHOST_FTP_SERVER }}
+          FTP_USER: ${{ secrets.BLUEHOST_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.BLUEHOST_FTP_PASSWORD }}
+        run: .github/upload-to-bluehost.sh
