@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>QUEST | Planning Poker and Wideband Delphi</title>
+<style>
+:root{--navy:#0b192c;--blue:#17365d;--orange:#f97316;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--paper:#f8fafc;--shadow:0 4px 20px -2px rgba(11,25,44,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.container{max-width:1500px;width:100%;margin:0 auto;padding:0 22px}
+main{flex:1;padding-top:18px!important;padding-bottom:36px!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:9px;padding:8px 13px;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#f1f5f9}.btn.primary{background:#c2410c;border-color:#c2410c;color:#fff}.btn.primary:hover{background:#9a3412}
+.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+:is(.btn,.tab,input,select,textarea):focus-visible{outline:3px solid #f9731666;outline-offset:1px}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0b192c0a}
+.bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid transparent;background:none;color:#475569;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.tab.active{background:#fff1e7;color:#9a3412;border-color:#fed7aa}
+.project{font-weight:700;color:var(--blue);margin:0 0 12px;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.field textarea{min-height:62px;resize:vertical}.hint{font-size:12px;color:var(--muted);min-height:18px}
+.kpis{margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}.kpi b{font-size:23px;color:var(--navy);line-height:1.35}.kpi small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 0 0;min-width:0}legend{font-weight:800;color:var(--blue);font-size:13px;padding:0 8px 0 0}
+.score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
+.rpn{font-size:17px;font-weight:800;color:var(--navy)}.meter{height:5px;width:52px;margin:3px auto 0;background:#e9eef5;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--orange)}
+.flag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}.sev{background:#fee2e2;color:#991b1b;border-radius:6px;padding:2px 6px;font-weight:800}
+.note{display:block;color:#92400e;font-size:12px}.rowbtns{display:flex;flex-direction:column;gap:5px}.in-reg{font-size:12px;font-weight:700;color:#166534}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}.empty .actions{justify-content:center;margin-top:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.scale th:first-child,.scale td:first-child{width:64px;text-align:center;font-weight:800}.scale{margin-top:8px}
+dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24px));box-shadow:0 20px 60px #0b192c55;color:var(--ink)}dialog::backdrop{background:#0b192c88}dialog h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;font-size:13px;z-index:60;max-width:90vw}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+.row3{display:grid;gap:9px;margin-top:10px}.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe}
+.pair .field textarea{min-height:52px}.field input,.field select,.field textarea{padding:6px 9px}.hint{font-size:12px;line-height:1.35}.panel{padding:14px 16px}
+.formfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.formfoot .score{margin:0 auto 0 0;font-size:15px;color:var(--navy)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.rate{width:100%;border:1px solid #cbd5e1;border-radius:9px;border-collapse:separate;border-spacing:0}.rate caption{text-align:left;font-weight:800;color:var(--blue);font-size:13px;padding:0 0 5px}.rate td,.rate th{padding:7px 10px;vertical-align:middle}.rate tr:first-child td{border-top:0}.rate select,.rate input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.rate label{font-weight:700;color:var(--navy)}.rate .hint{min-height:0}
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+
+.line{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:10px 12px;background:#fbfcfe}.line3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.line4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.line:has(>[hidden]){grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto}.btns{display:flex;gap:7px}.colon{display:flex;gap:8px;align-items:center}.score{font-size:15px;color:var(--navy)}
+main td{vertical-align:middle}td .rowbtns{flex-direction:row;justify-content:flex-end}.wrap table{min-width:560px}tfoot td{background:#f8fafc;font-weight:800;color:var(--navy);border-top:2px solid #cbd5e1}
+.cmp{display:grid;grid-template-columns:110px minmax(0,1fr) 80px;gap:12px;align-items:center;margin:12px 0}.cmp span{font-weight:700;text-align:right}.track{position:relative;height:14px;border-radius:99px;background:#e2e8f0}.track i{position:absolute;top:0;bottom:0;background:#fdba74;border-radius:99px}.track u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#9a3412;border-radius:4px}
+.agree{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px}.agree .field{flex:0 1 380px}.talklist{margin:0;padding-left:18px}.talklist li{margin:4px 0}
+@media(max-width:800px){.line,.line:has(>[hidden]),.line3,.line4{grid-template-columns:1fr}.cmp{grid-template-columns:1fr auto}.cmp .track{grid-column:1/-1;grid-row:2}}
+.add{display:flex;gap:10px;flex-wrap:wrap}.add input{flex:1 1 220px;max-width:620px;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;font-size:13px;min-width:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chips span{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:99px;padding:4px 6px 4px 12px;font-weight:700;font-size:13px}.chips button{border:0;background:none;cursor:pointer;font-size:17px;line-height:1;color:#64748b;padding:2px 6px}
+.votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.vote{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;min-height:50px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:7px 10px;background:#fbfcfe}.vote label,.vote b{font-weight:700;color:var(--navy);overflow-wrap:anywhere}.vote select,.vote input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.vote.done{grid-template-columns:minmax(0,1fr) auto auto;border-left-color:#16a34a;background:#f0fdf4}.vote.done span{color:#166534;font-size:12px;font-weight:700}
+.cmp{grid-template-columns:80px minmax(0,1fr) 110px;margin:12px 0 16px;gap:6px 14px}.cmp p{grid-column:2/-1;margin:0;font-size:13px;color:#475569}.cmp p b{color:var(--navy)}.track{margin:0 6px}.track em{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#9a3412;border:2px solid #fff}.agree .field.small{flex:0 1 180px}
+@media(max-width:800px){.cmp{grid-template-columns:1fr auto}.cmp p{grid-column:1/-1}.votes{grid-template-columns:1fr}}
+</style><script src="../shared/quest-mode.js"></script></head><body>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Planning Poker and Wideband Delphi</h1><p>Estimate together, round by round · Test Estimation</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../estimation-toolkit.html">← Test Estimation Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="setup">Set up</button><button class="tab" type="button" data-tab="vote">Estimate</button><button class="tab" type="button" data-tab="result">Result</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app (Planning Poker)</option><option value="1">Online shop (Wideband Delphi)</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<main class="container">
+<p class="project" id="project">Loading project…</p>
+<div id="setup">
+<section class="panel"><h2>Method</h2><p class="sub" id="methodText"></p><div class="line4"><div class="field"><label for="method">Method</label><select id="method"><option value="poker">Planning Poker</option><option value="delphi">Wideband Delphi</option></select></div><div class="field"><label for="unit">Estimate in</label><select id="unit"><option value="points">Story points</option><option value="hours">Hours</option></select></div><div class="field" data-delphi><label for="count">Number of experts</label><input id="count" type="number" min="2" max="20" step="1" data-set></div><div class="field" data-delphi><label for="close">Close enough, % of the middle value</label><input id="close" type="number" min="0" max="100" step="1" data-set></div></div><p class="error" id="setupError" role="alert" hidden></p></section>
+<section class="panel" data-poker><h2>Experts</h2><p class="sub">The people who will do the work, at least two.</p><form id="expertForm" class="add" novalidate><input id="expertName" dir="auto" maxlength="60" aria-label="Expert name" placeholder="Name"><button class="btn primary" type="submit">Add Expert</button></form><p class="error" id="expertError" role="alert" hidden></p><div class="chips" id="experts"></div></section>
+<section class="panel"><h2>Items to estimate</h2><p class="sub">Test tasks or user stories, one at a time.</p><form id="itemForm" class="add" novalidate><input id="itemName" dir="auto" maxlength="160" aria-label="Item to estimate" placeholder="e.g. Test the login screen"><button class="btn primary" type="submit" id="itemSave">Add Item</button><button class="btn" type="button" id="itemCancel" hidden>Cancel</button></form><p class="error" id="itemError" role="alert" hidden></p><div id="itemList" style="margin-top:14px"></div></section>
+</div>
+<div id="vote" hidden><section class="panel"><div class="field" style="max-width:720px"><label for="pick">Item</label><select id="pick"></select></div></section><div id="stage"></div></div>
+<div id="result" hidden>
+<section class="panel"><h2>Team</h2><div class="line4" style="margin-top:8px"><div class="field" id="perPointBox"><label for="perPoint">Test hours per story point *</label><input id="perPoint" type="number" min="0" step="any" data-set></div><div class="field"><label for="people">Testers</label><input id="people" type="number" min="1" max="500" step="1" data-set></div><div class="field"><label for="perDay">Test hours per person per day</label><input id="perDay" type="number" min="0.5" max="24" step="0.5" data-set></div><div class="field"><label for="rate">Cost per hour (optional)</label><input id="rate" type="number" min="0" step="any" data-set></div></div><p class="error" id="teamError" role="alert" hidden></p></section>
+<div id="totals"></div>
+</div>
+<div id="ref" hidden>
+<div class="grid g2"><section class="panel"><h2>Planning Poker</h2><ol class="talklist"><li>Read the item and answer questions. Nobody says a number yet.</li><li>Everyone picks a card in secret.</li><li>Show all cards at the same time.</li><li>The people with the lowest and the highest card explain why.</li><li>Vote again until everyone has the same card, or the team accepts one.</li></ol><p class="formula" style="margin:12px 0 0"><b>Cards:</b> 0, ½, 1, 2, 3, 5, 8, 13, 20, 40, 100. The gaps grow because large items are harder to estimate. Split an item that gets 40 or 100.</p></section>
+<section class="panel"><h2>Wideband Delphi</h2><ol class="talklist"><li>Discuss the item and the assumptions together.</li><li>Each expert writes an estimate alone, without a name.</li><li>The facilitator shows all the numbers, not who gave them.</li><li>Discuss why they differ, then write new estimates.</li><li>Stop when the numbers are close enough, or nobody wants to change.</li></ol><p class="formula" style="margin:12px 0 0"><b>Close enough:</b> (highest − lowest) ÷ middle value is not more than the limit you set. The tool starts at 20%. This is a starting point, not a standard, so agree on your own limit.</p></section></div>
+<section class="panel"><h2>How the numbers are calculated</h2><p class="formula" style="margin-top:8px"><b>Middle value</b> = the median: half of the estimates are below it and half are above<br><b>Suggested value</b> = Planning Poker: the card at the middle value or the next one up. Wideband Delphi: the middle value<br><b>Total</b> = the sum of the agreed items, multiplied by the hours per story point if you estimate in points<br><b>From and to</b> = the same sum with the lowest and the highest estimate of each item’s last round</p></section>
+<section class="panel"><h2>When to use which</h2><div class="wrap"><table><thead><tr><th style="width:18%">Method</th><th>Good when</th><th>Be careful when</th></tr></thead><tbody><tr><td><b>Planning Poker</b></td><td>The team works in iterations and estimates many small items</td><td>One senior person leads every discussion, because the others may follow</td></tr><tr><td><b>Wideband Delphi</b></td><td>The work is large or new, and you want honest numbers without pressure</td><td>There is little time, because each item needs several rounds</td></tr></tbody></table></div></section>
+</div>
+</main>
+<footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+<div id="toast" role="status" hidden></div>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/agreed-estimate.js"></script><script src="../shared/testpro-export.js"></script>
+<script>
+(function(){
+'use strict';
+const TOOL='Planning Poker and Wideband Delphi',CARDS=[0,.5,1,2,3,5,8,13,20,40,100];
+/* A round is a list of {n: name, v: value}. Wideband Delphi rounds are saved sorted and without names. */
+const blank=()=>({method:'poker',unit:'points',experts:[],count:4,close:20,items:[],perPoint:null,people:2,perDay:6,rate:null});
+const NAMES=['Mona','Karim','Sara','Omar'],P=(...v)=>v.map((x,i)=>({n:NAMES[i],v:x})),D=(...v)=>v.map(x=>({v:x}));
+const its=l=>l.map(([name,agreed,...rounds],i)=>({id:i+1,name,agreed,rounds}));
+const EXAMPLES=[{...blank(),experts:NAMES,perPoint:4,people:3,items:its([['Test login and fingerprint',5,P(3,5,5,8),P(5,5,5,5)],['Test money transfer',13,P(8,13,8,20),P(13,13,13,13)],['Test bill payment',8,P(5,8,8,8),P(8,8,8,8)],['Security and recovery tests',13,P(8,20,13,13),P(13,20,13,13)],['Regression on supported phones',null,P(3,13,5,5)]])},
+{...blank(),method:'delphi',unit:'hours',items:its([['Test checkout and discount codes',23,D(14,20,26,40),D(20,22,24,24)],['Test search and cart',11.5,D(8,10,12,16),D(10,11,12,12)],['Test on phones and browsers',null,D(10,14,16,30)]])}];
+const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),copy=v=>JSON.parse(JSON.stringify(v));
+const n1=n=>n.toLocaleString('en-US',{maximumFractionDigits:2}),sum=(l,f)=>l.reduce((n,x)=>n+f(x),0),has=v=>v!==null&&v!==undefined;
+let db=blank(),agreed=null,ready=false,toastTimer=null,current=null,draft={},voting=false,editItem=null;
+const poker=()=>db.method==='poker',points=()=>db.unit==='points',u=()=>points()?' pts':' h',val=v=>poker()&&v===.5?'½':n1(v);
+
+/* ---------- calculation ---------- */
+const median=l=>{const s=[...l].sort((a,b)=>a-b),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+function stats(round){const v=round.map(x=>x.v),low=Math.min(...v),high=Math.max(...v),mid=median(v),spread=high===low?0:mid?(high-low)/mid*100:100;return{low,high,mid,spread,done:poker()?low===high:spread<=db.close+1e-9}}
+const suggest=s=>poker()?CARDS.find(c=>c>=s.mid):s.mid;
+const last=x=>x.rounds[x.rounds.length-1];
+function totals(){const done=db.items.filter(x=>has(x.agreed)),k=points()?db.perPoint:1,raw=sum(done,x=>x.agreed),low=sum(done,x=>Math.min(x.agreed,stats(last(x)).low)),high=sum(done,x=>Math.max(x.agreed,stats(last(x)).high));return{done,open:db.items.length-done.length,raw,low:low*k,high:high*k,e:raw*k,ok:done.length>0&&k>0}}
+const days=v=>Math.ceil(v/(db.people*db.perDay)-1e-9),h1=v=>v.toLocaleString('en-US',{maximumFractionDigits:1})+' h';
+
+function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
+async function save(){if(!ready)return false;try{await QUESTToolData.save('group',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
+const voted=()=>Object.keys(draft).length>0,dropDraft=()=>!voted()||confirm('Discard the estimates you entered for this round?');
+const state=x=>has(x.agreed)?'Agreed: '+val(x.agreed)+u():x.rounds.length?'Not agreed after '+x.rounds.length+(x.rounds.length===1?' round':' rounds'):'Not started';
+
+/* ---------- set up ---------- */
+function renderSetup(){
+  document.querySelectorAll('[data-delphi]').forEach(e=>{e.hidden=poker()});document.querySelectorAll('[data-poker]').forEach(e=>{e.hidden=!poker()});
+  $('methodText').textContent=poker()?'Everyone picks a card in secret, then all cards are shown together.':'Experts estimate without names, see all the numbers, discuss them and estimate again.';
+  $('method').value=db.method;$('unit').value=db.unit;
+  $('experts').innerHTML=db.experts.length?db.experts.map((n,i)=>'<span dir="auto">'+esc(n)+'<button type="button" data-x="'+i+'" aria-label="Remove '+esc(n)+'">×</button></span>').join(''):'<p class="sub" style="margin:0">No experts yet.</p>';
+  $('itemList').innerHTML=db.items.length?'<div class="wrap"><table><thead><tr><th style="width:55%">Item</th><th>Status</th><th></th></tr></thead><tbody>'+db.items.map(x=>'<tr data-id="'+x.id+'"><td dir="auto"><b>'+esc(x.name)+'</b></td><td>'+state(x)+'</td><td><div class="rowbtns"><button class="btn small" type="button" data-do="open">Estimate</button><button class="btn small" type="button" data-do="edit">Edit</button><button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No items yet.</div>';
+}
+const hasRounds=()=>db.items.some(x=>x.rounds.length);
+function dropRounds(text){if(!hasRounds()&&!voted())return true;if(!confirm(text+' All rounds and agreed values of this tool will be removed. This cannot be undone.'))return false;db.items.forEach(x=>{x.rounds=[];x.agreed=null});return true}
+$('method').onchange=()=>{const m=$('method').value;if(!ready||!dropRounds('Change the method?')){$('method').value=db.method;return}db.method=m;db.unit=m==='poker'?'points':'hours';draft={};voting=false;render();save()};
+$('unit').onchange=()=>{const v=$('unit').value;if(!ready||!dropRounds('Change the unit?')){$('unit').value=db.unit;return}db.unit=v;draft={};voting=false;render();save()};
+$('expertForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const n=$('expertName').value.trim(),bad=!n?'Enter a name.':db.experts.some(x=>x.toLowerCase()===n.toLowerCase())?'This name is already in the list.':db.experts.length>=20?'You can add up to 20 experts.':'';$('expertError').hidden=!bad;$('expertError').textContent=bad;if(!bad){db.experts.push(n);$('expertName').value='';render();save()}$('expertName').focus()});
+$('experts').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||!ready)return;const n=db.experts[b.dataset.x];if(!confirm('Remove '+n+'? Saved rounds keep their estimates.'))return;db.experts.splice(b.dataset.x,1);delete draft[n];render();save()});
+function resetItem(){editItem=null;$('itemName').value='';$('itemSave').textContent='Add Item';$('itemCancel').hidden=true;$('itemError').hidden=true}
+$('itemCancel').onclick=resetItem;
+$('itemForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const name=$('itemName').value.trim();$('itemError').hidden=!!name;$('itemError').textContent='Enter the item.';if(name){if(editItem)db.items.find(x=>x.id===editItem).name=name;else db.items.push({id:Math.max(0,...db.items.map(x=>x.id))+1,name,agreed:null,rounds:[]});resetItem();render();save()}$('itemName').focus()});
+$('itemList').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
+  if(b.dataset.do==='open'){if(id!==current&&!dropDraft())return;if(id!==current){draft={};voting=false}current=id;show('vote');render()}
+  else if(b.dataset.do==='edit'){editItem=id;$('itemName').value=x.name;$('itemSave').textContent='Save Changes';$('itemCancel').hidden=false;$('itemName').focus()}
+  else if(confirm('Delete "'+x.name+'" and its rounds? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(current===id){current=null;draft={};voting=false}if(editItem===id)resetItem();render();save()}});
+
+/* ---------- estimate ---------- */
+const voters=()=>poker()?db.experts:Array.from({length:db.count},(_,i)=>'Form '+(i+1));
+function control(n,i){const key=esc(n);if(has(draft[n]))return'<div class="vote done"><b dir="auto">'+key+'</b><span>Entered, hidden</span><button class="btn small" type="button" data-change="'+i+'">Change</button></div>';
+  return'<div class="vote"><label for="v'+i+'" dir="auto">'+key+'</label>'+(poker()?'<select id="v'+i+'" data-vote="'+i+'"><option value="">Pick a card</option>'+CARDS.map(c=>'<option value="'+c+'">'+val(c)+'</option>').join('')+'</select>':'<input id="v'+i+'" data-vote="'+i+'" type="number" min="0" step="any" inputmode="decimal" placeholder="'+(points()?'Points':'Hours')+'">')+'</div>'}
+function talk(x,s){const r=last(x);if(s.done)return poker()?'Everyone has the same card.':'The estimates are close enough: the spread is '+Math.round(s.spread)+'% and your limit is '+n1(db.close)+'%.';
+  if(!poker())return'The lowest is '+val(s.low)+u()+' and the highest is '+val(s.high)+u()+'. Discuss what could explain them, without asking who wrote them, then collect new forms.';
+  const who=v=>r.filter(y=>y.v===v).map(y=>y.n).join(', ');return'Ask for the reasons behind the lowest card, '+val(s.low)+' ('+who(s.low)+'), and the highest card, '+val(s.high)+' ('+who(s.high)+'). Then vote again.'}
+function renderVote(){
+  if(!db.items.some(x=>x.id===current))current=(db.items.find(x=>!has(x.agreed))||db.items[0])?.id??null;
+  $('pick').innerHTML=db.items.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+state(x).toLowerCase()+')</option>').join('');$('pick').value=current??'';$('pick').disabled=!db.items.length;
+  const x=db.items.find(i=>i.id===current),list=voters();
+  if(!x||list.length<2){$('stage').innerHTML='<section class="panel"><div class="empty">'+(list.length<2?'Add at least two experts in Set up.':'Add an item in Set up first.')+'</div></section>';return}
+  const open=!has(x.agreed)&&(voting||!x.rounds.length),filled=list.filter(n=>has(draft[n])).length;let out='';
+  if(open)out+='<section class="panel"><h2>Round '+(x.rounds.length+1)+'</h2><p class="sub">'+(poker()?'Each person picks a card. It is hidden at once, so the next person cannot see it.':'Enter one estimate from each form. Keep the forms without names.')+'</p><div class="votes">'+list.map(control).join('')+'</div><div class="formfoot"><div class="score">'+filled+' of '+list.length+' entered</div>'+(x.rounds.length?'<button class="btn" type="button" id="stopBtn">Cancel Round</button>':'')+'<button class="btn primary" type="button" id="revealBtn"'+(filled<2?' disabled':'')+'>Show All Estimates</button></div></section>';
+  if(x.rounds.length){const s=stats(last(x)),max=Math.max(...x.rounds.flat().map(r=>r.v))||1,at=v=>v/max*100;
+    out+='<section class="panel"><h2>Rounds</h2>'+x.rounds.map((r,i)=>{const t=stats(r);return'<div class="cmp"><b>Round '+(i+1)+'</b><div class="track"><i style="left:'+at(t.low)+'%;width:'+Math.max(.6,at(t.high)-at(t.low))+'%"></i>'+[...new Set(r.map(y=>y.v))].map(v=>'<em style="left:'+at(v)+'%"></em>').join('')+'</div><span>'+(t.low===t.high?val(t.low):val(t.low)+' – '+val(t.high))+u()+'</span><p dir="auto">'+r.map(y=>(y.n?esc(y.n)+' ':'')+'<b>'+val(y.v)+'</b>').join(' · ')+' &nbsp;|&nbsp; middle '+val(t.mid)+'</p></div>'}).join('')+'<p class="sub" style="margin:6px 0 0">Each dot is an estimate. The scale starts at 0.</p></section>';
+    if(!open)out+='<section class="panel"><h2>'+(has(x.agreed)?'Agreed: '+val(x.agreed)+u():s.done?'Ready to agree':'Discuss, then estimate again')+'</h2><p class="sub">'+esc(has(x.agreed)?'This value is used in the result.':talk(x,s))+'</p><div class="agree">'+(has(x.agreed)?'<button class="btn" type="button" id="reopenBtn">Change the Agreed Value</button>'+(db.items.some(i=>!has(i.agreed))?'<button class="btn primary" type="button" id="nextBtn">Next Item</button>':'<button class="btn primary" type="button" id="toResult">See the Result</button>'):'<div class="field small"><label for="agreeValue">Agreed value, '+(points()?'points':'hours')+'</label>'+(poker()?'<select id="agreeValue">'+CARDS.map(c=>'<option value="'+c+'"'+(c===suggest(s)?' selected':'')+'>'+val(c)+'</option>').join('')+'</select>':'<input id="agreeValue" type="number" min="0" step="any" value="'+suggest(s)+'">')+'</div><button class="btn'+(s.done?' primary':'')+'" type="button" id="agreeItem">Save Agreed Value</button><button class="btn'+(s.done?'':' primary')+'" type="button" id="againBtn">Start Round '+(x.rounds.length+1)+'</button><button class="btn" type="button" id="undoBtn">Delete Round '+x.rounds.length+'</button>')+'</div><p class="error" id="voteError" role="alert" hidden></p></section>'}
+  $('stage').innerHTML=out;
+}
+$('pick').onchange=()=>{if(!dropDraft()){$('pick').value=current;return}current=Number($('pick').value);draft={};voting=false;render()};
+$('stage').addEventListener('change',e=>{const i=e.target.dataset.vote;if(i===undefined||!ready)return;const raw=e.target.value.trim(),v=Number(raw);if(raw===''||!(v>=0&&v<=1e6)){e.target.value='';toast('Enter a number, 0 or more.');return}draft[voters()[i]]=v;const next=document.activeElement===e.target?voters().findIndex((n,k)=>k>i&&!has(draft[n])):-1;renderVote();(next>=0?$('v'+next):$('revealBtn'))?.focus()});
+$('stage').addEventListener('click',e=>{const b=e.target.closest('button'),x=db.items.find(i=>i.id===current);if(!b||!x||!ready)return;
+  if(b.dataset.change!==undefined){delete draft[voters()[b.dataset.change]];renderVote();$('v'+b.dataset.change).focus();return}
+  if(b.id==='revealBtn'){const list=voters(),missing=list.filter(n=>!has(draft[n]));if(missing.length&&!confirm('No estimate from '+missing.join(', ')+'. Show the others?'))return;const r=list.filter(n=>has(draft[n])).map(n=>({n,v:draft[n]}));x.rounds.push(poker()?r:r.map(y=>({v:y.v})).sort((p,q)=>p.v-q.v));draft={};voting=false}
+  else if(b.id==='stopBtn'){if(!dropDraft())return;draft={};voting=false}
+  else if(b.id==='againBtn')voting=true;
+  else if(b.id==='undoBtn'){if(!confirm('Delete round '+x.rounds.length+'? This cannot be undone.'))return;x.rounds.pop()}
+  else if(b.id==='agreeItem'){const raw=$('agreeValue').value.trim(),v=Number(raw);if(raw===''||!(v>=0&&v<=1e6)){$('voteError').textContent='Enter the agreed value, 0 or more.';$('voteError').hidden=false;return}x.agreed=v}
+  else if(b.id==='reopenBtn')x.agreed=null;
+  else if(b.id==='nextBtn')current=db.items.find(i=>!has(i.agreed)).id;
+  else if(b.id==='toResult')show('result');
+  else return;
+  render();if(!['nextBtn','toResult','againBtn','stopBtn'].includes(b.id))save()});
+
+/* ---------- result ---------- */
+function renderResult(){
+  $('perPointBox').hidden=!points();const t=totals(),cost=db.rate?v=>Math.round(v*db.rate).toLocaleString('en-US'):null,kpi=(l,v,s)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b><small>'+s+'</small></div>';
+  if(!t.done.length){$('totals').innerHTML='<section class="panel"><div class="empty">Agree on at least one item to see the total.</div></section>';return}
+  const note=t.open?t.open+(t.open===1?' item is':' items are')+' not agreed yet and not in the total':'All items are agreed';
+  $('totals').innerHTML='<section class="grid '+(cost?'g4':'g3')+' kpis">'+kpi(points()?'Agreed points':'Agreed items',points()?n1(t.raw):t.done.length+' of '+db.items.length,note)+(t.ok?kpi('Test effort',h1(t.e),'From '+h1(t.low)+' to '+h1(t.high))+kpi('Working days',days(t.e)+(days(t.e)===1?' day':' days'),'With '+db.people+(db.people===1?' tester':' testers'))+(cost?kpi('Cost',cost(t.e),'From '+cost(t.low)+' to '+cost(t.high)):''):kpi('Test effort','–','Enter the test hours per story point'))+'</section>'
+  +'<section class="panel"><h2>Items</h2><div class="wrap" style="margin-top:8px"><table><thead><tr><th style="width:40%">Item</th><th class="n">Rounds</th><th class="n">First round</th><th class="n">Last round</th><th class="n">Agreed</th>'+(points()&&t.ok?'<th class="n">Hours</th>':'')+'</tr></thead><tbody>'+db.items.map(x=>{const r=q=>{const s=stats(q);return(s.low===s.high?val(s.low):val(s.low)+' – '+val(s.high))+u()};return'<tr><td dir="auto"><b>'+esc(x.name)+'</b></td><td class="n">'+x.rounds.length+'</td><td class="n">'+(x.rounds.length?r(x.rounds[0]):'–')+'</td><td class="n">'+(x.rounds.length?r(last(x)):'–')+'</td><td class="n"><b>'+(has(x.agreed)?val(x.agreed)+u():'Not yet')+'</b></td>'+(points()&&t.ok?'<td class="n">'+(has(x.agreed)?h1(x.agreed*db.perPoint):'–')+'</td>':'')+'</tr>'}).join('')+'</tbody><tfoot><tr><td colspan="4">Total of agreed items</td><td class="n">'+n1(t.raw)+u()+'</td>'+(points()&&t.ok?'<td class="n">'+h1(t.e)+'</td>':'')+'</tr></tfoot></table></div></section>'
+  +(t.ok||agreed?'<section class="panel"><h2>Agreed estimate</h2><p class="sub">Save the total your team agreed on. Test Effort Variance in Measurement &amp; Control then starts with it as the planned hours.</p><div class="agree">'+(t.ok?'<button class="btn primary" id="agreeBtn" type="button">Save '+h1(t.e)+' as Agreed Estimate</button>':'')+(agreed?'<button class="btn" id="unagreeBtn" type="button">Remove</button>':'')+'</div>'+(agreed?'<p class="sub" id="agreedText" style="margin:10px 0 0">'+QUESTAgreedEstimate.text(agreed,TOOL,t.ok?t.e:NaN)+'</p>':'')+'</section>':'');
+}
+$('totals').addEventListener('click',async e=>{if(!ready)return;try{
+  if(e.target.id==='agreeBtn'){const t=totals();if(t.open&&!confirm(t.open+(t.open===1?' item is':' items are')+' not agreed yet. Save the total without '+(t.open===1?'it':'them')+'?'))return;agreed=await QUESTAgreedEstimate.save(t.e,TOOL,t.e);render();toast('Agreed estimate saved: '+h1(agreed.hours))}
+  else if(e.target.id==='unagreeBtn'){agreed=await QUESTAgreedEstimate.remove();render()}}catch(err){console.error(err);toast('Not saved: '+(err.message||'unable to save'))}});
+function render(){renderSetup();renderVote();renderResult()}
+
+/* ---------- single values ---------- */
+const LIMITS={count:[v=>Number.isInteger(v)&&v>=2&&v<=20,'The number of experts must be a whole number from 2 to 20.','setupError'],close:[v=>v>=0&&v<=100,'The limit must be from 0 to 100%.','setupError'],perPoint:[v=>v>0&&v<=1000,'The hours per story point must be more than 0.','teamError',true],people:[v=>Number.isInteger(v)&&v>=1&&v<=500,'Testers must be a whole number from 1 to 500.','teamError'],perDay:[v=>v>=.5&&v<=24,'Test hours per day must be between 0.5 and 24.','teamError'],rate:[v=>v>=0&&v<=1e7,'The cost per hour must be 0 or more.','teamError',true]};
+const fields=[...document.querySelectorAll('[data-set]')];
+function fillSettings(){fields.forEach(el=>{el.value=db[el.id]??''});$('setupError').hidden=$('teamError').hidden=true}
+fields.forEach(el=>el.addEventListener('change',()=>{if(!ready)return;const L=LIMITS[el.id],raw=el.value.trim(),empty=raw===''&&!el.validity.badInput,good=empty?!!L[3]:raw!==''&&L[0](Number(raw));$(L[2]).hidden=good;if(!good){$(L[2]).textContent=L[1]+' The last valid value is still in use.';return}db[el.id]=empty?null:Number(raw);if(el.id==='count')draft={};render();save()}));
+window.addEventListener('beforeunload',e=>{if(voted()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- toolbar ---------- */
+function replaceAll(next){db=copy(next);draft={};voting=false;current=null;resetItem();fillSettings();render();return save()}
+const hasData=()=>voted()||JSON.stringify(db)!==JSON.stringify(blank());
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The data saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this tool? Experts, items, rounds and team values will be removed. The agreed estimate stays. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+$('excelBtn').onclick=()=>{if(!hasRounds()){toast('Finish one round first, then export.');return}
+  const all=db.items.flatMap(x=>x.rounds.map((r,i)=>({x,r,i}))),names=poker()?[...new Set(all.flatMap(a=>a.r.map(y=>y.n)))]:Array.from({length:Math.max(...all.map(a=>a.r.length))},(_,i)=>'Estimate '+(i+1)),col=i=>{let s='';for(i++;i;i=(i-1-(i-1)%26)/26)s=String.fromCharCode(65+(i-1)%26)+s;return s},A='C',Z=col(names.length+1),c=k=>col(names.length+1+k),T=totals();
+  const rows=[['Item','Round',...names,'Lowest','Middle','Highest','Spread %']],at={};
+  all.forEach(({x,r,i})=>{const n=rows.length+1,s=stats(r),q=A+n+':'+Z+n,L=c(1)+n,M=c(2)+n,H=c(3)+n;at[x.id]=n;rows.push([x.name,i+1,...names.map((m,k)=>{const y=poker()?r.find(z=>z.n===m):r[k];return y?y.v:''}),{f:'MIN('+q+')',v:s.low},{f:'MEDIAN('+q+')',v:s.mid},{f:'MAX('+q+')',v:s.high},{f:'IF('+H+'='+L+',0,IF('+M+'=0,100,('+H+'-'+L+')/'+M+'*100))',v:s.spread}])});
+  const S=[['Item','Agreed ('+(points()?'points':'hours')+')','Lowest, last round','Highest, last round']];
+  T.done.forEach(x=>{const n=S.length+1,s=stats(last(x));S.push([x.name,x.agreed,{f:'MIN(B'+n+',Rounds!'+c(1)+at[x.id]+')',v:Math.min(x.agreed,s.low)},{f:'MAX(B'+n+',Rounds!'+c(3)+at[x.id]+')',v:Math.max(x.agreed,s.high)}])});
+  if(T.ok){const z=S.length,t=z+1,k=points()?db.perPoint:1;S.push(['Total',...['B','C','D'].map((C,i)=>({f:'SUM('+C+'2:'+C+z+')',v:[T.e,T.low,T.high][i]/k}))],[points()?'Test hours per story point':'Hours per unit',k],['Test effort (hours)',...['B','C','D'].map((C,i)=>({f:C+t+'*B'+(t+1),v:[T.e,T.low,T.high][i]}))],['Testers',db.people],['Test hours per person per day',db.perDay],['Working days',{f:'ROUNDUP(ROUND(B'+(t+2)+'/(B'+(t+3)+'*B'+(t+4)+'),9),0)',v:days(T.e)}]);if(db.rate)S.push(['Cost per hour',db.rate],['Cost',{f:'B'+(t+2)+'*B'+(t+6),v:T.e*db.rate}])}
+  if(agreed)S.push(['Agreed estimate (hours), '+agreed.date,agreed.hours]);
+  TestPROExport.saveWorkbook('QUEST_Group-Estimate.xlsx',[{name:'Rounds',headerRow:1,widths:[40,8,...names.map(()=>12),10,10,10,10],rows},{name:'Summary',headerRow:1,widths:[40,16,20,20],rows:S}])};
+function show(id){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===id);$(b.dataset.tab).hidden=b.dataset.tab!==id});window.scrollTo(0,0)}
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>show(t.dataset.tab));
+
+/* ---------- start ---------- */
+fillSettings();render();
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('group',null);agreed=await QUESTAgreedEstimate.load();if(stored&&Array.isArray(stored.items)&&Array.isArray(stored.experts))db={...blank(),...stored};ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();render()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+})();
+</script></body></html>
