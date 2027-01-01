@@ -1,0 +1,13 @@
+# One address only: browser-saved work belongs to the exact address, so http and https must not both be used.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+</IfModule>
+
+# Browsers check for a new version on each visit, so a release never mixes old and new files.
+<IfModule mod_headers.c>
+Header set Cache-Control "no-cache"
+</IfModule>

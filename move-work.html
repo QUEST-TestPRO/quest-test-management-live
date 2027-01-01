@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Move my work - QUEST</title>
+<style>
+body{margin:0;background:#f5f7fa;color:#182638;font:16px/1.6 Inter,"Segoe UI",Arial,sans-serif}header{background:#fff;border-bottom:3px solid #f47721;padding:14px 24px}header img{width:260px;max-width:60vw;display:block}main{max-width:640px;margin:48px auto;padding:0 24px}h1{color:#0b1728;font-size:32px;letter-spacing:-.03em;margin:0 0 12px}.button{display:inline-block;border:0;border-radius:10px;background:#f47721;color:#0b1728;font-family:inherit;font-size:16px;font-weight:800;line-height:1.2;padding:14px 20px;cursor:pointer;text-decoration:none}.button:disabled{opacity:.5;cursor:default}#status{font-weight:650;margin-top:20px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="assets/quest-logo-v1.webp" alt="QUEST, powered by TestPRO"></header>
+<main>
+<h1 id="title">Move my work</h1>
+<p id="intro"></p>
+<button id="go" class="button" type="button" hidden>Move my work</button>
+<p id="status" role="status"></p>
+<a id="open" class="button" href="management-suite.html" hidden>Open Test Management</a>
+</main>
+<script src="shared/site-move.js"></script>
+<script src="core/storage/project-repository.js"></script>
+<script>
+(function(){'use strict';
+const {oldOrigin,newUrl}=window.QUESTSiteMove,newOrigin=new URL(newUrl).origin,$=id=>document.getElementById(id);
+const KEYS=['quest_test_management_mode','quest_test_management_project_repository_v1','quest_stakeholder_management_v02','QUEST_TestMeasurementControl_v1'];
+const DB='quest-test-management',say=t=>{$('status').textContent=t};
+const done=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function open(){await QUESTProjectRepository.listProjects();return done(indexedDB.open(DB))} // the repository creates the database
+async function collect(){
+  const db=await open(),tx=db.transaction(['projects','metadata']);
+  const [projects,metadata]=await Promise.all([done(tx.objectStore('projects').getAll()),done(tx.objectStore('metadata').getAll())]);db.close();
+  const local={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!==null)local[k]=v}
+  return {projects,metadata,local};
+}
+// Adds only what is missing here. Work that already exists at the new address is never overwritten.
+async function receive(data){
+  const db=await open(),tx=db.transaction(['projects','metadata'],'readwrite'),result={moved:0,kept:0};
+  const finished=new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||new Error('The browser could not save the work.'))});
+  const add=async(store,row,key)=>{const s=tx.objectStore(store),old=await done(s.get(key));if(old&&!(store==='metadata'&&old.value==null))return false;await done(s.put(row));return true};
+  for(const p of data.projects)(await add('projects',p,p.id))?result.moved++:result.kept++;
+  for(const m of data.metadata)await add('metadata',m,m.key);
+  await finished;db.close();
+  for(const k of KEYS)if(typeof data.local[k]==='string'&&localStorage.getItem(k)===null)localStorage.setItem(k,data.local[k]);
+  return result;
+}
+const summary=r=>(r.moved===1?'1 project was':r.moved+' projects were')+' copied to '+new URL(newUrl).host+'.'+(r.kept?' '+r.kept+' already there, left as they were.':'');
+
+if(location.origin===oldOrigin){
+  $('intro').textContent='QUEST Test Management now lives at '+new URL(newUrl).host+'. Your projects are saved in this browser, so copy them across once. Nothing is deleted here.';
+  $('go').hidden=false;
+  let target=null;
+  $('go').onclick=()=>{target=window.open(newUrl+'move-work.html');say(target?'Copying your work…':'Your browser blocked the new tab. Allow pop-ups for this page, then try again.')};
+  addEventListener('message',async e=>{
+    if(e.origin!==newOrigin||e.source!==target||!e.data)return;
+    if(e.data.quest==='ready')try{target.postMessage({quest:'work',data:await collect()},newOrigin)}catch(err){say('Your work could not be read: '+err.message)}
+    if(e.data.quest==='saved'){say(summary(e.data.result));$('open').href=newUrl+'management-suite.html';$('open').hidden=false}
+    if(e.data.quest==='failed')say('The copy did not finish: '+e.data.message+' Your work is still safe here.');
+  });
+}else if(location.origin===newOrigin&&window.opener){
+  $('title').textContent='Receiving your work';say('Keep this tab open…');
+  let started=false;
+  addEventListener('message',async e=>{
+    if(started||e.origin!==oldOrigin||e.source!==window.opener||!e.data||e.data.quest!=='work')return;
+    started=true;
+    try{const result=await receive(e.data.data);$('title').textContent='Your work is here';say(summary(result));$('open').hidden=false;window.opener.postMessage({quest:'saved',result},oldOrigin)}
+    catch(err){say('The copy did not finish: '+err.message);window.opener.postMessage({quest:'failed',message:err.message},oldOrigin)}
+  });
+  window.opener.postMessage({quest:'ready'},oldOrigin);
+}else{
+  $('intro').textContent='To bring work from the old address, open this page there and press Move my work.';
+  $('open').hidden=false;
+  const a=document.createElement('a');a.href=oldOrigin+'/quest-test-management-live/move-work.html';a.textContent='Go to the old address';$('intro').append(' ',a);
+}
+})();
+</script>
+</body>
+</html>
