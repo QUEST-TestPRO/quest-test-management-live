@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>QUEST | Three-Point Estimator</title>
+<style>
+:root{--navy:#0b192c;--blue:#17365d;--orange:#f97316;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--paper:#f8fafc;--shadow:0 4px 20px -2px rgba(11,25,44,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.container{max-width:1500px;width:100%;margin:0 auto;padding:0 22px}
+main{flex:1;padding-top:18px!important;padding-bottom:36px!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:9px;padding:8px 13px;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#f1f5f9}.btn.primary{background:#c2410c;border-color:#c2410c;color:#fff}.btn.primary:hover{background:#9a3412}
+.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+:is(.btn,.tab,input,select,textarea):focus-visible{outline:3px solid #f9731666;outline-offset:1px}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0b192c0a}
+.bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid transparent;background:none;color:#475569;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.tab.active{background:#fff1e7;color:#9a3412;border-color:#fed7aa}
+.project{font-weight:700;color:var(--blue);margin:0 0 12px;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.field textarea{min-height:62px;resize:vertical}.hint{font-size:12px;color:var(--muted);min-height:18px}
+.kpis{margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}.kpi b{font-size:23px;color:var(--navy);line-height:1.35}.kpi small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 0 0;min-width:0}legend{font-weight:800;color:var(--blue);font-size:13px;padding:0 8px 0 0}
+.score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px}#rows{min-width:1120px}
+th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
+.rpn{font-size:17px;font-weight:800;color:var(--navy)}.meter{height:5px;width:52px;margin:3px auto 0;background:#e9eef5;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--orange)}
+.flag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}.sev{background:#fee2e2;color:#991b1b;border-radius:6px;padding:2px 6px;font-weight:800}
+.note{display:block;color:#92400e;font-size:12px}.rowbtns{display:flex;flex-direction:column;gap:5px}.in-reg{font-size:12px;font-weight:700;color:#166534}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}.empty .actions{justify-content:center;margin-top:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.scale th:first-child,.scale td:first-child{width:64px;text-align:center;font-weight:800}.scale{margin-top:8px}
+dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24px));box-shadow:0 20px 60px #0b192c55;color:var(--ink)}dialog::backdrop{background:#0b192c88}dialog h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;font-size:13px;z-index:60;max-width:90vw}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+.row3{display:grid;gap:9px;margin-top:10px}.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe}
+.pair .field textarea{min-height:52px}.field input,.field select,.field textarea{padding:6px 9px}.hint{font-size:12px;line-height:1.35}.panel{padding:14px 16px}
+.formfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.formfoot .score{margin:0 auto 0 0;font-size:15px;color:var(--navy)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.rate{width:100%;border:1px solid #cbd5e1;border-radius:9px;border-collapse:separate;border-spacing:0}.rate caption{text-align:left;font-weight:800;color:var(--blue);font-size:13px;padding:0 0 5px}.rate td,.rate th{padding:7px 10px;vertical-align:middle}.rate tr:first-child td{border-top:0}.rate select,.rate input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.rate label{font-weight:700;color:var(--navy)}.rate .hint{min-height:0}
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+
+.entry{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr);gap:12px;margin-top:8px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:10px 12px;background:#fbfcfe;margin-top:12px}.three .k{display:block;font-size:12px;color:var(--muted);font-weight:400}
+#rows{min-width:900px}#rows td{vertical-align:middle}td .rowbtns{flex-direction:row;align-items:center}tfoot td{background:#f8fafc;font-weight:800;color:var(--navy);border-top:2px solid #cbd5e1}.k{display:block;font-size:12px;color:var(--muted)}
+.range{position:relative;height:16px;border-radius:99px;background:#e2e8f0;margin:44px 8px 40px}.range .in{position:absolute;top:0;bottom:0;background:#fdba74;border-radius:99px}.range .mid{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#9a3412;border-radius:4px}.range span{position:absolute;font-size:12px;font-weight:700;white-space:nowrap;transform:translateX(-50%);color:#475569}.range .top{top:-28px;color:#9a3412}.range .low{top:24px}.range .l{transform:none;left:0;top:24px}.range .r{transform:none;right:0;top:24px}
+#totals td{vertical-align:middle}.bar2{height:8px;border-radius:9px;background:#e9eef5;overflow:hidden;min-width:120px}.bar2 i{display:block;height:100%;background:var(--orange)}.agree{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px}.agree .field{flex:0 1 380px}.talklist{margin:0;padding-left:18px}.talklist li{margin:4px 0}
+@media(max-width:700px){.entry,.three{grid-template-columns:1fr}}
+</style><script src="../shared/quest-mode.js"></script></head><body>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Three-Point Estimator</h1><p>Best, likely and worst hours for each test task · Test Estimation</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../estimation-toolkit.html">← Test Estimation Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Estimate tasks</button><button class="tab" type="button" data-tab="total">Total and range</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app</option><option value="1">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<main class="container">
+<p class="project" id="project">Loading project…</p>
+<div id="work">
+<section class="panel" id="formPanel"><h2 id="formTitle">Add a test task</h2>
+<form id="form" novalidate><div class="entry"><div class="field"><label for="name">Test task *</label><input id="name" dir="auto" maxlength="160" placeholder="e.g. Write the login test cases"></div><div class="field"><label for="activity">Test activity *</label><select id="activity"></select></div></div>
+<div class="three"><div class="field"><label for="best">Best case, hours *</label><input id="best" type="number" min="0" step="any" inputmode="decimal"><span class="k">Everything goes well</span></div><div class="field"><label for="likely">Most likely, hours *</label><input id="likely" type="number" min="0" step="any" inputmode="decimal"><span class="k">A normal situation</span></div><div class="field"><label for="worst">Worst case, hours *</label><input id="worst" type="number" min="0" step="any" inputmode="decimal"><span class="k">Most things go wrong</span></div></div>
+<p class="error" id="formError" role="alert" hidden></p>
+<div class="formfoot"><div class="score" id="nowScore" aria-live="polite"></div><button class="btn" id="cancelBtn" type="button" hidden>Cancel</button><button class="btn primary" id="saveBtn" type="submit">Add Task</button></div></form></section>
+<section class="panel"><h2>Test tasks</h2><p class="sub">Ordered by test activity.</p><div id="list"></div></section>
+</div>
+<div id="total" hidden>
+<section class="panel"><h2>Team and range</h2><div class="grid g4" style="margin-top:8px"><div class="field"><label for="level">Confidence of the range</label><select id="level"><option value="1">68% (± 1 SD)</option><option value="1.645">90% (± 1.645 SD)</option><option value="2">95% (± 2 SD)</option><option value="3">99.7% (± 3 SD)</option></select></div><div class="field"><label for="people">Testers</label><input id="people" type="number" min="1" max="500" step="1"></div><div class="field"><label for="perDay">Test hours per person per day</label><input id="perDay" type="number" min="0.5" max="24" step="0.5"></div><div class="field"><label for="rate">Cost per hour (optional)</label><input id="rate" type="number" min="0" step="any"></div></div><p class="error" id="setError" role="alert" hidden></p></section>
+<div id="totals"></div>
+</div>
+<div id="ref" hidden>
+<section class="panel"><h2>How the estimate is calculated</h2><p class="formula"><b>Expected hours E</b> = (best + 4 × most likely + worst) ÷ 6<br><b>Standard deviation SD</b> = (worst − best) ÷ 6<br><b>Total E</b> = the sum of E for all tasks<br><b>Total SD</b> = the square root of the sum of each SD squared<br><b>Range</b> = total E ± SD × 1, 1.645, 2 or 3, but never below the total of the best cases or above the total of the worst cases<br><b>Working days</b> = hours ÷ (testers × test hours per day), rounded up</p></section>
+<section class="panel"><h2>Before you use the numbers</h2><ul class="talklist"><li>The range assumes that the tasks do not depend on each other. If one problem can delay many tasks, use a wider range.</li><li>The percentages work best with about 20 tasks or more. With a short list, treat them as a guide.</li><li>Working days assume that the testers can share the work evenly. Waiting time, holidays and dependencies are not included.</li><li>Ask the people who will do the work. They know the best and worst cases better.</li></ul></section>
+<section class="panel"><h2>What can move the estimate</h2><div class="wrap"><table><thead><tr><th style="width:22%">Area</th><th>Check</th></tr></thead><tbody><tr><td><b>Product</b></td><td>Quality of the requirements, size, complexity, and needs such as security or reliability</td></tr><tr><td><b>Process</b></td><td>Stability of the process, development model, automation, tools and test environments</td></tr><tr><td><b>People</b></td><td>Skills, experience with similar projects, holidays and leave</td></tr><tr><td><b>Test results</b></td><td>Number and severity of defects, and the amount of rework</td></tr><tr><td><b>Context</b></td><td>Several teams or locations, project complexity, and remote or office work</td></tr></tbody></table></div></section>
+</div>
+</main>
+<footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+<div id="toast" role="status" hidden></div>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/testpro-export.js"></script>
+<script>
+(function(){
+'use strict';
+const ACTIVITIES=['Test planning','Test monitoring and control','Test analysis','Test design','Test implementation','Test execution','Test completion'];
+const blank=()=>({tasks:[],level:'2',people:2,perDay:6,rate:null,agreed:null});
+const ex=(people,list)=>({...blank(),people,tasks:list.map(([activity,name,a,m,b],i)=>({id:i+1,activity,name,a,m,b}))});
+const EXAMPLES=[ex(3,[[0,'Write the test plan',6,10,20],[1,'Weekly status and control',8,12,16],[2,'Review the transfer requirements',6,8,16],[3,'Design transfer and bill payment tests',16,24,44],[3,'Design login and fingerprint tests',8,12,22],[4,'Prepare accounts and test data',6,12,36],[5,'Run functional tests, two rounds',30,42,72],[5,'Run security and recovery tests',12,20,46],[5,'Retest fixed defects',10,18,44],[6,'Write the test summary report',3,4,8]]),
+ex(2,[[0,'Write the test plan',3,4,8],[2,'Review the checkout stories',3,5,10],[3,'Design discount code tests',6,8,16],[3,'Design search and cart tests',4,6,11],[4,'Set up the card payment sandbox',2,6,22],[5,'Run functional tests',16,22,40],[5,'Test on phones and browsers',8,12,22],[5,'Retest fixed defects',4,8,24],[6,'Write the test summary report',2,3,4]])];
+const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),copy=v=>JSON.parse(JSON.stringify(v));
+const n1=n=>(Math.round(n*10)/10).toLocaleString('en-US'),h=n=>n1(n)+' h';
+let db=blank(),ready=false,editId=null,dirty=false,toastTimer=null;
+
+/* ---------- calculation ---------- */
+const E=t=>(t.a+4*t.m+t.b)/6,SD=t=>(t.b-t.a)/6,sum=(l,f)=>l.reduce((n,t)=>n+f(t),0);
+const days=hours=>Math.ceil(hours/(db.people*db.perDay)-1e-9);
+function totals(){const t=db.tasks,e=sum(t,E),variance=sum(t,x=>SD(x)**2),sd=Math.sqrt(variance),a=sum(t,x=>x.a),b=sum(t,x=>x.b),z=Number(db.level);return{e,sd,variance,a,b,low:Math.max(a,e-z*sd),high:Math.min(b,e+z*sd)}}
+const sorted=()=>[...db.tasks].sort((x,y)=>x.activity-y.activity||x.id-y.id);
+
+function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
+async function save(){if(!ready)return false;try{await QUESTToolData.save('threepoint',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
+
+/* ---------- lists ---------- */
+function render(){
+  if(!db.tasks.length){$('list').innerHTML='<div class="empty">No tasks yet. Add the first one above.</div>';$('totals').innerHTML='<section class="panel"><h2>Total estimate</h2><div class="empty">Add at least one task to see the total.</div></section>';return}
+  const t=totals();
+  $('list').innerHTML='<div class="wrap"><table id="rows"><thead><tr><th style="width:30%">Test task</th><th>Test activity</th><th class="n">Best</th><th class="n">Likely</th><th class="n">Worst</th><th class="n">Expected<br>E</th><th class="n">SD</th><th></th></tr></thead><tbody>'+sorted().map(x=>'<tr data-id="'+x.id+'"><td dir="auto"><b>'+esc(x.name)+'</b></td><td>'+ACTIVITIES[x.activity]+'</td><td class="n">'+n1(x.a)+'</td><td class="n">'+n1(x.m)+'</td><td class="n">'+n1(x.b)+'</td><td class="n"><b>'+n1(E(x))+'</b></td><td class="n">'+n1(SD(x))+'</td><td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button><button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>').join('')+'</tbody><tfoot><tr><td colspan="2">Total hours</td><td class="n">'+n1(t.a)+'</td><td class="n">'+n1(sum(db.tasks,x=>x.m))+'</td><td class="n">'+n1(t.b)+'</td><td class="n">'+n1(t.e)+'</td><td class="n">'+n1(t.sd)+'</td><td></td></tr></tfoot></table></div>';
+  const span=t.b-t.a,at=v=>span?(v-t.a)/span*100:50,pct=$('level').selectedOptions[0].textContent.split(' ')[0],cost=db.rate?v=>Math.round(v*db.rate).toLocaleString('en-US'):null;
+  const kpi=(l,v,s)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b><small>'+s+'</small></div>';
+  const unsure=t.variance?[...db.tasks].sort((x,y)=>SD(y)-SD(x)).slice(0,3).filter(x=>SD(x)>0):[];
+  const acts=ACTIVITIES.map((name,i)=>({name,e:sum(db.tasks.filter(x=>x.activity===i),E)})).filter(x=>x.e>0),max=Math.max(...acts.map(x=>x.e));
+  $('totals').innerHTML='<section class="grid '+(cost?'g4':'g3')+' kpis">'+kpi('Expected effort',h(t.e),'Standard deviation '+h(t.sd))+kpi('Range, '+pct+' confidence',n1(t.low)+' – '+h(t.high),'Use the upper end when a delay is costly')+kpi('Working days',days(t.e)+(days(t.e)===1?' day':' days'),'From '+days(t.low)+' to '+days(t.high)+', with '+db.people+(db.people===1?' tester':' testers'))+(cost?kpi('Cost',cost(t.e),'From '+cost(t.low)+' to '+cost(t.high)):'')+'</section>'
+  +'<section class="panel"><h2>Range in hours</h2><div class="range"><div class="in" style="left:'+at(t.low)+'%;right:'+(100-at(t.high))+'%"></div><div class="mid" style="left:'+at(t.e)+'%"></div><span class="top" style="left:'+at(t.e)+'%">Expected '+h(t.e)+'</span><span class="l">All best cases '+h(t.a)+'</span><span class="r">All worst cases '+h(t.b)+'</span></div><p class="sub" style="margin:0">The orange part is the '+pct+' range, '+n1(t.low)+' to '+h(t.high)+'.</p></section>'
+  +'<section class="panel"><h2>Agreed estimate</h2><p class="sub">Save the number your team agreed on. Test Effort Variance in Measurement &amp; Control then starts with it as the planned hours.</p><div class="agree"><div class="field"><label for="agreePick">Hours to agree on</label><select id="agreePick"><option value="e">Expected: '+h(t.e)+'</option><option value="high">Upper end of the range: '+h(t.high)+'</option></select></div><button class="btn primary" id="agreeBtn" type="button">Save as Agreed Estimate</button>'+(db.agreed?'<button class="btn" id="unagreeBtn" type="button">Remove</button>':'')+'</div>'+(db.agreed?'<p class="sub" id="agreedText" style="margin:10px 0 0"><b>Agreed: '+h(db.agreed.hours)+'</b> on '+esc(db.agreed.date)+(Math.abs(db.agreed.from-t.e)>.05?'. The task list has changed since then: the expected effort was '+h(db.agreed.from)+'.':'.')+'</p>':'')+'</section>'
+  +'<div class="grid g2"><section class="panel"><h2>Effort by test activity</h2><div class="wrap" style="margin-top:8px"><table><tbody>'+acts.map(x=>'<tr><td>'+x.name+'</td><td class="n"><b>'+h(x.e)+'</b></td><td class="n">'+Math.round(x.e/t.e*100)+'%</td><td><div class="bar2"><i style="width:'+x.e/max*100+'%"></i></div></td></tr>').join('')+'</tbody></table></div></section><section class="panel"><h2>Most uncertain tasks</h2><p class="sub">Ask more about these first. A clearer answer here narrows the range the most.</p>'+(unsure.length?'<div class="wrap"><table><tbody>'+unsure.map(x=>'<tr><td dir="auto"><b>'+esc(x.name)+'</b></td><td class="n">'+n1(x.a)+' – '+h(x.b)+'</td><td class="n">'+Math.round(SD(x)**2/t.variance*100)+'% of the uncertainty</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Best and worst cases are the same for every task.</div>')+'</section></div>';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.tasks.find(i=>i.id===id);if(!x)return;
+  if(b.dataset.do==='edit')startEdit(x);else if(confirm('Delete "'+x.name+'"? This cannot be undone.')){db.tasks=db.tasks.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
+$('totals').addEventListener('click',async e=>{if(!ready)return;
+  if(e.target.id==='agreeBtn'){const t=totals(),hours=Math.round(($('agreePick').value==='e'?t.e:t.high)*10)/10,d=new Date();db.agreed={hours,from:t.e,date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};render();if(await save())toast('Agreed estimate saved: '+h(hours))}
+  else if(e.target.id==='unagreeBtn'){db.agreed=null;render();save()}});
+
+/* ---------- form ---------- */
+$('activity').innerHTML='<option value="">Choose an activity</option>'+ACTIVITIES.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('');
+const num=id=>$(id).value.trim()===''?NaN:Number($(id).value);
+function problem(){const a=num('best'),m=num('likely'),b=num('worst');for(const [id,v] of [['best',a],['likely',m],['worst',b]])if(!(v>=0&&v<=100000))return[id,'Enter all three values in hours, 0 or more.'];if(a>m)return['best','The best case cannot be longer than the most likely case.'];if(m>b)return['worst','The worst case cannot be shorter than the most likely case.'];if(b===0)return['worst','The worst case must be more than 0 hours.'];return null}
+function preview(){const t={a:num('best'),m:num('likely'),b:num('worst')};$('nowScore').textContent=problem()?'E = (best + 4 × most likely + worst) ÷ 6':'Expected '+h(E(t))+' · SD '+h(SD(t))}
+function resetForm(){const keep=$('activity').value;editId=null;dirty=false;$('form').reset();$('activity').value=keep;$('formTitle').textContent='Add a test task';$('saveBtn').textContent='Add Task';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
+function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;$('name').value=x.name;$('activity').value=x.activity;$('best').value=x.a;$('likely').value=x.m;$('worst').value=x.b;$('formTitle').textContent='Edit test task';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('name').focus({preventScroll:true})}
+$('form').addEventListener('input',()=>{dirty=true;preview()});$('cancelBtn').onclick=resetForm;
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const name=$('name').value.trim(),bad=!name?['name','Enter the test task.']:$('activity').value===''?['activity','Choose the test activity.']:problem();
+  $('formError').hidden=!bad;if(bad){$('formError').textContent=bad[1];$(bad[0]).focus();return}
+  const x={name,activity:Number($('activity').value),a:num('best'),m:num('likely'),b:num('worst')},edited=editId;
+  if(edited)Object.assign(db.tasks.find(k=>k.id===edited),x);else db.tasks.push({id:Math.max(0,...db.tasks.map(k=>k.id))+1,...x});
+  resetForm();if(!edited)$('name').focus();render();if(await save())toast((edited?'Saved: ':'Added: ')+name)});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- team and range ---------- */
+function fillSettings(){$('level').value=db.level;$('people').value=db.people;$('perDay').value=db.perDay;$('rate').value=db.rate??'';$('setError').hidden=true}
+const LIMITS={people:[v=>Number.isInteger(v)&&v>=1&&v<=500,'Testers must be a whole number from 1 to 500.'],perDay:[v=>v>=.5&&v<=24,'Test hours per day must be between 0.5 and 24.'],rate:[v=>v>=0&&v<=1e7,'The cost per hour must be 0 or more.']};
+$('level').onchange=()=>{db.level=$('level').value;render();save()};
+Object.keys(LIMITS).forEach(k=>$(k).addEventListener('change',()=>{const raw=$(k).value.trim(),v=raw===''?(k==='rate'&&!$(k).validity.badInput?0:NaN):Number(raw),good=LIMITS[k][0](v);$('setError').hidden=good;if(!good){$('setError').textContent=LIMITS[k][1]+' The last valid value is still in use.';return}db[k]=k==='rate'?v||null:v;render();save()}));
+
+/* ---------- toolbar ---------- */
+function replaceAll(next){db=copy(next);fillSettings();$('activity').value='';resetForm();render();return save()}
+const hasData=()=>dirty||JSON.stringify(db)!==JSON.stringify(blank());
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The tasks, team values and agreed estimate saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this estimate? All tasks, team values and the agreed estimate will be removed. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+$('excelBtn').onclick=()=>{if(!db.tasks.length){toast('Add a task first, then export.');return}
+  const list=sorted(),t=totals(),rows=[['Three-Point Estimate (hours)'],[],['Test activity','Test task','Best','Most likely','Worst','Expected E','SD']];
+  list.forEach(x=>{const n=rows.length+1;rows.push([ACTIVITIES[x.activity],x.name,x.a,x.m,x.b,{f:'(C'+n+'+4*D'+n+'+E'+n+')/6',v:E(x)},{f:'(E'+n+'-C'+n+')/6',v:SD(x)}])});
+  const last=rows.length,r=c=>c+'4:'+c+last,T=last+1;
+  rows.push(['Total','',{f:'SUM('+r('C')+')',v:t.a},{f:'SUM('+r('D')+')',v:sum(list,x=>x.m)},{f:'SUM('+r('E')+')',v:t.b},{f:'SUM('+r('F')+')',v:t.e},{f:'SQRT(SUMSQ('+r('G')+'))',v:t.sd}]);
+  const S="'Three-Point'!",d=ref=>'ROUNDUP(ROUND('+ref+'/(B3*B4),9),0)',sumRows=[['Summary','Value'],['Range: number of SD',Number(db.level)],['Testers',db.people],['Test hours per person per day',db.perDay],['Cost per hour',db.rate||0],['Expected hours',{f:S+'F'+T,v:t.e}],['Standard deviation',{f:S+'G'+T,v:t.sd}],['Range from (hours)',{f:'MAX('+S+'C'+T+',B6-B2*B7)',v:t.low}],['Range to (hours)',{f:'MIN('+S+'E'+T+',B6+B2*B7)',v:t.high}],['Working days, expected',{f:d('B6'),v:days(t.e)}],['Working days, range from',{f:d('B8'),v:days(t.low)}],['Working days, range to',{f:d('B9'),v:days(t.high)}],['Cost, expected',{f:'B6*B5',v:t.e*(db.rate||0)}]];
+  if(db.agreed)sumRows.push(['Agreed estimate (hours), '+db.agreed.date,db.agreed.hours]);
+  TestPROExport.saveWorkbook('QUEST_Three-Point-Estimate.xlsx',[{name:'Three-Point',headerRow:3,widths:[28,44,10,13,10,13,10],rows},{name:'Summary',headerRow:1,widths:[40,16],rows:sumRows}])};
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b===t);$(b.dataset.tab).hidden=b!==t});window.scrollTo(0,0)});
+
+/* ---------- start ---------- */
+fillSettings();preview();render();
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('threepoint',null);
+  if(stored&&Array.isArray(stored.tasks))db={...blank(),...stored};
+  ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();preview();render()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+})();
+</script></body></html>
