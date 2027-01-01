@@ -3,7 +3,7 @@
 <html lang="en">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script src="../shared/quest-mode.js"></script>
+<script src="../shared/quest-dialog.js"></script><script src="../shared/quest-mode.js"></script>
 <title>TestPRO | Risk-Based Testing (RBT) Register &amp; TestPRO Quality Characteristics Matrix</title>
 <!-- Google Fonts with graceful offline system fallbacks -->
 <style>
@@ -2403,8 +2403,8 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
         renderTable();
       });
 
-      document.getElementById('btnLoadSampleSet').addEventListener('click', () => {
-        if (risks.length && !confirm('Load the sample risks? The risks saved in this project will be replaced. This cannot be undone.')) return;
+      document.getElementById('btnLoadSampleSet').addEventListener('click', async () => {
+        if (risks.length && !await QUESTDialog.ask('Load the sample risks? The risks saved in this project will be replaced. This cannot be undone.')) return;
         risks = JSON.parse(JSON.stringify(SAMPLE_WORKSHOP_RISKS));
         persistRisks();
         activeFilter = null;
@@ -2413,9 +2413,9 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
         showToast('Loaded 10 TestPRO Quality Characteristics workshop risks (incl. Language, iOS/Android, Contacts & Screen Sizes)!');
       });
 
-      document.getElementById('btnResetRegister').addEventListener('click', () => {
+      document.getElementById('btnResetRegister').addEventListener('click', async () => {
         if (!window.QUESTMode?.isTraining()) {
-          if (risks.length && !confirm('Clear the register? All risks saved in this project will be removed. This cannot be undone.')) return;
+          if (risks.length && !await QUESTDialog.ask('Clear the register? All risks saved in this project will be removed. This cannot be undone.')) return;
           risks = [];
           persistRisks();
           activeFilter = null;
@@ -2424,7 +2424,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
           showToast('Register cleared.');
           return;
         }
-        if (risks.length && !confirm('Reset the register to the default risks? The risks saved in this project will be replaced. This cannot be undone.')) return;
+        if (risks.length && !await QUESTDialog.ask('Reset the register to the default risks? The risks saved in this project will be replaced. This cannot be undone.')) return;
         risks = JSON.parse(JSON.stringify(DEFAULT_RISKS));
         persistRisks();
         activeFilter = null;
@@ -2632,7 +2632,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
  option('CSV',csvSources.length>0,()=>csvSources.forEach(s=>s.click()));
  option('JSON',jsonSources.length>0,()=>jsonSources.forEach(s=>s.click()));
  option('Excel',!!document.querySelector('script[src*="testpro-export.js"]'),()=>{
-   if(typeof window.TestPROExport?.download!=='function'){alert('Excel export is not ready. Please reload this tool and try again.');return;}
+   if(typeof window.TestPROExport?.download!=='function'){QUESTDialog.tell('Excel export is not ready. Please reload this tool and try again.');return;}
    window.TestPROExport.download();
  });
  d.appendChild(menu);actions.appendChild(d);

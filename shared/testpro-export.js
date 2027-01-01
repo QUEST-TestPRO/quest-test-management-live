@@ -108,7 +108,7 @@
   }
   function download(){
     const {tool,sheets}=collect();
-    if(sheets.length===1){alert('There are no visible result tables yet. Generate or display results, then export again.');return;}
+    if(sheets.length===1){QUESTDialog.tell('There are no visible result tables yet. Generate or display results, then export again.');return;}
     const blob=buildWorkbook(sheets.map(s=>({name:s.name,xml:worksheet(s.rows,s.kind)}))),url=URL.createObjectURL(blob),a=document.createElement('a');
     const slug=tool.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'tool';
     a.href=url;a.download='TestPRO_'+slug+'_Report.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
