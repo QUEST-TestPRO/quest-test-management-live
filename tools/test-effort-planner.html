@@ -67,12 +67,13 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 @media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
 
 .legend{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.lv{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}.l1{background:#dcfce7;color:#166534}.l2{background:#fef9c3;color:#713f12}.l3{background:#ffedd5;color:#9a3412}.l4{background:#fee2e2;color:#991b1b}.re{font-size:15px}.guide{min-width:720px}td .rowbtns{flex-direction:row;align-items:center}#rows td{vertical-align:middle}
-.line{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe;margin-top:8px}#depths .line{align-items:center;flex-wrap:nowrap}#depths textarea{min-height:52px}.check{display:flex;align-items:center;gap:7px;font-size:13px;padding-bottom:7px}.check input{width:16px;height:16px}.line .score{margin:0 0 6px auto;font-size:15px;color:var(--navy)}#rows,#cutRows{min-width:940px}#rows td,#cutRows td{vertical-align:middle}.own{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:13px}.meter.wide{width:100%;height:7px;margin:4px 0 0}.vC{background:#fee2e2;color:#991b1b}.vH{background:#ffedd5;color:#9a3412}.vM{background:#fef9c3;color:#713f12}.vL{background:#dcfce7;color:#166534}.st{font-weight:700;font-size:12px;white-space:nowrap}.sF{color:#166534}.sP{color:#92400e}.sN{color:#b91c1c}
+.example{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:9px 13px;margin-bottom:12px;color:#9a3412;font-size:13px}.line{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe;margin-top:8px}#depths .line{align-items:center;flex-wrap:nowrap}#depths textarea{min-height:52px}.check{display:flex;align-items:center;gap:7px;font-size:13px;padding-bottom:7px}.check input{width:16px;height:16px}.line .score{margin:0 0 6px auto;font-size:15px;color:var(--navy)}#rows,#cutRows{min-width:940px}#rows td,#cutRows td{vertical-align:middle}.own{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:13px}.meter.wide{width:100%;height:7px;margin:4px 0 0}.vC{background:#fee2e2;color:#991b1b}.vH{background:#ffedd5;color:#9a3412}.vM{background:#fef9c3;color:#713f12}.vL{background:#dcfce7;color:#166534}.st{font-weight:700;font-size:12px;white-space:nowrap}.sF{color:#166534}.sP{color:#92400e}.sN{color:#b91c1c}
 </style></head><body>
 <header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Risk to Test Effort Planner</h1><p>More test hours for the higher risks · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
-<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="plan">Plan hours</button><button class="tab" type="button" data-tab="cutTab">If time is cut</button><button class="tab" type="button" data-tab="depthTab">Test depth</button></div><div class="actions"><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="plan">Plan hours</button><button class="tab" type="button" data-tab="cutTab">If time is cut</button><button class="tab" type="button" data-tab="depthTab">Test depth</button></div><div class="actions"><select class="btn" id="exampleBtn" aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app</option><option value="1">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
 <p class="project" id="project">Loading project…</p>
+<div class="example" id="exampleNote" role="status" hidden><span><b>Example: <span id="exampleName"></span>.</b> Try any change you like. Nothing here is saved to your project.</span><button class="btn small" id="exampleBack" type="button">Back to my project</button></div>
 <div id="plan">
 <section class="panel"><h2>Plan test hours by risk</h2><p class="sub">Hours are shared by each risk's score in the Risk Register (probability × impact). Type your own hours for a risk to fix them, and the rest is shared again.</p>
 <div class="line"><div class="field"><label for="hours">Total test hours</label><input id="hours" type="number" min="1" max="100000" step="1" placeholder="e.g. 120"></div><label class="check"><input type="checkbox" id="mitigated"> Include risks already marked Mitigated</label><div class="score" id="planScore" aria-live="polite"></div></div>
@@ -104,8 +105,8 @@ const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g
 let db=blank(),all=[],ready=false,timer=null,toastTimer=null,projectName='';
 const hrs=n=>(Math.round(n*10)/10).toLocaleString('en-US')+' h',badge=c=>'<span class="lv v'+c+'">'+LEVELS[c][0]+'</span>';
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
-async function save(){if(!ready)return;clearTimeout(timer);timer=null;try{await QUESTToolData.save('effort',db)}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'))}}
-const later=()=>{clearTimeout(timer);timer=setTimeout(save,250)};
+async function save(){if(!ready||mine)return;clearTimeout(timer);timer=null;try{await QUESTToolData.save('effort',db)}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'))}}
+const later=()=>{if(mine)return;clearTimeout(timer);timer=setTimeout(save,250)};
 
 /* ---------- calculation ---------- */
 function risks(){return all.filter(r=>db.mitigated||r.status!=='Mitigated').map(r=>({...r,score:r.prob*r.impact,lv:level(r.prob*r.impact)})).sort((a,b)=>b.score-a.score||b.impact-a.impact||a.id-b.id)}
@@ -159,6 +160,17 @@ $('order').onchange=()=>{db.order=$('order').value;renderCut();save()};
 $('pass').addEventListener('change',()=>{const v=Math.min(95,Math.max(5,Number($('pass').value)||25));$('pass').value=db.pass=v;renderCut();save()});
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summary);toast('Summary copied')}catch(e){toast('The browser blocked copying. Use Export Excel instead.')}};
 
+/* Examples are only shown, never saved, so the project's register and plan stay as they are. */
+const sample=(id,item,prob,impact)=>({id,item,prob,impact,status:'Not Mitigated'});
+const EXAMPLES=[
+['Mobile banking app',{hours:160,left:100,order:'depth'},[sample(1,'The same transfer is sent twice',3,3),sample(2,'The account stays open after the time limit',2,3),sample(3,'The SMS code arrives after it has expired',3,2),sample(4,'An old balance is shown',2,2),sample(5,'Fingerprint login fails on some phones',3,1),sample(6,'The statement downloads slowly',1,2)]],
+['Online shop',{hours:80,left:50,order:'breadth'},[sample(1,'The card is charged but no order is created',3,3),sample(2,'A sold-out item can still be ordered',3,2),sample(3,'One discount code is applied twice',2,2),sample(4,'The Arabic page shows a different price',2,2),sample(5,'Order tracking shows an old status',1,2),sample(6,'The wish list loses an item',1,1)]]];
+let mine=null;
+function showExample(i){if(!mine)mine={db,all,projectName};const e=EXAMPLES[i];db={...blank(),...e[1]};all=e[2];projectName=e[0]+' (example)';$('exampleNote').hidden=false;$('exampleName').textContent=e[0];$('clearBtn').disabled=true;fill();render()}
+function hideExample(){({db,all,projectName}=mine);mine=null;$('exampleNote').hidden=true;$('clearBtn').disabled=false;fill();render()}
+$('exampleBtn').onchange=()=>{const v=$('exampleBtn').value;$('exampleBtn').value='';if(v==='')return;if(timer)save();showExample(Number(v))};
+$('exampleBack').onclick=hideExample;
+
 /* ---------- depth, toolbar ---------- */
 $('depths').innerHTML=Object.keys(LEVELS).map(k=>'<div class="line"><div style="width:90px">'+badge(k)+'</div><div class="field" style="flex:1"><textarea id="depth-'+k+'" data-k="'+k+'" dir="auto" aria-label="Test depth for '+LEVELS[k][0]+' risks"></textarea></div></div>').join('');
 $('depths').addEventListener('input',e=>{if(!ready)return;db.depth[e.target.dataset.k]=e.target.value;renderPlan();later()});
@@ -175,6 +187,6 @@ fill();render();
 (async()=>{try{const c=await QUESTToolData.getContext(),s=await QUESTToolData.load('effort',null),r=await QUESTToolData.load('risk',{risks:[]});
   if(s&&typeof s==='object')db={...blank(),...s,custom:{...s.custom},depth:{...blank().depth,...s.depth}};
   all=Array.isArray(r)?r:(r?.risks||[]);ready=true;projectName=c.name;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fill();render()}
-catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main textarea,main button,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main textarea,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
 </script></body></html>
