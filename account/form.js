@@ -10,7 +10,7 @@
     finally{button.disabled=false}
   }
   // Only a page of this site can follow the login.
-  const next=/^(?:[\w-]+\/)*[\w-]+\.html$/.test(params.get('next')||'')?params.get('next'):'';
+  const next=/^((?:[\w-]+\/)*[\w-]+\.html|account\/admin\.php)$/.test(params.get('next')||'')?params.get('next'):'';
   document.querySelectorAll('[data-keep-next]').forEach(a=>{if(next)a.href+='?next='+encodeURIComponent(next)});
   const register=$('register'),login=$('login');
   if(register)register.onsubmit=async e=>{
