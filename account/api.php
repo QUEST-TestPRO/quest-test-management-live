@@ -23,9 +23,10 @@ function email_field(array $in): string {
     if (strlen($v) > 190 || !filter_var($v, FILTER_VALIDATE_EMAIL)) refuse(422, 'Enter a valid email address.');
     return $v;
 }
-/** Limits how many emails go out: per address, per network and in total, so the hosting limit of 200 an hour is never reached. */
+/** Limits how many emails go out: per address, per network and in total, so the hosting limit of 200 an hour is never reached.
+    A whole training class shares one network address, so the network limits leave room for about 100 people. */
 function allow_mail(string $email, string $ip): void {
-    if (!quest_allow("mail-ip:$ip", 20, 3600) || !quest_allow("mail-to:$email", 3, 3600) || !quest_allow('mail-all', 150, 3600))
+    if (!quest_allow("mail-ip:$ip", 120, 3600) || !quest_allow("mail-to:$email", 5, 3600) || !quest_allow('mail-all', 150, 3600))
         refuse(429, 'Too many codes were requested. Please wait an hour and try again.');
 }
 
@@ -60,7 +61,7 @@ try {
     } elseif ($action === 'login') {
         $email = email_field($in);
         $code = is_string($in['code'] ?? null) ? (string)preg_replace('/[^A-Z0-9]/', '', strtoupper($in['code'])) : '';
-        if (!quest_allow("login:$email:$ip", 6, 900) || !quest_allow("login-ip:$ip", 60, 900) || !quest_allow("login-email:$email", 60, 3600))
+        if (!quest_allow("login:$email:$ip", 6, 900) || !quest_allow("login-ip:$ip", 400, 900) || !quest_allow("login-email:$email", 60, 3600))
             refuse(429, 'Too many tries. Please wait 15 minutes and try again.');
         $user = quest_run('SELECT * FROM quest_users WHERE email = ?', [$email])->fetch() ?: null;
         $isNew = $user && $user['new_code_hash'] && $user['new_code_expires'] > quest_time() && password_verify($code, $user['new_code_hash']);
