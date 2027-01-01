@@ -37,6 +37,13 @@ try {
         $user = quest_user();
         answer(200, ['ok' => true, 'user' => $user ? ['name' => $user['name'], 'admin' => (bool)$user['is_admin']] : null]);
     }
+    if ($action === 'stats') {
+        $user = quest_user();
+        if (!$user || !$user['is_admin']) refuse(403, 'Only QUEST admins can see this.');
+        require __DIR__ . '/stats.php';
+        $days = (int)($_GET['days'] ?? 30);
+        answer(200, ['ok' => true] + quest_stats(in_array($days, [7, 30, 90, 365], true) ? $days : 30));
+    }
     // A page on another website cannot send this header, so it cannot act for a logged-in user.
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_QUEST'] ?? '') !== '1') refuse(405, 'This request is not allowed.');
     $in = json_decode((string)file_get_contents('php://input', false, null, 0, 10000), true);

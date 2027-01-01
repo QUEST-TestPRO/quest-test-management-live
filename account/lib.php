@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 const QUEST_COOKIE = 'quest_session';
+const QUEST_VISITOR_COOKIE = 'quest_visitor';
 const QUEST_ROLES = ['Tester', 'Senior tester', 'Test lead', 'Test manager', 'Test automation engineer', 'Business analyst', 'Developer', 'Project or product manager', 'Student', 'Other'];
 const QUEST_PRIVACY_VERSION = '2027-01-01';
 // No 0, O, 1, I or L, so a code can be typed from a phone screen without mistakes.
@@ -28,7 +29,7 @@ function quest_db(): PDO {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     try {
-        $db->query('SELECT 1 FROM quest_attempts LIMIT 1');
+        $db->query('SELECT 1 FROM quest_views LIMIT 1');
     } catch (PDOException $e) {
         if ($e->getCode() !== '42S02') throw $e; // anything but "table not found"
         quest_create_tables($db);
@@ -66,6 +67,21 @@ function quest_create_tables(PDO $db): void {
         bucket CHAR(64) NOT NULL,
         at DATETIME NOT NULL,
         KEY bucket_at (bucket, at))' . $end);
+    // One row for each page opened. "visitor" is a random number kept in the visitor's browser, "day" is the date in Cairo.
+    $db->exec("CREATE TABLE IF NOT EXISTS quest_views (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        at DATETIME NOT NULL,
+        day DATE NOT NULL,
+        page VARCHAR(100) NOT NULL,
+        visitor CHAR(32) NOT NULL,
+        user_id INT UNSIGNED NULL,
+        new_visit TINYINT(1) NOT NULL,
+        device ENUM('computer','phone','tablet') NOT NULL,
+        source VARCHAR(100) NOT NULL DEFAULT '',
+        KEY day (day),
+        KEY visitor_at (visitor, at),
+        KEY user_day (user_id, day),
+        CONSTRAINT quest_views_user FOREIGN KEY (user_id) REFERENCES quest_users (id) ON DELETE SET NULL)" . $end);
 }
 
 function quest_run(string $sql, array $values = []): PDOStatement {
@@ -113,6 +129,29 @@ function quest_start_session(int $userId, bool $stay): void {
     quest_run('INSERT INTO quest_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)',
         [hash('sha256', $token), $userId, quest_time(), quest_time($seconds)]);
     quest_set_cookie($token, $stay ? time() + $seconds : 0);
+}
+
+/** The date in Cairo, moved by a number of days. */
+function quest_day(int $days = 0): string {
+    return (new DateTimeImmutable('now', new DateTimeZone('Africa/Cairo')))->modify("$days days")->format('Y-m-d');
+}
+
+/** Counts one opened page. A visit ends after 30 minutes without opening a page. Never call it after output has started. */
+function quest_count_view(string $page, ?array $user): void {
+    $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || isset($_SERVER['HTTP_SEC_PURPOSE']) || $agent === ''
+        || preg_match('/bot|crawl|spider|slurp|preview|monitor|headless|curl|wget|python|scan/i', $agent)) return;
+    $visitor = $_COOKIE[QUEST_VISITOR_COOKIE] ?? '';
+    if (!is_string($visitor) || !preg_match('/^[a-f0-9]{32}$/', $visitor)) $visitor = bin2hex(random_bytes(16));
+    setcookie(QUEST_VISITOR_COOKIE, $visitor, ['expires' => time() + 365 * 86400, 'path' => '/', 'secure' => quest_is_https(), 'httponly' => true, 'samesite' => 'Lax']);
+    $new = !quest_run('SELECT 1 FROM quest_views WHERE visitor = ? AND at > ? LIMIT 1', [$visitor, quest_time(-1800)])->fetchColumn();
+    $device = preg_match('/iPad|Tablet|Android(?!.*Mobile)/i', $agent) ? 'tablet' : (preg_match('/Mobi|iPhone|Android/i', $agent) ? 'phone' : 'computer');
+    $from = strtolower((string)parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_HOST));
+    $own = strtolower((string)parse_url(quest_config()['site_url'], PHP_URL_HOST));
+    $source = $new && $from !== $own ? substr((string)preg_replace('/^www\./', '', $from), 0, 100) : '';
+    quest_run('INSERT INTO quest_views (at, day, page, visitor, user_id, new_visit, device, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [quest_time(), quest_day(), $page, $visitor, $user['id'] ?? null, (int)$new, $device, $source]);
+    if (random_int(1, 500) === 1) quest_run('DELETE FROM quest_views WHERE day < ?', [quest_day(-760)]);
 }
 
 function quest_new_code(): string {

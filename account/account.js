@@ -9,6 +9,7 @@
     bar.style.cssText='background:#0b1728;color:#fff;padding:9px 20px;font:14px/1.5 "Segoe UI",Arial,sans-serif;text-align:right';
     if(data.user){
       bar.append(data.user.name);
+      if(data.user.admin)bar.append(link('Dashboard',base+'admin.php'));
       const out=document.createElement('button');out.type='button';out.textContent='Log out';
       out.style.cssText='background:none;border:0;padding:0;color:#ffb783;font:inherit;font-weight:700;margin-left:16px;text-decoration:underline;cursor:pointer';
       out.onclick=async()=>{try{await QUESTRequest('logout')}finally{location.href=base+'login.html'}};
