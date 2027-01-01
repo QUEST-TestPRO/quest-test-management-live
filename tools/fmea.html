@@ -32,7 +32,7 @@ fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 
 .score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
 .wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
-table{border-collapse:collapse;width:100%;font-size:13px}#rows{min-width:1180px}
+table{border-collapse:collapse;width:100%;font-size:13px}#rows{min-width:980px}
 th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
 th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
@@ -47,6 +47,14 @@ dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24p
 footer{padding:18px 0;color:var(--muted);font-size:12px}
 @media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
 @media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+.row3{display:grid;gap:9px;margin-top:10px}.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe}
+.pair .field textarea{min-height:52px}.field input,.field select,.field textarea{padding:6px 9px}.hint{font-size:12px;line-height:1.35}.panel{padding:14px 16px}
+.formfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.formfoot .score{margin:0 auto 0 0;font-size:15px;color:var(--navy)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+details.info{padding:0}details.info summary,.act summary{cursor:pointer;list-style:none}details.info summary{padding:10px 16px;font-size:13px;color:var(--muted)}details.info summary b{color:var(--blue)}details.info summary:after{content:'Edit';float:right;color:#9a3412;font-weight:700}details.info[open] summary:after{content:'Close'}details.info .grid{padding:0 16px 14px}summary::-webkit-details-marker{display:none}
+.act{border:1px solid #cbd5e1;border-radius:9px;margin-top:8px;background:#fff}.act summary{display:grid;grid-template-columns:64px minmax(0,1fr) 190px 120px;gap:12px;align-items:center;padding:9px 13px}.act[open] summary{background:#f8fafc;border-bottom:1px solid var(--line);border-radius:9px 9px 0 0}.act summary:hover{background:#f8fafc}.act summary small{display:block;color:var(--muted);font-size:12px}
+.act .body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;padding:12px 13px}.act .body>div{display:grid;gap:9px;align-content:start}.status{font-size:12px;font-weight:700;color:#92400e}.status.done{color:#166534}.was{font-size:12px;color:var(--muted)}#rows .rowbtns{flex-direction:row}
+@media(max-width:700px){.act summary{grid-template-columns:52px minmax(0,1fr)}.act .body{grid-template-columns:1fr}}
 /* QUEST unified white master header — v7.3.04 */
 .quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
 .quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
@@ -62,31 +70,34 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 @media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
 
 </style></head><body>
-<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>FMEA</h1><p>Failure Mode and Effects Analysis · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../management-dashboard.html">← Project Dashboard</a><a class="quest-header-link" href="../index.html">QUEST Home</a></div></header>
-<nav class="bar"><div class="container"><div class="tabs"><a class="tab" href="risk-based-testing.html">← Risk Register</a><button class="tab active" type="button" data-tab="work">FMEA Form</button><button class="tab" type="button" data-tab="scales">Rating Scales</button><a class="tab" href="cost-of-exposure.html">Cost of Exposure →</a></div><div class="actions"><button class="btn" id="exampleBtn" type="button">Load Example</button><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>FMEA</h1><p>Failure Mode and Effects Analysis · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="add">Add a failure mode</button><button class="tab" type="button" data-tab="acts">Actions</button><button class="tab" type="button" data-tab="scales">Reference</button></div><div class="actions"><button class="btn" id="exampleBtn" type="button">Load Example</button><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
 <main class="container">
 <p class="project" id="project">Loading project…</p>
-<div id="work">
-<section class="panel"><div class="grid g5" id="info">
+<div id="add">
+<details class="panel info"><summary id="infoSummary"></summary><div class="grid g5" id="info">
 <div class="field"><label for="product">Process / Product Name</label><input id="product" dir="auto"></div>
 <div class="field"><label for="responsible">Responsible</label><input id="responsible" dir="auto"></div>
 <div class="field"><label for="preparedBy">Prepared By</label><input id="preparedBy" dir="auto"></div>
 <div class="field"><label for="dateOrig">FMEA Date (Orig.)</label><input id="dateOrig" type="date"></div>
 <div class="field"><label for="dateRev">FMEA Date (Rev.)</label><input id="dateRev" type="date"></div>
-</div></section>
-<section class="grid g4 kpis" id="kpis"></section>
-<section class="panel" id="formPanel"><h2 id="formTitle">Add a failure mode</h2><p class="sub">RPN = Severity × Occurrence × Detection. A detection of 10 means today's controls would almost never catch it.</p>
+</div></details>
+<section class="panel" id="formPanel"><h2 id="formTitle">Add a failure mode</h2>
 <form id="form" novalidate>
-<div class="grid g2"><div class="field"><label for="step">Process Step / Feature *</label><input id="step" dir="auto" placeholder="What is the process step or feature under investigation?"></div><div class="field"><label for="mode">Potential Failure Mode *</label><input id="mode" dir="auto" placeholder="In what ways could the step or feature go wrong?"></div></div>
-<div class="grid g3" style="margin-top:12px"><div class="field"><label for="effect">Potential Failure Effects</label><textarea id="effect" dir="auto" placeholder="What is the impact on the customer if this failure is not prevented or corrected?"></textarea></div><div class="field"><label for="cause">Potential Causes</label><textarea id="cause" dir="auto" placeholder="What causes the step or feature to go wrong?"></textarea></div><div class="field"><label for="controls">Current Controls</label><textarea id="controls" dir="auto" placeholder="What controls exist that either prevent or detect the failure?"></textarea></div></div>
-<fieldset><legend>Score today *</legend><div class="grid g3"><div class="field"><label for="s">Severity (1–10)</label><select id="s"></select><div class="hint" id="s-hint"></div></div><div class="field"><label for="o">Occurrence (1–10)</label><select id="o"></select><div class="hint" id="o-hint"></div></div><div class="field"><label for="d">Detection (1–10)</label><select id="d"></select><div class="hint" id="d-hint"></div></div></div><div class="score" id="nowScore" aria-live="polite"></div></fieldset>
-<fieldset><legend>Action</legend><div class="grid g3"><div class="field"><label for="action">Action Recommended</label><textarea id="action" dir="auto" placeholder="What would reduce the occurrence of the cause or improve detection?"></textarea></div><div class="field"><label for="taken">Actions Taken</label><textarea id="taken" dir="auto" placeholder="What actions were completed, and when?"></textarea></div><div class="field"><label for="resp">Responsible for the action</label><input id="resp" dir="auto"></div></div></fieldset>
-<fieldset><legend>Score after the action</legend><div class="grid g3"><div class="field"><label for="s2">Severity after (1–10)</label><select id="s2"></select></div><div class="field"><label for="o2">Occurrence after (1–10)</label><select id="o2"></select></div><div class="field"><label for="d2">Detection after (1–10)</label><select id="d2"></select></div></div><div class="score" id="afterScore" aria-live="polite"></div></fieldset>
+<div class="grid g2" style="margin-top:8px"><div class="field"><label for="step">Process Step / Feature *</label><input id="step" dir="auto" placeholder="Which step or feature?"></div><div class="field"><label for="mode">Potential Failure Mode *</label><input id="mode" dir="auto" placeholder="How could it go wrong?"></div></div>
+<div class="row3">
+<div class="pair"><div class="field"><label for="effect">Potential Failure Effects</label><textarea id="effect" dir="auto" placeholder="What is the impact on the customer?"></textarea></div><div class="field"><label for="s">Severity of the effect (1–10) *</label><select id="s"></select><div class="hint" id="s-hint"></div></div></div>
+<div class="pair"><div class="field"><label for="cause">Potential Causes</label><textarea id="cause" dir="auto" placeholder="What makes it go wrong?"></textarea></div><div class="field"><label for="o">Occurrence of the cause (1–10) *</label><select id="o"></select><div class="hint" id="o-hint"></div></div></div>
+<div class="pair"><div class="field"><label for="controls">Current Controls</label><textarea id="controls" dir="auto" placeholder="What prevents or detects it today?"></textarea></div><div class="field"><label for="d">Detection by the controls (1–10) *</label><select id="d"></select><div class="hint" id="d-hint"></div></div></div>
+</div>
 <p class="error" id="formError" role="alert" hidden></p>
-<div class="actions" style="margin-top:14px"><button class="btn primary" id="saveBtn" type="submit">Add to FMEA</button><button class="btn" id="cancelBtn" type="button" hidden>Cancel</button></div>
+<div class="formfoot"><div class="score" id="nowScore" aria-live="polite"></div><button class="btn" id="cancelBtn" type="button" hidden>Cancel</button><button class="btn primary" id="saveBtn" type="submit">Add to FMEA</button></div>
 </form></section>
-<section class="panel"><div class="head"><div><h2>Failure modes</h2><p class="sub" style="margin:0">A severity of 9 or 10 is always flagged, even when the RPN is low.</p></div><div class="actions"><div class="field"><label for="filter">Show</label><select id="filter"><option value="all">All</option><option value="sev">Severity 9–10</option><option value="open">Not re-scored yet</option></select></div><div class="field"><label for="sort">Sort by</label><select id="sort"><option value="rpn">Highest RPN</option><option value="sev">Highest severity</option><option value="entry">Order entered</option></select></div></div></div>
-<div id="list"></div></section>
+<section class="panel"><h2>Failure modes</h2><p class="sub">Highest RPN first. A severity of 9 or 10 is always flagged, even when the RPN is low.</p><div id="list"></div></section>
+</div>
+<div id="acts" hidden>
+<section class="grid g3 kpis" id="kpis"></section>
+<section class="panel"><div class="head"><div><h2>Actions</h2><p class="sub" style="margin:0">Open a failure mode to record its action, then score it again when the action is done. Changes are saved as you make them.</p></div><div class="actions"><div class="field"><label for="filter">Show</label><select id="filter"><option value="all">All</option><option value="sev">Severity 9–10</option><option value="open">Not re-scored yet</option></select></div><div class="field"><label for="sort">Sort by</label><select id="sort"><option value="rpn">Highest RPN</option><option value="sev">Highest severity</option><option value="entry">Order entered</option></select></div></div></div><div id="actList"></div></section>
 </div>
 <div id="scales" hidden></div>
 </main>
@@ -140,58 +151,69 @@ const EXAMPLE={info:{product:'SUV driver assistance (sample)',responsible:'',pre
 {id:1,step:'Radar/Sensor Input',mode:'"Ghost Braking" (False positive detection)',effect:'Sudden deceleration at high speed; risk of rear-end collision.',cause:'Shadow/Reflection interpreted as solid object.',controls:'Standard Signal Filtering.',s:10,o:4,d:7,action:'Implement "Sensor Fusion" (combining Radar + Camera data). The system should only brake if both sensors confirm the obstacle.',resp:'',taken:'',s2:10,o2:4,d2:2},
 {id:2,step:'Lane Centering',mode:'Lane Drift (Failure to detect lines)',effect:'Vehicle exits lane without driver input; potential side collision.',cause:'Faded road markings or glare on camera.',controls:'Visual lane-keep alerts.',s:9,o:5,d:4,action:'',resp:'',taken:'',s2:null,o2:null,d2:null},
 {id:3,step:'Speed Control',mode:'Failure to decelerate',effect:'SUV hits car in front; major harm/loss.',cause:'Software logic hang or sensor latency.',controls:'Emergency Brake Assist (EBA).',s:10,o:2,d:2,action:'',resp:'',taken:'',s2:null,o2:null,d2:null}]};
-const INFO=['product','responsible','preparedBy','dateOrig','dateRev'],TEXT=['step','mode','effect','cause','controls','action','taken','resp'],NOW=['s','o','d'],AFTER=['s2','o2','d2'],SCALE={s:SEVERITY,o:OCCURRENCE,d:DETECTION};
+const INFO=['product','responsible','preparedBy','dateOrig','dateRev'],TEXT=['step','mode','effect','cause','controls'],ACT=['action','resp','taken'],NOW=['s','o','d'],AFTER=['s2','o2','d2'],SCALE={s:SEVERITY,o:OCCURRENCE,d:DETECTION};
 const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const copy=v=>JSON.parse(JSON.stringify(v)),blank=()=>({info:{product:'',responsible:'',preparedBy:'',dateOrig:'',dateRev:''},items:[]});
 let db=blank(),risks=[],ready=false,editId=null,dirty=false,sendId=null,toastTimer=null,infoTimer=null;
 const product3=(a,b,c)=>a&&b&&c?a*b*c:null,rpn=x=>product3(x.s,x.o,x.d),rpn2=x=>product3(x.s2,x.o2,x.d2);
 
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
-async function save(){if(!ready)return false;clearTimeout(infoTimer);infoTimer=null;try{await QUESTToolData.save('fmea',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
+async function save(){if(!ready)return false;clearTimeout(infoTimer);clearTimeout(actTimer);infoTimer=actTimer=null;try{await QUESTToolData.save('fmea',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
 
-/* ---------- list ---------- */
-function para(text,label){return text?'<p class="p" dir="auto">'+(label?'<span class="k">'+label+'</span>':'')+esc(text)+'</p>':''}
-function render(){
-  const items=db.items,top=items.reduce((a,x)=>!a||rpn(x)>rpn(a)?x:a,null),sev=items.filter(x=>x.s>=9),done=items.filter(rpn2),before=done.reduce((n,x)=>n+rpn(x),0),after=done.reduce((n,x)=>n+rpn2(x),0);
-  const kpi=(label,value,small)=>'<div class="kpi"><span>'+label+'</span><b>'+value+'</b><small dir="auto">'+small+'</small></div>';
-  $('kpis').innerHTML=kpi('Failure modes',items.length,done.length+' re-scored after action')+kpi('Highest RPN',top?rpn(top):'—',top?esc(top.mode):'Nothing scored yet')+kpi('Severity 9–10',sev.length,'Review these whatever their RPN')+kpi('RPN change after action',done.length?(before+' → '+after):'—',done.length?'Total of the re-scored failure modes':'Re-score a failure mode to see this');
-  if(!items.length){$('list').innerHTML='<div class="empty">No failure modes yet. Add the first one above, or load the example to see how it works.</div>';return}
-  const f=$('filter').value,order=$('sort').value;
-  let shown=items.filter(x=>f==='sev'?x.s>=9:f==='open'?!rpn2(x):true);
-  if(order==='rpn')shown.sort((a,b)=>rpn(b)-rpn(a)||b.s-a.s);else if(order==='sev')shown.sort((a,b)=>b.s-a.s||rpn(b)-rpn(a));
-  if(!shown.length){$('list').innerHTML='<div class="empty">No failure modes match this view.</div>';return}
-  const max=rpn(top);
-  $('list').innerHTML='<div class="wrap"><table id="rows"><thead><tr><th style="width:17%">Step and failure mode</th><th style="width:21%">Effects and causes</th><th style="width:12%">Current controls</th><th class="n">S</th><th class="n">O</th><th class="n">D</th><th class="n">RPN</th><th style="width:20%">Action</th><th class="n">S, O, D after</th><th class="n">RPN after</th><th><span class="k">&nbsp;</span></th></tr></thead><tbody>'+shown.map(x=>{
-    const r=rpn(x),r2=rpn2(x),linked=risks.some(k=>k.id===x.riskId);
-    return '<tr data-id="'+x.id+'"><td dir="auto"><span class="k">'+esc(x.step)+'</span><b>'+esc(x.mode)+'</b>'+(x.s>=9?'<br><span class="flag">Severity '+x.s+'</span>':'')+'</td><td>'+(para(x.effect,'Effect')+para(x.cause,'Cause')||'—')+'</td><td>'+(para(x.controls)||'—')+'</td><td class="n"><span class="'+(x.s>=9?'sev':'')+'">'+x.s+'</span></td><td class="n">'+x.o+'</td><td class="n">'+x.d+'</td><td class="n"><span class="rpn">'+r+'</span><div class="meter"><i style="width:'+Math.max(3,Math.round(r/max*100))+'%"></i></div></td><td>'+(para(x.action,'Recommended')+para(x.taken,'Taken')+para(x.resp,'Responsible')||'—')+(r2&&!x.taken?'<span class="note">Re-scored, but no action taken is recorded.</span>':'')+'</td><td class="n">'+(r2?[x.s2,x.o2,x.d2].join(', '):'')+'</td><td class="n">'+(r2?'<span class="rpn">'+r2+'</span>':'<span class="k">Not re-scored<br>yet</span>')+'</td><td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button>'+(linked?'<span class="in-reg">In register as #'+x.riskId+'</span>':'<button class="btn small" type="button" data-do="send">Send to Register</button>')+'<button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>'}).join('')+'</tbody></table></div>';
+/* ---------- lists ---------- */
+function para(text,label){return text?'<p class="p" dir="auto"><span class="k">'+label+'</span>'+esc(text)+'</p>':''}
+function ordered(items,order){return [...items].sort(order==='rpn'?(a,b)=>rpn(b)-rpn(a)||b.s-a.s:order==='sev'?(a,b)=>b.s-a.s||rpn(b)-rpn(a):()=>0)}
+function render(){renderModes();renderKpis();renderActions()}
+function renderModes(){
+  if(!db.items.length){$('list').innerHTML='<div class="empty">No failure modes yet. Add the first one above, or load the example to see how it works.</div>';return}
+  const shown=ordered(db.items,'rpn'),max=rpn(shown[0]),sc=(x,k)=>'<td class="n">'+(k==='s'&&x.s>=9?'<span class="sev">'+x.s+'</span>':x[k])+'</td>';
+  $('list').innerHTML='<div class="wrap"><table id="rows"><thead><tr><th style="width:20%">Failure mode</th><th>Effect</th><th class="n">S</th><th>Cause</th><th class="n">O</th><th>Controls</th><th class="n">D</th><th class="n">RPN</th><th></th></tr></thead><tbody>'+shown.map(x=>{const r=rpn(x),linked=risks.some(k=>k.id===x.riskId),cell=t=>'<td dir="auto">'+(esc(t)||'—')+'</td>';
+    return '<tr data-id="'+x.id+'"><td dir="auto"><span class="k">'+esc(x.step)+'</span><b>'+esc(x.mode)+'</b></td>'+cell(x.effect)+sc(x,'s')+cell(x.cause)+sc(x,'o')+cell(x.controls)+sc(x,'d')+'<td class="n"><span class="rpn">'+r+'</span><div class="meter"><i style="width:'+Math.max(3,Math.round(r/max*100))+'%"></i></div></td><td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button><button class="btn small" type="button" data-do="action">Action</button><button class="btn small" type="button" data-do="delete">Delete</button></div>'+(linked?'<span class="in-reg">In register as #'+x.riskId+'</span>':'<button class="btn small" style="margin-top:5px;width:100%" type="button" data-do="send">Send to Register</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
+function renderKpis(){
+  const items=db.items,top=ordered(items,'rpn')[0],done=items.filter(rpn2),sum=f=>done.reduce((n,x)=>n+f(x),0),kpi=(l,v,s)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b><small dir="auto">'+s+'</small></div>';
+  $('kpis').innerHTML=kpi('Highest RPN',top?rpn(top):'—',top?esc(top.mode):'Nothing scored yet')+kpi('Severity 9–10',items.filter(x=>x.s>=9).length,'Review these whatever their RPN')+kpi('RPN change after action',done.length?sum(rpn)+' → '+sum(rpn2):'—',done.length+' of '+items.length+' re-scored');
+}
+function actStatus(x){const r2=rpn2(x);return r2?(x.taken?['done','Done and re-scored']:['','Re-scored, but no action taken is recorded']):x.taken?['','Done, not re-scored yet']:x.action?['','Action planned']:['','No action yet']}
+function actHead(x){const st=actStatus(x),r2=rpn2(x);return '<span class="rpn">'+rpn(x)+'</span><span dir="auto"><small>'+esc(x.step)+'</small><b>'+esc(x.mode)+'</b>'+(x.s>=9?' <span class="flag" style="margin:0">Severity '+x.s+'</span>':'')+'</span><span class="status '+st[0]+'">'+st[1]+'</span><span>'+(r2?'<span class="was">RPN after </span><span class="rpn">'+r2+'</span>':'')+'</span>'}
+function renderActions(openId){
+  if(!db.items.length){$('actList').innerHTML='<div class="empty">Add a failure mode first. Its action is recorded here.</div>';return}
+  const f=$('filter').value,shown=ordered(db.items.filter(x=>f==='sev'?x.s>=9:f==='open'?!rpn2(x):true),$('sort').value);
+  if(!shown.length){$('actList').innerHTML='<div class="empty">No failure modes match this view.</div>';return}
+  const pick=(x,k,l)=>'<div class="field"><label for="'+k+'2-'+x.id+'">'+l+' after (now '+x[k]+')</label><select id="'+k+'2-'+x.id+'" data-k="'+k+'2"><option value="">Not re-scored yet</option>'+SCALE[k].map(r=>'<option value="'+r[0]+'"'+(x[k+'2']===r[0]?' selected':'')+'>'+r[0]+' · '+r[1]+'</option>').join('')+'</select></div>',text=(x,k,l,tag,ph)=>'<div class="field"><label for="'+k+'-'+x.id+'">'+l+'</label>'+(tag==='input'?'<input id="'+k+'-'+x.id+'" data-k="'+k+'" dir="auto" value="'+esc(x[k])+'">':'<textarea id="'+k+'-'+x.id+'" data-k="'+k+'" dir="auto" placeholder="'+ph+'">'+esc(x[k])+'</textarea>')+'</div>';
+  $('actList').innerHTML=shown.map(x=>'<details class="act" name="act" data-id="'+x.id+'"'+(x.id===openId?' open':'')+'><summary>'+actHead(x)+'</summary><div class="body"><div>'+text(x,'action','Action Recommended','textarea','What would reduce the occurrence or improve detection?')+text(x,'resp','Responsible','input')+text(x,'taken','Actions Taken','textarea','What was completed, and when?')+'</div><div>'+pick(x,'s','Severity')+pick(x,'o','Occurrence')+pick(x,'d','Detection')+'<div class="score" aria-live="polite">'+afterText(x)+'</div></div></div></details>').join('');
+}
+function afterText(x){const r2=rpn2(x);return r2?'RPN '+rpn(x)+' → '+r2:AFTER.some(k=>x[k])?'Choose all three scores to get the new RPN.':'Leave the scores until the action is done.'}
+let actTimer=null;
+$('actList').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||!ready)return;const card=e.target.closest('.act'),x=db.items.find(i=>i.id===Number(card.dataset.id));
+  x[k]=AFTER.includes(k)?(Number(e.target.value)||null):e.target.value;card.querySelector('summary').innerHTML=actHead(x);card.querySelector('.score').textContent=afterText(x);renderKpis();clearTimeout(actTimer);actTimer=setTimeout(()=>{actTimer=null;save()},250)});
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
   if(b.dataset.do==='edit')startEdit(x);else if(b.dataset.do==='send')openSend(x);
+  else if(b.dataset.do==='action'){$('filter').value='all';renderActions(id);showTab('acts');document.querySelector('.act[open]').scrollIntoView({block:'center'})}
   else if(confirm('Delete "'+x.mode+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
-$('filter').onchange=$('sort').onchange=render;
+$('filter').onchange=$('sort').onchange=()=>renderActions();
 
 /* ---------- form ---------- */
 const num=id=>Number($(id).value)||null;
-function fillScales(){for(const k of NOW){const opts=SCALE[k].map(r=>'<option value="'+r[0]+'">'+r[0]+' · '+r[1]+'</option>').join('');$(k).innerHTML='<option value="">Choose a score</option>'+opts;$(k+'2').innerHTML='<option value="">Not re-scored yet</option>'+opts}}
+function fillScales(){for(const k of NOW){const opts=SCALE[k].map(r=>'<option value="'+r[0]+'">'+r[0]+' · '+r[1]+'</option>').join('');$(k).innerHTML='<option value="">Choose a score</option>'+opts}}
 function preview(){for(const k of NOW){const r=SCALE[k].find(r=>r[0]===num(k));$(k+'-hint').textContent=r?r[2]:''}
-  const a=NOW.map(num),b=AFTER.map(num),r=product3(...a),r2=product3(...b);
-  $('nowScore').textContent=r?'RPN = '+a.join(' × ')+' = '+r:'RPN appears when all three scores are chosen.';
-  $('afterScore').textContent=r2?'RPN after = '+b.join(' × ')+' = '+r2+(r?' (was '+r+')':''):b.some(Boolean)?'Choose all three scores to get the new RPN.':'Leave these until the action is done.'}
+  const a=NOW.map(num),r=product3(...a);$('nowScore').textContent=r?'RPN = '+a.join(' × ')+' = '+r:'RPN = Severity × Occurrence × Detection'}
 function resetForm(){editId=null;dirty=false;$('form').reset();$('formTitle').textContent='Add a failure mode';$('saveBtn').textContent='Add to FMEA';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
-function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;TEXT.forEach(k=>$(k).value=x[k]||'');[...NOW,...AFTER].forEach(k=>$(k).value=x[k]||'');$('formTitle').textContent='Edit failure mode';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('step').focus({preventScroll:true})}
+function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;TEXT.forEach(k=>$(k).value=x[k]||'');NOW.forEach(k=>$(k).value=x[k]||'');$('formTitle').textContent='Edit failure mode';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('step').focus({preventScroll:true})}
 $('form').addEventListener('input',()=>{dirty=true;preview()});
 $('cancelBtn').onclick=resetForm;
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;
-  const x={};TEXT.forEach(k=>x[k]=$(k).value.trim());[...NOW,...AFTER].forEach(k=>x[k]=num(k));
-  const after=AFTER.filter(k=>x[k]).length,bad=!x.step?['step','Enter the process step or feature.']:!x.mode?['mode','Enter the failure mode.']:NOW.some(k=>!x[k])?[NOW.find(k=>!x[k]),'Choose severity, occurrence and detection.']:after&&after<3?[AFTER.find(k=>!x[k]),'Choose all three scores after the action, or leave all three empty.']:null;
+  const x={};TEXT.forEach(k=>x[k]=$(k).value.trim());NOW.forEach(k=>x[k]=num(k));
+  const bad=!x.step?['step','Enter the process step or feature.']:!x.mode?['mode','Enter the failure mode.']:NOW.some(k=>!x[k])?[NOW.find(k=>!x[k]),'Choose severity, occurrence and detection.']:null;
   $('formError').hidden=!bad;if(bad){$('formError').textContent=bad[1];$(bad[0]).focus();return}
-  if(editId){const i=db.items.findIndex(k=>k.id===editId);db.items[i]={...db.items[i],...x}}else db.items.push({id:Math.max(0,...db.items.map(k=>k.id))+1,...x});
+  if(editId){const i=db.items.findIndex(k=>k.id===editId);db.items[i]={...db.items[i],...x}}else db.items.push({id:Math.max(0,...db.items.map(k=>k.id))+1,...x,action:'',resp:'',taken:'',s2:null,o2:null,d2:null});
   const edited=editId;resetForm();render();if(await save())toast((edited?'Saved: ':'Added: ')+x.mode+' (RPN '+rpn(x)+')')});
 
 /* ---------- FMEA information ---------- */
-const fillInfo=()=>INFO.forEach(k=>$(k).value=db.info[k]||'');
-$('info').addEventListener('input',e=>{if(!ready)return;db.info[e.target.id]=e.target.value;clearTimeout(infoTimer);infoTimer=setTimeout(save,250)});
-window.addEventListener('pagehide',()=>{if(infoTimer)save()});
+function infoLine(){const i=db.info;$('infoSummary').innerHTML='<b dir="auto">'+(esc(i.product)||'FMEA details')+'</b> · '+(i.product?[i.responsible&&'Responsible: '+esc(i.responsible),i.preparedBy&&'Prepared by: '+esc(i.preparedBy),esc(i.dateRev||i.dateOrig)].filter(Boolean).join(' · ')||'no owner or date yet':'product, people and dates')}
+const fillInfo=()=>{INFO.forEach(k=>$(k).value=db.info[k]||'');infoLine()};
+$('info').addEventListener('input',e=>{if(!ready)return;db.info[e.target.id]=e.target.value;infoLine();clearTimeout(infoTimer);infoTimer=setTimeout(save,250)});
+window.addEventListener('pagehide',()=>{if(infoTimer||actTimer)save()});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
 /* ---------- toolbar ---------- */
@@ -205,7 +227,8 @@ $('excelBtn').onclick=()=>{if(!db.items.length){toast('Add a failure mode first,
   db.items.forEach(x=>{const n=rows.length+1;rows.push([x.step,x.mode,x.effect,x.s,x.cause,x.o,x.controls,x.d,{f:'D'+n+'*F'+n+'*H'+n,v:rpn(x)},x.action,x.resp,x.taken,x.s2,x.o2,x.d2,{f:'IF(COUNT(M'+n+':O'+n+')=3,M'+n+'*N'+n+'*O'+n+',"")',v:rpn2(x)||''}])});
   const scale=(name,data)=>({name,headerRow:1,widths:[10,28,90],rows:[['Ranking','Rating','Criteria'],...data]});
   TestPROExport.saveWorkbook('QUEST_FMEA'+(i.product?'_'+i.product.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40):'')+'.xlsx',[{name:'FMEA',headerRow:5,widths:[24,28,32,12,28,14,26,13,9,36,16,30,12,14,13,9],rows},scale('Severity Scale',SEVERITY),scale('Occurrence Scale',OCCURRENCE),scale('Detection Scale',DETECTION)])};
-document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===t));$('work').hidden=t.dataset.tab!=='work';$('scales').hidden=t.dataset.tab!=='scales';window.scrollTo(0,0)});
+function showTab(name){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===name);$(b.dataset.tab).hidden=b.dataset.tab!==name});window.scrollTo(0,0)}
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
 
 /* ---------- risk register ---------- */
 const probOf=o=>o>=7?3:o>=4?2:1,impOf=s=>s>=8?3:s>=4?2:1;
@@ -221,10 +244,10 @@ $('regForm').addEventListener('submit',async e=>{e.preventDefault();const x=db.i
 /* ---------- start ---------- */
 $('scales').innerHTML='<p class="formula"><b>RPN = Severity × Occurrence × Detection.</b> Each is rated from 1 to 10, so the RPN runs from 1 to 1,000. Adapt the wording to your product if the team agrees on it first.</p>'+[['Severity','How bad is the effect if the failure happens?',SEVERITY],['Occurrence','How often is the failure likely to happen?',OCCURRENCE],['Detection','How likely are current controls to catch it before the client does? A high score means it is hard to catch.',DETECTION]].map(s=>'<section class="panel"><h2>'+s[0]+'</h2><p class="sub">'+s[1]+'</p><div class="wrap"><table class="scale"><thead><tr><th>Score</th><th style="width:210px">Rating</th><th>Criteria</th></tr></thead><tbody>'+s[2].map(r=>'<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></div></section>').join('');
 $('regCat').innerHTML=Object.entries(CATEGORIES).map(([k,v])=>'<option value="'+k+'">'+k+' — '+v[0]+'</option>').join('');
-fillScales();preview();render();
+fillScales();preview();infoLine();render();
 (async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('fmea',null),risk=await QUESTToolData.load('risk',{risks:[]});
   if(stored&&Array.isArray(stored.items))db={info:{...blank().info,...stored.info},items:stored.items};
   risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillInfo();render()}
-catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('#work input,#work select,#work textarea,#work button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('#add input,#add select,#add textarea,#add button,#acts select,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
 </script></body></html>
