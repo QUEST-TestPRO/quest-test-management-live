@@ -6,8 +6,6 @@ const QUEST_COOKIE = 'quest_session';
 const QUEST_VISITOR_COOKIE = 'quest_visitor';
 const QUEST_ROLES = ['Tester', 'Senior tester', 'Test lead', 'Test manager', 'Test automation engineer', 'Business analyst', 'Developer', 'Project or product manager', 'Student', 'Other'];
 const QUEST_PRIVACY_VERSION = '2027-01-01';
-// No 0, O, 1, I or L, so a code can be typed from a phone screen without mistakes.
-const QUEST_CODE_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 function quest_config(): array {
     static $config = null;
@@ -27,6 +25,7 @@ function quest_db(): PDO {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_TIMEOUT => 4,
     ]);
     try {
         $db->query('SELECT 1 FROM quest_views LIMIT 1');
@@ -101,6 +100,14 @@ function quest_run(string $sql, array $values = []): PDOStatement {
     return $q;
 }
 
+// Login can be switched off from the dashboard. A file remembers it, so it still counts when the database is down, and uploads leave it alone.
+const QUEST_LOGIN_OFF = __DIR__ . '/login-off';
+function quest_login_on(): bool { clearstatcache(true, QUEST_LOGIN_OFF); return !is_file(QUEST_LOGIN_OFF); }
+function quest_switch_login(bool $on): bool {
+    if ($on) return quest_login_on() || unlink(QUEST_LOGIN_OFF);
+    return file_put_contents(QUEST_LOGIN_OFF, quest_time()) !== false;
+}
+
 /** UTC time, moved by a number of seconds. */
 function quest_time(int $seconds = 0): string { return gmdate('Y-m-d H:i:s', time() + $seconds); }
 
@@ -167,9 +174,8 @@ function quest_count_view(string $page, ?array $user): void {
 }
 
 function quest_new_code(): string {
-    $code = '';
-    for ($i = 0; $i < 8; $i++) $code .= QUEST_CODE_LETTERS[random_int(0, strlen(QUEST_CODE_LETTERS) - 1)];
-    return $code;
+    // Digits only, because letters such as V and Y were misread. The limits on wrong tries in api.php make guessing 8 digits hopeless.
+    return str_pad((string)random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
 }
 
 /** Makes a new code and emails it. Earlier codes keep working until a newer one is used, so nobody can lock a user out by asking for codes. */
@@ -178,8 +184,11 @@ function quest_send_code(int $userId, string $email): bool {
     quest_run('INSERT INTO quest_codes (user_id, code_hash, expires_at) VALUES (?, ?, ?)',
         [$userId, password_hash($code, PASSWORD_DEFAULT), quest_time(86400)]);
     $from = quest_config()['mail_from'];
-    $text = "Hello,\r\n\r\nYour QUEST login code is:\r\n\r\n    " . substr($code, 0, 4) . '-' . substr($code, 4) . "\r\n\r\n"
-        . "Log in with this email address and the code here:\r\n" . quest_config()['site_url'] . "account/login.html\r\n\r\n"
+    // The part after # stays in the browser: it fills in the form and is never sent to a server or kept in a log.
+    $link = quest_config()['site_url'] . 'account/login.html#email=' . rawurlencode($email) . '&code=' . $code;
+    $text = "Hello,\r\n\r\nOpen this link, then press Log in. Your email and code are already filled in:\r\n$link\r\n\r\n"
+        . "Or type them yourself:\r\n\r\n    Email: $email\r\n    Code:  " . substr($code, 0, 4) . '-' . substr($code, 4) . "\r\n\r\n"
+        . "This code works only with this email address.\r\n"
         . "Use it within 24 hours the first time. After that, keep it: it is your code for every login.\r\n\r\n"
         . "If you did not ask for this, ignore this email.\r\n\r\nQUEST, powered by TestPRO\r\n";
     return mail($email, 'Your QUEST login code', $text, implode("\r\n", [

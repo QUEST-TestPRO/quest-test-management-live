@@ -42,13 +42,20 @@ try {
         if (!$user || !$user['is_admin']) refuse(403, 'Only QUEST admins can see this.');
         require __DIR__ . '/stats.php';
         $days = (int)($_GET['days'] ?? 30);
-        answer(200, ['ok' => true] + quest_stats(in_array($days, [7, 30, 90, 365], true) ? $days : 30));
+        answer(200, ['ok' => true, 'loginOn' => quest_login_on()] + quest_stats(in_array($days, [7, 30, 90, 365], true) ? $days : 30));
     }
     // A page on another website cannot send this header, so it cannot act for a logged-in user.
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_QUEST'] ?? '') !== '1') refuse(405, 'This request is not allowed.');
     $in = json_decode((string)file_get_contents('php://input', false, null, 0, 10000), true);
     if (!is_array($in)) $in = [];
 
+    if ($action === 'switch') {
+        $user = quest_user();
+        if (!$user || !$user['is_admin']) refuse(403, 'Only QUEST admins can do this.');
+        if (!is_bool($in['on'] ?? null)) refuse(422, 'Choose on or off.');
+        if (!quest_switch_login($in['on'])) refuse(500, 'The change could not be saved.');
+        answer(200, ['ok' => true, 'loginOn' => quest_login_on()]);
+    }
     if ($action === 'register') {
         $name = text_field($in, 'name', 'Enter your full name.', 2, 100);
         $email = email_field($in);
@@ -76,7 +83,7 @@ try {
             if (password_verify($code, $sent['code_hash'])) { $isNew = $sent; break; }
         // Without an account a code is still checked, so a quick answer does not reveal who is registered.
         if (!$isNew && !password_verify($code, $user['code_hash'] ?? '$2y$10$kcz8OaVzdd7c.bscfXyPbORXV//1ZhIH42d.nPdE7yqhASeMCUVd2'))
-            refuse(401, 'The email or the code is not right. If you got more than one code, use the newest email.');
+            refuse(401, 'The email or the code is not right. Each email address has its own code. Use the newest code sent to this address, or register if this address is new to QUEST.');
         if ($user['status'] === 'blocked') refuse(403, 'This account is paused. Please contact TestPRO.');
         if ($isNew) {
             quest_run("UPDATE quest_users SET code_hash = ?, status = 'active', confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?",

@@ -33,6 +33,7 @@ if (!$user['is_admin']) {
 <div class="range" role="group" aria-label="Period"><button type="button" data-days="7">7 days</button><button type="button" data-days="30">30 days</button><button type="button" data-days="90">90 days</button><button type="button" data-days="365">12 months</button></div></div>
 <p id="message" class="message" role="alert"></p>
 <div id="content" hidden>
+<section class="card switch"><p id="loginState"></p><button type="button" id="loginSwitch"></button></section>
 <h2>Traffic</h2><div class="tiles" id="trafficTiles"></div>
 <section class="card"><h3>Visits</h3><div class="chart" id="visitsChart"></div></section>
 <div class="three"><section class="card"><h3>Top pages <small>times opened</small></h3><div id="pages"></div></section><section class="card"><h3>Where visitors came from <small>visits</small></h3><div id="sources"></div></section><section class="card"><h3>Device <small>visits</small></h3><div id="devices"></div></section></div>

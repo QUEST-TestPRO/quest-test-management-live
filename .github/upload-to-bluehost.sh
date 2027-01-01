@@ -20,21 +20,18 @@ trap 'rm -rf "$site"' EXIT
 public=(./*.html .htaccess assets core shared tools)
 cp -r "${public[@]}" "$site"/
 
-# A private trial of registration and login, in its own folder. The main site above stays open until login goes live.
-# It needs the database details, which are kept as repository secrets and written only into the uploaded copy.
-trial="$site/trial"
+# Registration and login: on the main site, and on a trial copy in its own folder where new work is tried first.
+# Both need the database details, which are kept as repository secrets and written only into the uploaded copy.
 missing=""
 for name in QUEST_DB_NAME QUEST_DB_USER QUEST_DB_PASSWORD QUEST_MAIL_FROM QUEST_ADMIN_EMAIL; do
   if [ -n "${!name:-}" ]; then echo "$name: saved"; else echo "$name: missing"; missing=yes; fi
 done
-if [ -z "$missing" ]; then
-  mkdir "$trial"
-  cp -r "${public[@]}" account "$trial"/
-  cat account/gate.htaccess >> "$trial/.htaccess"
-  rm "$trial/account/gate.htaccess"
-  printf '<IfModule mod_headers.c>\nHeader always set X-Robots-Tag "noindex"\n</IfModule>\n' >> "$trial/.htaccess"
-  secret() { printf "base64_decode('%s')" "$(printf '%s' "$1" | base64 -w0)"; }
-  cat > "$trial/account/config.php" <<PHP
+secret() { printf "base64_decode('%s')" "$(printf '%s' "$1" | base64 -w0)"; }
+add_login() { # folder, address
+  cp -r account "$1"/
+  cat account/gate.htaccess >> "$1/.htaccess"
+  rm "$1/account/gate.htaccess"
+  cat > "$1/account/config.php" <<PHP
 <?php
 return [
   'db_host' => 'localhost',
@@ -43,11 +40,19 @@ return [
   'db_password' => $(secret "$QUEST_DB_PASSWORD"),
   'mail_from' => $(secret "$QUEST_MAIL_FROM"),
   'admin_email' => $(secret "$QUEST_ADMIN_EMAIL"),
-  'site_url' => 'https://quest.testproeg.com/trial/',
+  'site_url' => '$2',
 ];
 PHP
+}
+if [ -z "$missing" ]; then
+  trial="$site/trial"
+  mkdir "$trial"
+  cp -r "${public[@]}" "$trial"/
+  add_login "$trial" https://quest.testproeg.com/trial/
+  printf '<IfModule mod_headers.c>\nHeader always set X-Robots-Tag "noindex"\n</IfModule>\n' >> "$trial/.htaccess"
+  add_login "$site" https://quest.testproeg.com/
 else
-  echo "The login trial is skipped until its secrets are saved."
+  echo "Login is skipped until its secrets are saved."
 fi
 
 # lftp reads the password from LFTP_PASSWORD, so it never appears in a command line.
@@ -69,5 +74,6 @@ if [ "${1:-}" = check ]; then
   exit 0
 fi
 
-lftp -c "$connect; mirror --reverse --no-perms --parallel=4 \"$site\" ."
+# The top .htaccess turns login on, so it goes last, when every file it needs is already there.
+lftp -c "$connect; mirror --reverse --no-perms --parallel=4 --exclude '^\.htaccess\$' \"$site\" .; put \"$site/.htaccess\" -o .htaccess"
 echo "Upload finished."

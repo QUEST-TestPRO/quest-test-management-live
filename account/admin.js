@@ -58,10 +58,20 @@
     table($('recent'),['Date','Name','Email','Company','Job role','Status'],d.recent.map(r=>[date(r.day,long),r.name,r.email,r.company,r.job_role,status[r.status]]),[]);
     table($('table'),['Date','Visits','New registrations'],data.slice().reverse().map(x=>[x.full,num(x.visits),num(x.registrations)]),[1,2]);
   }
+  function drawSwitch(on){
+    $('loginState').textContent=on?'Login is on. Only registered users can open the tools.':'Login is off. Anyone can open the tools without an account.';
+    $('loginSwitch').textContent=on?'Turn login off':'Turn login on';$('loginSwitch').dataset.on=on?'':'1';
+  }
+  $('loginSwitch').onclick=async e=>{
+    const b=e.currentTarget;b.disabled=true;$('message').textContent='';
+    try{const d=await QUESTRequest('switch',{on:!!b.dataset.on});if(!d.ok)throw new Error(d.message);drawSwitch(d.loginOn)}
+    catch(x){$('message').textContent=x instanceof SyntaxError||x instanceof TypeError?'The change could not be saved. Try again.':x.message}
+    finally{b.disabled=false}
+  };
   async function load(days){
     const mine=++turn;$('message').textContent='';
     document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===days)));
-    try{const d=await(await fetch('api.php?action=stats&days='+days)).json();if(mine!==turn)return;if(!d.ok)throw new Error(d.message);$('content').hidden=false;last=d;draw(d)}
+    try{const d=await(await fetch('api.php?action=stats&days='+days)).json();if(mine!==turn)return;if(!d.ok)throw new Error(d.message);$('content').hidden=false;last=d;draw(d);drawSwitch(d.loginOn)}
     catch(e){if(mine===turn)$('message').textContent=e instanceof SyntaxError||e instanceof TypeError?'The numbers could not be loaded. Refresh the page to try again.':e.message}
   }
   document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>load(+b.dataset.days));

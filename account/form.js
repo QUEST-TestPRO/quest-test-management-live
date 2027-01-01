@@ -22,11 +22,17 @@
   };
   if(login){
     try{$('email').value=sessionStorage.getItem('quest_login_email')||''}catch(x){}
-    if(params.get('sent'))say('We sent a code to your email. Enter it below. If you do not see the email, look in the spam folder.',true);
+    // The link in the code email carries both after the #. They are removed from the address bar at once.
+    const sent=new URLSearchParams(location.hash.slice(1));
+    if(sent.get('code')){
+      $('email').value=sent.get('email')||'';$('code').value=sent.get('code').replace(/^(.{4})(.{4})$/,'$1-$2');
+      history.replaceState(null,'',location.pathname+location.search);say('Your email and code are filled in. Press Log in.',true);
+    }
+    if(params.get('sent'))say('We sent a code to '+($('email').value||'your email')+'. Open the link in that email, or enter the code below. If you do not see the email, look in the spam folder.',true);
     login.onsubmit=async e=>{e.preventDefault();if(await send('login',{email:$('email').value,code:$('code').value,stay:$('stay').checked},$('submit')))location.href='../'+(next||'index.html')};
     $('resend').onclick=async()=>{
       if(!$('email').reportValidity())return;
-      if(await send('code',{email:$('email').value},$('resend')))say('If this email is registered, a new code is on its way. Your old code works until you use the new one.',true);
+      if(await send('code',{email:$('email').value},$('resend')))say('If this email is registered, a new code is on its way to it. Nothing after a few minutes? Look in the spam folder, or register with this email.',true);
     };
   }
 })();

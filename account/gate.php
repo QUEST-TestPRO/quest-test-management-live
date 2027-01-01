@@ -1,5 +1,5 @@
 <?php
-// Serves QUEST pages. Tool pages need a login; the pages listed here are open to everyone.
+// Serves QUEST pages. Tool pages need a login, unless it is switched off; the pages listed here are always open.
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
@@ -12,18 +12,16 @@ if (!preg_match('#^(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.html$#D', $page) || !is_f
     exit('Page not found.');
 }
 $up = str_repeat('../', substr_count($page, '/'));
-$open = in_array($page, QUEST_OPEN_PAGES, true);
+$open = in_array($page, QUEST_OPEN_PAGES, true) || !quest_login_on();
 $user = null;
 try {
     $user = quest_user();
     if ($open || $user) quest_count_view($page, $user);
+    if (!$open && !$user) quest_db(); // a login page is no use while the database is down
 } catch (Throwable $e) {
     error_log('QUEST accounts: ' . $e->getMessage());
-    // A problem with counting must not close a page that is already allowed.
-    if (!$open && !$user) {
-        http_response_code(503);
-        exit('QUEST is not available right now. Please try again in a few minutes.');
-    }
+    // When the database is down nobody can log in, so the tools stay open: work is saved in the browser and needs no database.
+    $open = true;
 }
 if (!$open && !$user) {
     header('Location: ' . dirname($_SERVER['SCRIPT_NAME']) . '/login.html?next=' . rawurlencode($page), true, 302);
