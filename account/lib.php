@@ -1,0 +1,137 @@
+<?php
+// Accounts for QUEST: settings, database, codes, sessions and mail. Used by api.php and gate.php only.
+declare(strict_types=1);
+
+const QUEST_COOKIE = 'quest_session';
+const QUEST_ROLES = ['Tester', 'Senior tester', 'Test lead', 'Test manager', 'Test automation engineer', 'Business analyst', 'Developer', 'Project or product manager', 'Student', 'Other'];
+const QUEST_PRIVACY_VERSION = '2027-01-01';
+// No 0, O, 1, I or L, so a code can be typed from a phone screen without mistakes.
+const QUEST_CODE_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+function quest_config(): array {
+    static $config = null;
+    if ($config === null) {
+        $file = __DIR__ . '/config.php'; // written by the upload, never kept in the repository
+        if (!is_file($file)) throw new RuntimeException('QUEST settings file is missing.');
+        $config = require $file;
+    }
+    return $config;
+}
+
+function quest_db(): PDO {
+    static $db = null;
+    if ($db !== null) return $db;
+    $c = quest_config();
+    $db = new PDO('mysql:host=' . $c['db_host'] . ';dbname=' . $c['db_name'] . ';charset=utf8mb4', $c['db_user'], $c['db_password'], [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+    try {
+        $db->query('SELECT 1 FROM quest_attempts LIMIT 1');
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '42S02') throw $e; // anything but "table not found"
+        quest_create_tables($db);
+    }
+    return $db;
+}
+
+function quest_create_tables(PDO $db): void {
+    $end = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    $db->exec("CREATE TABLE IF NOT EXISTS quest_users (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(190) NOT NULL UNIQUE,
+        company VARCHAR(120) NOT NULL,
+        job_role VARCHAR(60) NOT NULL,
+        status ENUM('pending','active','blocked') NOT NULL DEFAULT 'pending',
+        is_admin TINYINT(1) NOT NULL DEFAULT 0,
+        code_hash VARCHAR(255) NULL,
+        new_code_hash VARCHAR(255) NULL,
+        new_code_expires DATETIME NULL,
+        privacy_version VARCHAR(20) NOT NULL,
+        privacy_accepted_at DATETIME NOT NULL,
+        created_at DATETIME NOT NULL,
+        confirmed_at DATETIME NULL,
+        last_login_at DATETIME NULL)" . $end);
+    $db->exec('CREATE TABLE IF NOT EXISTS quest_sessions (
+        token_hash CHAR(64) NOT NULL PRIMARY KEY,
+        user_id INT UNSIGNED NOT NULL,
+        created_at DATETIME NOT NULL,
+        expires_at DATETIME NOT NULL,
+        KEY user_id (user_id),
+        CONSTRAINT quest_sessions_user FOREIGN KEY (user_id) REFERENCES quest_users (id) ON DELETE CASCADE)' . $end);
+    $db->exec('CREATE TABLE IF NOT EXISTS quest_attempts (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        bucket CHAR(64) NOT NULL,
+        at DATETIME NOT NULL,
+        KEY bucket_at (bucket, at))' . $end);
+}
+
+function quest_run(string $sql, array $values = []): PDOStatement {
+    $q = quest_db()->prepare($sql);
+    $q->execute($values);
+    return $q;
+}
+
+/** UTC time, moved by a number of seconds. */
+function quest_time(int $seconds = 0): string { return gmdate('Y-m-d H:i:s', time() + $seconds); }
+
+/** Counts one attempt, and says whether it is still within the limit. Addresses are kept only as a hash, for one day. */
+function quest_allow(string $what, int $max, int $seconds): bool {
+    $bucket = hash('sha256', $what);
+    if (random_int(1, 50) === 1) {
+        quest_run('DELETE FROM quest_attempts WHERE at < ?', [quest_time(-86400)]);
+        quest_run('DELETE FROM quest_sessions WHERE expires_at < ?', [quest_time()]);
+        // People who registered but never used their code are forgotten after 30 days.
+        quest_run("DELETE FROM quest_users WHERE status = 'pending' AND created_at < ?", [quest_time(-30 * 86400)]);
+    }
+    quest_run('INSERT INTO quest_attempts (bucket, at) VALUES (?, ?)', [$bucket, quest_time()]);
+    return (int)quest_run('SELECT COUNT(*) FROM quest_attempts WHERE bucket = ? AND at > ?', [$bucket, quest_time(-$seconds)])->fetchColumn() <= $max;
+}
+
+function quest_is_https(): bool {
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
+
+function quest_set_cookie(string $value, int $expires): void {
+    setcookie(QUEST_COOKIE, $value, ['expires' => $expires, 'path' => '/', 'secure' => quest_is_https(), 'httponly' => true, 'samesite' => 'Lax']);
+}
+
+/** The logged-in user, or null. */
+function quest_user(): ?array {
+    $token = $_COOKIE[QUEST_COOKIE] ?? '';
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) return null;
+    $user = quest_run("SELECT u.id, u.name, u.email, u.is_admin FROM quest_sessions s JOIN quest_users u ON u.id = s.user_id
+        WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active'", [hash('sha256', $token), quest_time()])->fetch();
+    return $user ?: null;
+}
+
+function quest_start_session(int $userId, bool $stay): void {
+    $token = bin2hex(random_bytes(32));
+    $seconds = $stay ? 30 * 86400 : 12 * 3600;
+    quest_run('INSERT INTO quest_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)',
+        [hash('sha256', $token), $userId, quest_time(), quest_time($seconds)]);
+    quest_set_cookie($token, $stay ? time() + $seconds : 0);
+}
+
+function quest_new_code(): string {
+    $code = '';
+    for ($i = 0; $i < 8; $i++) $code .= QUEST_CODE_LETTERS[random_int(0, strlen(QUEST_CODE_LETTERS) - 1)];
+    return $code;
+}
+
+/** Makes a new code and emails it. The old code keeps working until the new one is used, so nobody can lock a user out by asking for codes. */
+function quest_send_code(int $userId, string $email): bool {
+    $code = quest_new_code();
+    quest_run('UPDATE quest_users SET new_code_hash = ?, new_code_expires = ? WHERE id = ?',
+        [password_hash($code, PASSWORD_DEFAULT), quest_time(86400), $userId]);
+    $from = quest_config()['mail_from'];
+    $text = "Hello,\r\n\r\nYour QUEST login code is:\r\n\r\n    " . substr($code, 0, 4) . '-' . substr($code, 4) . "\r\n\r\n"
+        . "Log in with this email address and the code here:\r\n" . quest_config()['site_url'] . "account/login.html\r\n\r\n"
+        . "Use it within 24 hours the first time. After that, keep it: it is your code for every login.\r\n\r\n"
+        . "If you did not ask for this, ignore this email.\r\n\r\nQUEST, powered by TestPRO\r\n";
+    return mail($email, 'Your QUEST login code', $text, implode("\r\n", [
+        'From: QUEST <' . $from . '>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Auto-Submitted: auto-generated',
+    ]), '-f' . $from);
+}

@@ -1,0 +1,11 @@
+
+# Login required: every page goes through account/gate.php. Added to .htaccess by the upload, only for copies that need a login.
+<IfModule mod_rewrite.c>
+RewriteRule ^account/ - [L]
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ account/gate.php?page=$1.html [L,B]
+RewriteRule ^(|.*\.html.*)$ account/gate.php?page=$1 [L,NC,B]
+</IfModule>
+<IfModule !mod_rewrite.c>
+Require all denied
+</IfModule>

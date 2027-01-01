@@ -17,7 +17,38 @@ fi
 # Only these files are public. Anything new must be added here on purpose.
 site=$(mktemp -d)
 trap 'rm -rf "$site"' EXIT
-cp -r ./*.html .htaccess assets core shared tools "$site"/
+public=(./*.html .htaccess assets core shared tools)
+cp -r "${public[@]}" "$site"/
+
+# A private trial of registration and login, in its own folder. The main site above stays open until login goes live.
+# It needs the database details, which are kept as repository secrets and written only into the uploaded copy.
+trial="$site/trial"
+missing=""
+for name in QUEST_DB_NAME QUEST_DB_USER QUEST_DB_PASSWORD QUEST_MAIL_FROM QUEST_ADMIN_EMAIL; do
+  if [ -n "${!name:-}" ]; then echo "$name: saved"; else echo "$name: missing"; missing=yes; fi
+done
+if [ -z "$missing" ]; then
+  mkdir "$trial"
+  cp -r "${public[@]}" account "$trial"/
+  cat account/gate.htaccess >> "$trial/.htaccess"
+  rm "$trial/account/gate.htaccess"
+  printf '<IfModule mod_headers.c>\nHeader always set X-Robots-Tag "noindex"\n</IfModule>\n' >> "$trial/.htaccess"
+  secret() { printf "base64_decode('%s')" "$(printf '%s' "$1" | base64 -w0)"; }
+  cat > "$trial/account/config.php" <<PHP
+<?php
+return [
+  'db_host' => 'localhost',
+  'db_name' => $(secret "$QUEST_DB_NAME"),
+  'db_user' => $(secret "$QUEST_DB_USER"),
+  'db_password' => $(secret "$QUEST_DB_PASSWORD"),
+  'mail_from' => $(secret "$QUEST_MAIL_FROM"),
+  'admin_email' => $(secret "$QUEST_ADMIN_EMAIL"),
+  'site_url' => 'https://quest.testproeg.com/trial/',
+];
+PHP
+else
+  echo "The login trial is skipped until its secrets are saved."
+fi
 
 # lftp reads the password from LFTP_PASSWORD, so it never appears in a command line.
 connect="set cmd:fail-exit yes; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; set net:max-retries 2; set net:timeout 30; open --env-password --user \"$FTP_USER\" \"ftp://$FTP_SERVER\""
