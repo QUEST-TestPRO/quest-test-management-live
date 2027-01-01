@@ -39,7 +39,7 @@ function quest_stats(int $days): array {
     $status = quest_run('SELECT status, COUNT(*) FROM quest_users GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
     $since = quest_run('SELECT MIN(day) FROM quest_views')->fetchColumn() ?: null;
     $recent = [];
-    foreach (quest_run('SELECT name, email, company, job_role, status, created_at FROM quest_users ORDER BY id DESC LIMIT 10') as $r)
+    foreach (quest_run('SELECT name, email, company, job_role, status, created_at FROM quest_users ORDER BY created_at DESC, id DESC LIMIT 10') as $r)
         $recent[] = ['day' => $local($r['created_at'])] + $r;
 
     return [
@@ -58,7 +58,7 @@ function quest_stats(int $days): array {
             'waiting' => (int)($status['pending'] ?? 0),
             'paused' => (int)($status['blocked'] ?? 0),
             'new' => $new,
-            'newBefore' => $newBefore,
+            'newBefore' => $since !== null && $since <= $before ? $newBefore : null,
             'today' => $seen(quest_day()),
             'week' => $seen(quest_day(-6)),
             'month' => $seen(quest_day(-29)),
