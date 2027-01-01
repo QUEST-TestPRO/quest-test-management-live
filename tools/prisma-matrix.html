@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>QUEST | PRISMA Matrix</title>
+<style>
+:root{--navy:#0b192c;--blue:#17365d;--orange:#f97316;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--paper:#f8fafc;--shadow:0 4px 20px -2px rgba(11,25,44,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.container{max-width:1500px;width:100%;margin:0 auto;padding:0 22px}
+main{flex:1;padding-top:18px!important;padding-bottom:36px!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:9px;padding:8px 13px;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#f1f5f9}.btn.primary{background:#c2410c;border-color:#c2410c;color:#fff}.btn.primary:hover{background:#9a3412}
+.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+:is(.btn,.tab,input,select,textarea):focus-visible{outline:3px solid #f9731666;outline-offset:1px}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0b192c0a}
+.bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid transparent;background:none;color:#475569;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.tab.active{background:#fff1e7;color:#9a3412;border-color:#fed7aa}
+.project{font-weight:700;color:var(--blue);margin:0 0 12px;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.field textarea{min-height:62px;resize:vertical}.hint{font-size:12px;color:var(--muted);min-height:18px}
+.kpis{margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}.kpi b{font-size:23px;color:var(--navy);line-height:1.35}.kpi small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 0 0;min-width:0}legend{font-weight:800;color:var(--blue);font-size:13px;padding:0 8px 0 0}
+.score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px}#rows{min-width:1120px}
+th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
+.rpn{font-size:17px;font-weight:800;color:var(--navy)}.meter{height:5px;width:52px;margin:3px auto 0;background:#e9eef5;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--orange)}
+.flag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}.sev{background:#fee2e2;color:#991b1b;border-radius:6px;padding:2px 6px;font-weight:800}
+.note{display:block;color:#92400e;font-size:12px}.rowbtns{display:flex;flex-direction:column;gap:5px}.in-reg{font-size:12px;font-weight:700;color:#166534}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}.empty .actions{justify-content:center;margin-top:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.scale th:first-child,.scale td:first-child{width:64px;text-align:center;font-weight:800}.scale{margin-top:8px}
+dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24px));box-shadow:0 20px 60px #0b192c55;color:var(--ink)}dialog::backdrop{background:#0b192c88}dialog h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;font-size:13px;z-index:60;max-width:90vw}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+.row3{display:grid;gap:9px;margin-top:10px}.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe}
+.pair .field textarea{min-height:52px}.field input,.field select,.field textarea{padding:6px 9px}.hint{font-size:12px;line-height:1.35}.panel{padding:14px 16px}
+.formfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.formfoot .score{margin:0 auto 0 0;font-size:15px;color:var(--navy)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.rate{width:100%;border:1px solid #cbd5e1;border-radius:9px;border-collapse:separate;border-spacing:0}.rate th:first-child{border-top-left-radius:8px}.rate th:last-child{border-top-right-radius:8px}.rate caption{text-align:left;font-weight:800;color:var(--blue);font-size:13px;padding:0 0 5px}.rate td,.rate th{padding:7px 10px;vertical-align:middle}.rate tr:first-child td{border-top:0}.rate select,.rate input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.rate label{font-weight:700;color:var(--navy)}.rate .hint{min-height:0}
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+
+.legend{display:flex;gap:7px;flex-wrap:wrap}.q{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.q2{background:#fee2e2;color:#991b1b}.q4{background:#ffedd5;color:#9a3412}.q1{background:#fef9c3;color:#713f12}.q3{background:#dcfce7;color:#166534}
+.flag.talk{background:#e0e7ff;color:#3730a3}#rows{min-width:900px}#rows td{vertical-align:middle}td .rowbtns{flex-direction:row;align-items:center}
+.rate td{vertical-align:middle}.rate th{font-weight:700}.ratewrap{overflow-x:auto;margin-top:12px}.ratewrap table{min-width:520px;table-layout:fixed}.rate .avg{width:84px;text-align:center;font-weight:800;color:var(--navy)}.rate caption{white-space:nowrap}
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.plot{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px;max-width:560px}.ylab{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-weight:700;font-size:12px;color:#475569}.xlab{grid-column:2;text-align:center;font-weight:700;font-size:12px;color:#475569}
+.board{position:relative;aspect-ratio:1;border:1px solid #cbd5e1;border-radius:9px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden}
+.cell{padding:9px;font-size:12px;font-weight:800;line-height:1.3}.cell:nth-child(1){background:#fefce8;color:#713f12;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1}.cell:nth-child(2){background:#fef2f2;color:#991b1b;border-bottom:1px solid #cbd5e1;text-align:right}.cell:nth-child(3){background:#f0fdf4;color:#166534;border-right:1px solid #cbd5e1;display:flex;align-items:end}.cell:nth-child(4){background:#fff7ed;color:#9a3412;display:flex;align-items:end;justify-content:end;text-align:right}
+.ring{position:absolute;left:50%;top:50%;width:36%;height:36%;transform:translate(-50%,-50%);border:2px dashed #6366f1;border-radius:50%}
+.dot{position:absolute;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0 8px;border-radius:99px;border:2px solid #fff;background:var(--navy);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px #0b192c55;white-space:nowrap}
+.qcard{border:1px solid #cbd5e1;border-radius:9px;padding:9px 12px;margin-bottom:9px;background:#fbfcfe}.qcard h3{font-size:13px;margin:0 0 5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qcard ol,.qcard ul{margin:0;padding-left:0;list-style:none;font-size:13px}.qcard p{margin:5px 0 0;font-size:12px;color:#475569}
+.talklist{margin:0;padding-left:18px;font-size:13px}.talklist li{margin:4px 0}
+.set{display:grid;gap:8px}.line{display:grid;grid-template-columns:minmax(0,1fr) 110px 84px;gap:10px;align-items:center}.line.two{grid-template-columns:minmax(0,1fr) 84px}.line input,.line select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;background:#fff;font-size:13px}.box{border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:10px 12px;background:#fbfcfe}.box h3{margin:0 0 8px;font-size:13px;color:var(--blue)}.box h3+.k{margin-top:-5px}.k{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:900px){.mx{grid-template-columns:1fr}}
+</style><script src="../shared/quest-mode.js"></script></head><body>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>PRISMA Matrix</h1><p>Product risk matrix scored by your team · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../risk-toolkit.html">← Risk-based Testing Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Score risks</button><button class="tab" type="button" data-tab="matrix">Risk matrix</button><button class="tab" type="button" data-tab="setup">Team and factors</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app</option><option value="1">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<main class="container">
+<p class="project" id="project">Loading project…</p>
+<div id="work">
+<section class="panel" id="formPanel"><h2 id="formTitle">Add a risk item</h2>
+<form id="form" novalidate><div class="field" style="margin:8px 0 0"><label for="name">Risk item *</label><input id="name" dir="auto" placeholder="Which feature, or what could fail?"></div>
+<div id="scoreRows"></div><p class="error" id="formError" role="alert" hidden></p>
+<div class="formfoot"><div class="score" id="nowScore" aria-live="polite"></div><button class="btn" id="cancelBtn" type="button" hidden>Cancel</button><button class="btn primary" id="saveBtn" type="submit">Add to list</button></div></form></section>
+<section class="panel"><h2>Risk items</h2><p class="sub">Highest risks first. The matrix tab shows where each number sits.</p><div id="list"></div></section>
+</div>
+<div id="matrix" hidden></div>
+<div id="setup" hidden>
+<section class="panel"><h2>Factors and weights</h2><p class="sub">Keep the list short. Weight 1 has little influence, 2 is normal and 3 has a strong influence.</p><div class="grid g2"><div class="box"><h3>Impact factors</h3><div class="set" id="f-impact"></div></div><div class="box"><h3>Likelihood factors</h3><div class="set" id="f-likelihood"></div></div></div></section>
+<section class="panel"><h2>Who scores</h2><p class="sub">Business people score the impact and technical people score the likelihood. Use at least two people for each.</p><div class="grid g2"><div class="box"><h3>Impact scorers</h3><div class="set" id="s-impact"></div></div><div class="box"><h3>Likelihood scorers</h3><div class="set" id="s-likelihood"></div></div></div></section>
+<section class="panel"><h2>Scoring rules</h2><div class="grid g2" style="margin-top:8px"><div class="field"><label for="scale">Score values</label><select id="scale"><option value="1-5">1, 2, 3, 4, 5</option><option value="1-3">1, 2, 3</option><option value="0-9">0, 1, 3, 5, 9 (high risks stand out)</option></select><span class="hint" id="scaleHint"></span></div><div class="field"><label for="gap">Discuss a factor when</label><select id="gap"><option value="full">One person gives the lowest score and another the highest</option><option value="2">Two scores are two or more steps apart</option></select></div></div></section>
+<section class="panel"><h2>Test approach for each quadrant</h2><p class="sub">Starting text from QUEST. Change it to what your team agrees on.</p><div class="grid g2" id="approach"></div></section>
+</div>
+<div id="ref" hidden>
+<section class="panel"><h2>How the position is calculated</h2><p class="formula"><b>Factor average</b> = the average of the scores that people gave<br><b>Impact</b> = total of each impact factor average × its weight<br><b>Likelihood</b> = total of each likelihood factor average × its weight<br><b>Quadrant borders</b> = the middle between the lowest and the highest possible total</p><p class="sub" style="margin:0">The result is a guide for discussion, not an exact measure.</p></section>
+<section class="panel"><h2>What the quadrants mean</h2><div class="wrap"><table><thead><tr><th>Quadrant</th><th>Impact</th><th>Likelihood</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="q q2">II · Highest risk</span></td><td>High</td><td>High</td><td>Failures are likely and hurt the business. Test these first and deepest.</td></tr><tr><td><span class="q q4">IV · Business risk</span></td><td>High</td><td>Low</td><td>Failures are unlikely but would hurt the business.</td></tr><tr><td><span class="q q1">I · Technical risk</span></td><td>Low</td><td>High</td><td>Failures are likely but hurt the business less.</td></tr><tr><td><span class="q q3">III · Lowest risk</span></td><td>Low</td><td>Low</td><td>Test these last, and lightly.</td></tr></tbody></table></div></section>
+<section class="panel"><h2>Rules for good scoring</h2><ul class="talklist"><li>Each person scores alone first, without seeing the other scores.</li><li>Use the whole range of values. If every item gets the same score, that factor does not help.</li><li>Leave no factor empty.</li><li>Discuss the items where people disagree, and the items near the centre of the matrix.</li></ul></section>
+<section class="panel"><h2>Source</h2><p class="sub" style="margin:0">PRISMA is the Product Risk Management method of Erik van Veenendaal. Scales, weights and scoring rules follow his <a href="https://www.erikvanveenendaal.nl/NL/files/PRISMA%20white%20paper%201.4.pdf" target="_blank" rel="noopener">white paper</a>. The size of the centre circle, the borders in the middle and the test approach text are choices made in QUEST.</p></section>
+</div>
+</main>
+<footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+<dialog id="regDialog" aria-labelledby="regTitle"><form id="regForm"><h2 id="regTitle">Send to the Risk Register</h2><p class="sub" id="regText"></p><div class="grid g2">
+<div class="field"><label for="regCat">Risk category</label><select id="regCat"></select></div><div class="field"><label for="regSub">Sub-characteristic</label><select id="regSub"></select></div>
+<div class="field"><label for="regProb">Probability (1–3)</label><select id="regProb"><option value="3">3 — High (Likely)</option><option value="2">2 — Medium (Possible)</option><option value="1">1 — Low (Rare)</option></select></div><div class="field"><label for="regImp">Impact (1–3)</label><select id="regImp"><option value="3">3 — High (Severe)</option><option value="2">2 — Medium (Moderate)</option><option value="1">1 — Low (Minor)</option></select></div></div>
+<p class="hint" id="regHint" style="margin:10px 0 0"></p><div class="actions" style="margin-top:14px"><button class="btn primary" type="submit">Add to Risk Register</button><button class="btn" id="regCancel" type="button">Cancel</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/testpro-export.js"></script>
+<script>
+(function(){
+'use strict';
+const AXES=['impact','likelihood'],LABEL={impact:'Impact',likelihood:'Likelihood'},SCALES={'1-5':[1,2,3,4,5],'1-3':[1,2,3],'0-9':[0,1,3,5,9]};
+/* Quadrants in test order: [number, name, style, rank] */
+const QUADS=[[2,'II · Highest risk'],[4,'IV · Business risk'],[1,'I · Technical risk'],[3,'III · Lowest risk']],QNAME=Object.fromEntries(QUADS),RANK=Object.fromEntries(QUADS.map((q,i)=>[q[0],i]));
+const RING=.18;
+/* Same categories and sub-characteristics as the Risk Register. */
+const CATEGORIES={"F": ["Functional Suitability", ["Completeness", "Correctness", "Appropriateness"]], "I": ["Interaction Capability", ["Appropriateness recognizability", "Learnability", "Operability", "User error protection", "User engagement", "Inclusivity", "User assistance", "Self-descriptiveness"]], "R": ["Reliability", ["Faultlessness", "Availability", "Fault tolerance", "Recoverability"]], "M": ["Maintainability", ["Modularity", "Reusability", "Analysability", "Modifiability", "Testability"]], "S": ["Safety", ["Operational constraint", "Risk identification", "Fail safe", "Hazard warning", "Safe integration"]], "P": ["Performance Efficiency", ["Time behaviour", "Resource utilization", "Capacity"]], "Fx": ["Flexibility", ["Adaptability", "Scalability", "Installability", "Replaceability"]], "Sc": ["Security", ["Confidentiality", "Integrity", "Non-repudiation", "Accountability", "Authenticity", "Resistance"]], "C": ["Compatibility", ["Co-existence", "Interoperability"]]};
+const blank=()=>({scale:'1-5',gap:'full',scorers:{impact:['Business 1','Business 2'],likelihood:['Technical 1','Technical 2']},
+factors:[{id:1,axis:'impact',name:'User importance',weight:2},{id:2,axis:'impact',name:'Usage intensity',weight:1},{id:3,axis:'likelihood',name:'Complexity',weight:1},{id:4,axis:'likelihood',name:'New development',weight:2}],
+approach:{1:'Test deeply at component and integration level. Review the design and the code.',2:'Test first, with the most thorough techniques and your most experienced testers. Review the test design and repeat in every regression run.',3:'Light testing, such as one valid path and a short exploratory session.',4:'Test the main business flows in system and acceptance testing, and keep them in regression.'},items:[]});
+const row=(id,name,a,b,c,d)=>({id,name,scores:{1:a,2:b,3:c,4:d}});
+const EXAMPLES=[[row(1,'Transfer money',[5,5],[4,5],[4,5],[4,4]),row(2,'Fingerprint login',[4,3],[4,4],[4,3],[5,5]),row(3,'Account balance',[5,4],[5,5],[2,1],[1,1]),row(4,'Statement download',[2,1],[2,2],[2,2],[1,2]),row(5,'New chat screen',[2,2],[2,3],[4,4],[5,5]),row(6,'Bill payment',[4,4],[3,3],[1,5],[3,3])],
+[row(1,'Card payment',[5,5],[5,4],[4,4],[3,4]),row(2,'Discount codes',[4,3],[3,4],[5,4],[5,5]),row(3,'Product search',[4,4],[5,5],[2,2],[2,1]),row(4,'Wish list',[1,2],[2,1],[1,2],[5,5]),row(5,'Order tracking',[3,3],[3,4],[3,2],[3,3]),row(6,'Newsletter sign-up',[1,1],[2,1],[1,1],[1,2])]].map(items=>({...blank(),items}));
+const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),copy=v=>JSON.parse(JSON.stringify(v));
+let db=blank(),risks=[],ready=false,editId=null,dirty=false,sendId=null,toastTimer=null;
+const values=()=>SCALES[db.scale],of=axis=>db.factors.filter(f=>f.axis===axis),f1=n=>String(Math.round(n*100)/100);
+
+/* ---------- calculation ---------- */
+const given=(f,scores)=>db.scorers[f.axis].map((_,i)=>scores[f.id]?.[i]??null);
+const avg=a=>a.reduce((n,v)=>n+v,0)/a.length;
+const border=axis=>{const w=of(axis).reduce((n,f)=>n+f.weight,0),v=values();return{min:w*v[0],max:w*v[v.length-1],mid:w*(v[0]+v[v.length-1])/2}};
+function result(scores){
+  const r={talk:[]};
+  for(const axis of AXES){let t=0;for(const f of of(axis)){const g=given(f,scores);if(g.includes(null))return null;t+=avg(g)*f.weight;const ix=g.map(v=>values().indexOf(v)),gap=db.gap==='full'?values().length-1:2;if(Math.max(...ix)-Math.min(...ix)>=gap)r.talk.push(f.name)}
+    const b=border(axis);r[axis]=t;r[axis+'N']=(t-b.min)/(b.max-b.min)}
+  const i=r.impactN>=.5-1e-9,l=r.likelihoodN>=.5-1e-9;r.quad=i?(l?2:4):(l?1:3);r.centre=Math.hypot(r.impactN-.5,r.likelihoodN-.5)<=RING+1e-9;return r}
+function ranked(){return db.items.map(x=>({x,r:result(x.scores)})).sort((a,b)=>!a.r||!b.r?(!a.r)-(!b.r)||a.x.id-b.x.id:RANK[a.r.quad]-RANK[b.r.quad]||(b.r.impactN+b.r.likelihoodN)-(a.r.impactN+a.r.likelihoodN)||a.x.id-b.x.id)}
+const pill=q=>'<span class="q q'+q+'">'+QNAME[q]+'</span>';
+
+function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
+async function save(){if(!ready)return false;try{await QUESTToolData.save('prisma',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
+
+/* ---------- list and matrix ---------- */
+function render(){
+  const all=ranked();
+  $('list').innerHTML=!all.length?'<div class="empty">No risk items yet. Add the first one above.</div>':'<div class="wrap"><table id="rows"><thead><tr><th class="n">No.</th><th style="width:26%">Risk item</th><th class="n">Impact</th><th class="n">Likelihood</th><th>Quadrant</th><th>To discuss</th><th></th></tr></thead><tbody>'+all.map(({x,r})=>'<tr data-id="'+x.id+'"><td class="n"><b>'+x.id+'</b></td><td dir="auto"><b>'+esc(x.name)+'</b></td>'+(r?'<td class="n">'+f1(r.impact)+'</td><td class="n">'+f1(r.likelihood)+'</td><td>'+pill(r.quad)+'</td><td>'+flags(r)+'</td>':'<td colspan="4"><span class="flag">Scores missing</span> <span class="k">The team or factors changed. Edit this item to add the missing scores.</span></td>')+'<td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button>'+(risks.some(k=>k.id===x.riskId)?'<span class="in-reg">In register as #'+x.riskId+'</span>':r?'<button class="btn small" type="button" data-do="send">Send to Register</button>':'')+'<button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>').join('')+'</tbody></table></div>';
+  drawMatrix(all.filter(a=>a.r),all.length);
+  $('scale').disabled=!ready||db.items.length>0;$('scaleHint').textContent=db.items.length?'Clear the list first to change the score values.':'';
+}
+const flags=r=>(r.talk.length?'<span class="flag talk">Scores differ: '+r.talk.map(esc).join(', ')+'</span> ':'')+(r.centre?'<span class="flag talk">Near the centre</span>':'')||'<span class="k">—</span>';
+function drawMatrix(all,total){
+  if(!all.length){$('matrix').innerHTML='<section class="panel"><h2>Risk matrix</h2><div class="empty">Score at least one risk item to see it in the matrix.</div></section>';return}
+  const dots=[];for(const a of all){const near=dots.find(d=>Math.abs(d.x-a.r.impactN)<.06&&Math.abs(d.y-a.r.likelihoodN)<.05);near?near.ids.push(a):dots.push({x:a.r.impactN,y:a.r.likelihoodN,ids:[a]})}
+  const talk=all.filter(a=>a.r.talk.length||a.r.centre),flat=all.length>2?db.factors.filter(f=>new Set(all.map(a=>avg(given(f,a.x.scores)))).size===1):[];
+  const at=n=>(4+n*92).toFixed(2);
+  $('matrix').innerHTML='<section class="panel"><h2>Risk matrix</h2><p class="sub">Each number is a risk item. Items inside the dashed circle are too close to call, so discuss them.'+(total>all.length?' '+(total-all.length)+' item(s) with missing scores are not shown.':'')+'</p><div class="mx"><div class="plot"><div class="ylab">Likelihood →</div><div class="board"><div class="cell">I<br>Technical risk</div><div class="cell">II<br>Highest risk</div><div class="cell"><span>III<br>Lowest risk</span></div><div class="cell"><span>IV<br>Business risk</span></div><div class="ring"></div>'+dots.map(d=>'<span class="dot" style="left:'+at(d.x)+'%;top:'+(100-at(d.y)).toFixed(2)+'%" title="'+esc(d.ids.map(a=>a.x.id+'. '+a.x.name).join(', '))+'">'+d.ids.map(a=>a.x.id).join(', ')+'</span>').join('')+'</div><div class="xlab">Impact →</div></div><div>'+QUADS.map(([q])=>{const inQ=all.filter(a=>a.r.quad===q);return '<div class="qcard"><h3>'+pill(q)+'<span class="k">'+inQ.length+(inQ.length===1?' item':' items')+'</span></h3>'+(inQ.length?'<ul>'+inQ.map(a=>'<li dir="auto"><b>'+a.x.id+'.</b> '+esc(a.x.name)+'</li>').join('')+'</ul>':'')+'<p dir="auto"><b>Test approach:</b> '+esc(db.approach[q])+'</p></div>'}).join('')+'</div></div></section>'
+  +(talk.length||flat.length?'<section class="panel" id="talk"><h2>Discuss before you finish</h2><ul class="talklist">'+talk.map(a=>'<li><b dir="auto">'+a.x.id+'. '+esc(a.x.name)+'</b>: '+[a.r.talk.length?'people gave very different scores for '+a.r.talk.map(esc).join(' and '):'',a.r.centre?'it sits near the centre of the matrix':''].filter(Boolean).join(', and ')+'.</li>').join('')+flat.map(f=>'<li><b dir="auto">'+esc(f.name)+'</b>: every item has the same score, so this factor does not separate the risks.</li>').join('')+'</ul></section>':'');
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
+  if(b.dataset.do==='edit')startEdit(x);else if(b.dataset.do==='send')openSend(x);
+  else if(confirm('Delete "'+x.name+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
+
+/* ---------- form ---------- */
+function buildForm(){
+  $('scoreRows').innerHTML=AXES.map(axis=>'<div class="ratewrap"><table class="rate"><caption>'+LABEL[axis]+'</caption><thead><tr><th>Factor</th>'+db.scorers[axis].map(s=>'<th dir="auto">'+esc(s)+'</th>').join('')+'<th class="avg">Average</th></tr></thead><tbody>'+of(axis).map(f=>'<tr><td><b dir="auto">'+esc(f.name)+'</b><span class="k">Weight '+f.weight+'</span></td>'+db.scorers[axis].map((s,i)=>'<td><select data-f="'+f.id+'" data-i="'+i+'" aria-label="'+esc(f.name+', '+s)+'"><option value="">–</option>'+values().map(v=>'<option>'+v+'</option>').join('')+'</select></td>').join('')+'<td class="avg" id="avg-'+f.id+'">–</td></tr>').join('')+'</tbody></table></div>').join('');
+}
+const picks=()=>[...document.querySelectorAll('#scoreRows select')];
+function draft(){const s={};picks().forEach(p=>{(s[p.dataset.f]??=[])[p.dataset.i]=p.value===''?null:Number(p.value)});return s}
+function preview(){const s=draft(),r=result(s);db.factors.forEach(f=>{const g=given(f,s).filter(v=>v!==null);$('avg-'+f.id).textContent=g.length?f1(avg(g)):'–'});
+  $('nowScore').innerHTML=r?'Impact '+f1(r.impact)+' · Likelihood '+f1(r.likelihood)+' '+pill(r.quad):'Choose every score to see the quadrant'}
+function resetForm(){editId=null;dirty=false;$('form').reset();buildForm();$('formTitle').textContent='Add a risk item';$('saveBtn').textContent='Add to list';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
+function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;$('name').value=x.name;picks().forEach(p=>{p.value=x.scores[p.dataset.f]?.[p.dataset.i]??''});$('formTitle').textContent='Edit risk item '+x.id;$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('name').focus({preventScroll:true})}
+$('form').addEventListener('input',()=>{dirty=true;preview()});$('cancelBtn').onclick=resetForm;
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const name=$('name').value.trim(),miss=picks().find(p=>p.value===''),bad=!name?[$('name'),'Enter the risk item.']:miss?[miss,'Choose every score. No factor can stay empty.']:null;
+  $('formError').hidden=!bad;if(bad){$('formError').textContent=bad[1];bad[0].focus();return}
+  const edited=editId;if(edited)Object.assign(db.items.find(k=>k.id===edited),{name,scores:draft()});else db.items.push({id:Math.max(0,...db.items.map(k=>k.id))+1,name,scores:draft()});
+  resetForm();render();if(await save())toast((edited?'Saved: ':'Added: ')+name)});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- team and factors ---------- */
+function drawSetup(){
+  AXES.forEach(axis=>{const fs=of(axis),ss=db.scorers[axis];
+    $('f-'+axis).innerHTML=fs.map(f=>'<div class="line" data-id="'+f.id+'"><input data-k="name" dir="auto" maxlength="60" aria-label="Factor name" value="'+esc(f.name)+'"><select data-k="weight" aria-label="Weight of '+esc(f.name)+'">'+[1,2,3].map(w=>'<option value="'+w+'"'+(w===f.weight?' selected':'')+'>Weight '+w+'</option>').join('')+'</select><button class="btn small" type="button" data-rm'+(fs.length<2?' disabled':'')+'>Remove</button></div>').join('')+(fs.length<5?'<div><button class="btn small" type="button" data-add="'+axis+'">Add Factor</button></div>':'');
+    $('s-'+axis).innerHTML=ss.map((s,i)=>'<div class="line two" data-i="'+i+'"><input dir="auto" maxlength="40" aria-label="Scorer name" value="'+esc(s)+'"><button class="btn small" type="button" data-rm'+(ss.length<2?' disabled':'')+'>Remove</button></div>').join('')+(ss.length<4?'<div><button class="btn small" type="button" data-add="'+axis+'">Add Person</button></div>':'')});
+  $('scale').value=db.scale;$('gap').value=db.gap;
+  $('approach').innerHTML=QUADS.map(([q])=>'<div class="field"><label for="ap-'+q+'">'+pill(q)+'</label><textarea id="ap-'+q+'" data-q="'+q+'" dir="auto">'+esc(db.approach[q])+'</textarea></div>').join('')}
+/* The entry form is rebuilt after a change here, so its unsaved scores are lost: ask first. */
+const mayRebuild=()=>!dirty||confirm('The risk item you are entering is not saved and will be cleared. Continue?');
+function changed(){resetForm();drawSetup();render();save()}
+AXES.forEach(axis=>{
+  $('f-'+axis).addEventListener('click',e=>{if(!ready)return;if(e.target.closest('[data-add]')){if(!mayRebuild()||db.items.length&&!confirm('Add a factor? The items already in the list will need a score for it.'))return;db.factors.push({id:Math.max(...db.factors.map(f=>f.id))+1,axis,name:'New factor',weight:1});changed();const l=$('f-'+axis).querySelectorAll('input');l[l.length-1].select();return}
+    const line=e.target.closest('[data-rm]')?.closest('.line');if(!line||!mayRebuild())return;const f=db.factors.find(k=>k.id===Number(line.dataset.id));if(db.items.length&&!confirm('Remove "'+f.name+'"? Its scores will be deleted. This cannot be undone.'))return;db.factors=db.factors.filter(k=>k!==f);db.items.forEach(x=>delete x.scores[f.id]);changed()});
+  $('f-'+axis).addEventListener('change',e=>{if(!ready)return;const f=db.factors.find(k=>k.id===Number(e.target.closest('.line').dataset.id));if(!mayRebuild()){drawSetup();return}if(e.target.dataset.k==='weight')f.weight=Number(e.target.value);else if(e.target.value.trim())f.name=e.target.value.trim();setTimeout(changed)});
+  $('s-'+axis).addEventListener('click',e=>{if(!ready)return;const list=db.scorers[axis];if(e.target.closest('[data-add]')){if(!mayRebuild()||db.items.length&&!confirm('Add a person? The items already in the list will need their scores.'))return;list.push('Person '+(list.length+1));changed();const l=$('s-'+axis).querySelectorAll('input');l[l.length-1].select();return}
+    const line=e.target.closest('[data-rm]')?.closest('.line');if(!line||!mayRebuild())return;const i=Number(line.dataset.i);if(db.items.length&&!confirm('Remove "'+list[i]+'"? Their scores will be deleted. This cannot be undone.'))return;list.splice(i,1);db.items.forEach(x=>of(axis).forEach(f=>{if(Array.isArray(x.scores[f.id])){x.scores[f.id]=Array.from({length:list.length+1},(_,n)=>x.scores[f.id][n]??null);x.scores[f.id].splice(i,1)}}));changed()});
+  $('s-'+axis).addEventListener('change',e=>{if(!ready)return;if(!mayRebuild()){drawSetup();return}const i=Number(e.target.closest('.line').dataset.i);if(e.target.value.trim())db.scorers[axis][i]=e.target.value.trim();setTimeout(changed)})});
+$('scale').onchange=()=>{if(!mayRebuild()){$('scale').value=db.scale;return}db.scale=$('scale').value;changed()};
+$('gap').onchange=()=>{db.gap=$('gap').value;render();save()};
+$('approach').addEventListener('change',e=>{db.approach[e.target.dataset.q]=e.target.value.trim();render();save()});
+
+/* ---------- toolbar ---------- */
+function replaceAll(next){db=copy(next);resetForm();drawSetup();render();return save()}
+const hasData=()=>dirty||JSON.stringify(db)!==JSON.stringify(blank());
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The items, team and factors saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this tool? All items will be removed, and the team and factors reset. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+const col=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
+$('excelBtn').onclick=()=>{const all=ranked().filter(a=>a.r);if(!all.length){toast('Score an item first, then export.');return}
+  const head=['No.','Risk item'],weight=['Weight',''],avgCol={};
+  AXES.forEach(axis=>of(axis).forEach(f=>{db.scorers[axis].forEach(s=>{head.push(f.name+' · '+s);weight.push('')});avgCol[f.id]=head.length;head.push(f.name+' · Average');weight.push(f.weight)}));
+  const ic=head.length,lc=ic+1;head.push('Impact','Likelihood','Quadrant','To discuss');const middle=['Quadrant border',...Array(ic-1).fill('')];
+  const v=values(),half=(v[0]+v[v.length-1])/2,sum=axis=>of(axis).map(f=>col(avgCol[f.id])+'$2').join('+');
+  AXES.forEach(axis=>middle.push({f:'('+sum(axis)+')*'+half,v:border(axis).mid}));
+  const rows=[['PRISMA Matrix'],weight,middle,head];
+  all.forEach(({x,r})=>{const n=rows.length+1,line=[x.id,x.name];AXES.forEach(axis=>of(axis).forEach(f=>{const g=given(f,x.scores),from=col(line.length);line.push(...g);line.push({f:'AVERAGE('+from+n+':'+col(line.length-1)+n+')',v:avg(g)})}));
+    AXES.forEach(axis=>line.push({f:of(axis).map(f=>col(avgCol[f.id])+n+'*'+col(avgCol[f.id])+'$2').join('+'),v:r[axis]}));
+    const I=col(ic)+n+'>='+col(ic)+'$3',L=col(lc)+n+'>='+col(lc)+'$3';line.push({f:'IF('+I+',IF('+L+',"'+QNAME[2]+'","'+QNAME[4]+'"),IF('+L+',"'+QNAME[1]+'","'+QNAME[3]+'"))',v:QNAME[r.quad]},[r.talk.length?'Scores differ: '+r.talk.join(', '):'',r.centre?'Near the centre':''].filter(Boolean).join('. '));rows.push(line)});
+  TestPROExport.saveWorkbook('QUEST_PRISMA-Matrix.xlsx',[{name:'PRISMA Matrix',headerRow:4,widths:[16,32,...Array(ic-2).fill(14),11,11,21,38],rows},{name:'Test Approach',headerRow:1,widths:[24,90],rows:[['Quadrant','Test approach'],...QUADS.map(([q])=>[QNAME[q],db.approach[q]])]}])};
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b===t);$(b.dataset.tab).hidden=b!==t});window.scrollTo(0,0)});
+
+/* ---------- risk register ---------- */
+function fillSubs(){$('regSub').innerHTML=CATEGORIES[$('regCat').value][1].map(s=>'<option>'+esc(s)+'</option>').join('')}
+const third=n=>n<1/3-1e-9?1:n<2/3-1e-9?2:3;
+$('regCat').onchange=fillSubs;$('regCancel').onclick=()=>$('regDialog').close();
+function openSend(x){const r=result(x.scores);sendId=x.id;$('regText').textContent=x.name;$('regCat').value='F';fillSubs();$('regProb').value=third(r.likelihoodN);$('regImp').value=third(r.impactN);$('regHint').textContent='Suggested from the position in the matrix, with each side split into three equal parts. Check both values before you add it.';$('regDialog').showModal()}
+$('regForm').addEventListener('submit',async e=>{e.preventDefault();const x=db.items.find(i=>i.id===sendId);if(!x)return;
+  try{const stored=await QUESTToolData.load('risk',{risks:[]}),list=Array.isArray(stored)?stored:(stored?.risks||[]),id=Math.max(0,...list.map(r=>r.id))+1;
+    list.push({id,category:$('regCat').value,subChar:$('regSub').value,item:x.name,prob:Number($('regProb').value),impact:Number($('regImp').value),rma:'—',status:'Not Mitigated'});
+    await QUESTToolData.save('risk',Array.isArray(stored)?{risks:list}:{...stored,risks:list});risks=list;x.riskId=id;$('regDialog').close();render();if(await save())toast('Added to the Risk Register as #'+id)}
+  catch(err){console.error(err);$('regDialog').close();toast('Not sent: '+(err.message||'unable to save'))}});
+
+/* ---------- start ---------- */
+$('regCat').innerHTML=Object.entries(CATEGORIES).map(([k,v])=>'<option value="'+k+'">'+k+' — '+v[0]+'</option>').join('');
+resetForm();drawSetup();render();
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('prisma',null),risk=await QUESTToolData.load('risk',{risks:[]});
+  if(stored&&Array.isArray(stored.items)&&Array.isArray(stored.factors))db={...blank(),...stored};
+  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');resetForm();drawSetup();render()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main textarea,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+})();
+</script></body></html>
