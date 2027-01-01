@@ -10,3 +10,4 @@ main.dash{width:min(1180px,calc(100vw - 32px));background:none;border:0;box-shad
 .row{margin:0 0 11px}.row div{display:flex;justify-content:space-between;gap:12px;font-size:14px}.row div span{overflow-wrap:anywhere}.row i{display:block;height:8px;border-radius:0 4px 4px 0;background:#2370cd;margin-top:4px;min-width:2px}.empty{color:#5b6b7f;margin:0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid #e9eef4;white-space:nowrap}th{color:#55657a;font-weight:650}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}summary{cursor:pointer;font-weight:700}
 @media(max-width:860px){.tiles{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr}}
+@media(max-width:480px){.range{width:100%}.range button{flex:1;padding:9px 4px;font-size:13px;white-space:nowrap}}
