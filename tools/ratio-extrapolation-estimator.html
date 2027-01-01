@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>QUEST | Ratio and Extrapolation Estimator</title>
+<style>
+:root{--navy:#0b192c;--blue:#17365d;--orange:#f97316;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--paper:#f8fafc;--shadow:0 4px 20px -2px rgba(11,25,44,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.container{max-width:1500px;width:100%;margin:0 auto;padding:0 22px}
+main{flex:1;padding-top:18px!important;padding-bottom:36px!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:9px;padding:8px 13px;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#f1f5f9}.btn.primary{background:#c2410c;border-color:#c2410c;color:#fff}.btn.primary:hover{background:#9a3412}
+.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+:is(.btn,.tab,input,select,textarea):focus-visible{outline:3px solid #f9731666;outline-offset:1px}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0b192c0a}
+.bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid transparent;background:none;color:#475569;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.tab.active{background:#fff1e7;color:#9a3412;border-color:#fed7aa}
+.project{font-weight:700;color:var(--blue);margin:0 0 12px;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.field textarea{min-height:62px;resize:vertical}.hint{font-size:12px;color:var(--muted);min-height:18px}
+.kpis{margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}.kpi b{font-size:23px;color:var(--navy);line-height:1.35}.kpi small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 0 0;min-width:0}legend{font-weight:800;color:var(--blue);font-size:13px;padding:0 8px 0 0}
+.score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
+.rpn{font-size:17px;font-weight:800;color:var(--navy)}.meter{height:5px;width:52px;margin:3px auto 0;background:#e9eef5;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--orange)}
+.flag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}.sev{background:#fee2e2;color:#991b1b;border-radius:6px;padding:2px 6px;font-weight:800}
+.note{display:block;color:#92400e;font-size:12px}.rowbtns{display:flex;flex-direction:column;gap:5px}.in-reg{font-size:12px;font-weight:700;color:#166534}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}.empty .actions{justify-content:center;margin-top:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.scale th:first-child,.scale td:first-child{width:64px;text-align:center;font-weight:800}.scale{margin-top:8px}
+dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24px));box-shadow:0 20px 60px #0b192c55;color:var(--ink)}dialog::backdrop{background:#0b192c88}dialog h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;font-size:13px;z-index:60;max-width:90vw}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+.row3{display:grid;gap:9px;margin-top:10px}.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe}
+.pair .field textarea{min-height:52px}.field input,.field select,.field textarea{padding:6px 9px}.hint{font-size:12px;line-height:1.35}.panel{padding:14px 16px}
+.formfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.formfoot .score{margin:0 auto 0 0;font-size:15px;color:var(--navy)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.rate{width:100%;border:1px solid #cbd5e1;border-radius:9px;border-collapse:separate;border-spacing:0}.rate caption{text-align:left;font-weight:800;color:var(--blue);font-size:13px;padding:0 0 5px}.rate td,.rate th{padding:7px 10px;vertical-align:middle}.rate tr:first-child td{border-top:0}.rate select,.rate input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.rate label{font-weight:700;color:var(--navy)}.rate .hint{min-height:0}
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+
+.line{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:10px 12px;background:#fbfcfe}.line3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.line4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.line:has(>[hidden]){grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto}.btns{display:flex;gap:7px}.colon{display:flex;gap:8px;align-items:center}.score{font-size:15px;color:var(--navy)}
+main td{vertical-align:middle}td .rowbtns{flex-direction:row;justify-content:flex-end}.wrap table{min-width:560px}tfoot td{background:#f8fafc;font-weight:800;color:var(--navy);border-top:2px solid #cbd5e1}
+.cmp{display:grid;grid-template-columns:110px minmax(0,1fr) 80px;gap:12px;align-items:center;margin:12px 0}.cmp span{font-weight:700;text-align:right}.track{position:relative;height:14px;border-radius:99px;background:#e2e8f0}.track i{position:absolute;top:0;bottom:0;background:#fdba74;border-radius:99px}.track u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#9a3412;border-radius:4px}
+.agree{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px}.agree .field{flex:0 1 380px}.talklist{margin:0;padding-left:18px}.talklist li{margin:4px 0}
+@media(max-width:800px){.line,.line:has(>[hidden]),.line3,.line4{grid-template-columns:1fr}.cmp{grid-template-columns:1fr auto}.cmp .track{grid-column:1/-1;grid-row:2}}
+</style><script src="../shared/quest-mode.js"></script></head><body>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Ratio and Extrapolation Estimator</h1><p>Estimate from past projects and finished iterations · Test Estimation</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../estimation-toolkit.html">← Test Estimation Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="ratio">Ratio</button><button class="tab" type="button" data-tab="extra">Extrapolation</button><button class="tab" type="button" data-tab="result">Result</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app</option><option value="1">Online shop</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<main class="container">
+<p class="project" id="project">Loading project…</p>
+<div id="ratio">
+<section class="panel"><h2>This project</h2><p class="sub">Test effort is estimated as a share of the development effort.</p><div class="line3"><div class="field"><label for="dev">Development effort, hours *</label><input id="dev" type="number" min="0" step="any" inputmode="decimal" data-set></div><div class="field"><label for="from">Ratio to use</label><select id="from" data-set><option value="past">From the past projects below</option><option value="own">A ratio I enter</option></select></div><div class="field" id="ownBox"><label for="ownDev">Development : Test *</label><div class="colon"><input id="ownDev" type="number" min="0" step="any" aria-label="Development part" placeholder="e.g. 3" data-set><b>:</b><input id="ownTest" type="number" min="0" step="any" aria-label="Test part" placeholder="e.g. 2" data-set></div></div></div><p class="error" id="ratioError" role="alert" hidden></p><div class="score" id="ratioNow" aria-live="polite"></div></section>
+<section class="panel" id="pastPanel"><h2 id="pastTitle">Past projects</h2><p class="sub">Use projects like this one: similar product, team and way of working.</p><form id="pastForm" novalidate><div class="line"><div class="field"><label for="pastName">Project *</label><input id="pastName" dir="auto" maxlength="120"></div><div class="field"><label for="pastDev">Development, hours *</label><input id="pastDev" type="number" min="0" step="any"></div><div class="field"><label for="pastTest">Testing, hours *</label><input id="pastTest" type="number" min="0" step="any"></div><div class="btns"><button class="btn primary" type="submit">Add Project</button><button class="btn" type="button" data-cancel hidden>Cancel</button></div></div><p class="error" role="alert" hidden></p></form><div id="pastList" style="margin-top:14px"></div></section>
+</div>
+<div id="extra" hidden>
+<section class="panel"><h2>Remaining work</h2><p class="sub">The effort of the last finished iterations is carried forward to the work that is left.</p><div class="line4"><div class="field"><label for="basis">Calculate by</label><select id="basis" data-set><option value="iteration">Number of iterations</option><option value="size">Size of the work</option></select></div><div class="field"><label for="last">Finished iterations to use</label><select id="last" data-set><option value="3">Last 3</option><option value="5">Last 5</option><option value="0">All</option></select></div><div class="field" id="unitBox"><label for="unit">Size is counted in</label><input id="unit" maxlength="30" data-set></div><div class="field"><label for="left" id="leftLabel"></label><input id="left" type="number" min="0" step="any" data-set></div></div><p class="error" id="extraError" role="alert" hidden></p><div class="score" id="extraNow" aria-live="polite"></div></section>
+<section class="panel" id="iterPanel"><h2 id="iterTitle">Finished iterations</h2><p class="sub">Add them in order, the oldest first.</p><form id="iterForm" novalidate><div class="line"><div class="field"><label for="iterName">Iteration *</label><input id="iterName" dir="auto" maxlength="120"></div><div class="field"><label for="iterHours">Test effort, hours *</label><input id="iterHours" type="number" min="0" step="any"></div><div class="field" id="sizeBox"><label for="iterSize" id="sizeLabel"></label><input id="iterSize" type="number" min="0" step="any"></div><div class="btns"><button class="btn primary" type="submit">Add Iteration</button><button class="btn" type="button" data-cancel hidden>Cancel</button></div></div><p class="error" role="alert" hidden></p></form><div id="iterList" style="margin-top:14px"></div></section>
+</div>
+<div id="result" hidden>
+<section class="panel"><h2>Team</h2><div class="grid g3" style="margin-top:8px"><div class="field"><label for="people">Testers</label><input id="people" type="number" min="1" max="500" step="1" data-set></div><div class="field"><label for="perDay">Test hours per person per day</label><input id="perDay" type="number" min="0.5" max="24" step="0.5" data-set></div><div class="field"><label for="rate">Cost per hour (optional)</label><input id="rate" type="number" min="0" step="any" data-set></div></div><p class="error" id="teamError" role="alert" hidden></p></section>
+<div id="totals"></div>
+</div>
+<div id="ref" hidden>
+<section class="panel"><h2>Ratio</h2><p class="formula"><b>Ratio</b> = total test hours of the past projects ÷ their total development hours<br><b>Test effort</b> = development hours of this project × ratio<br><b>Range</b> = the same calculation with the lowest and the highest ratio of a past project<br><b>Example:</b> development : test is 3 : 2 and development needs 600 hours, so testing needs 600 × 2 ÷ 3 = 400 hours</p></section>
+<section class="panel"><h2>Extrapolation</h2><p class="formula"><b>By number of iterations:</b> remaining effort = average test hours of the iterations used × iterations left<br><b>By size:</b> remaining effort = (test hours ÷ size) of the iterations used × size left<br><b>Total</b> = hours already spent in all finished iterations + remaining effort<br><b>Range</b> = the same calculation with the cheapest and the most expensive iteration used</p></section>
+<section class="panel"><h2>When to use which</h2><div class="wrap"><table><thead><tr><th style="width:18%">Method</th><th>Good when</th><th>Be careful when</th></tr></thead><tbody><tr><td><b>Ratio</b></td><td>It is early, there is little detail, and you have records of similar projects</td><td>The product, risk level, team or amount of automation differs from the past projects</td></tr><tr><td><b>Extrapolation</b></td><td>Some iterations are finished and the next ones will be similar</td><td>The team, the scope or the way of working has just changed, or the last iterations include the release testing</td></tr></tbody></table></div><ul class="talklist" style="margin-top:12px"><li>The range only shows how much your own records differ. It is not a probability.</li><li>Count the same kind of work in every record, for example always with or always without retesting.</li><li>If the two methods give very different results, find out why before you agree on a number.</li></ul></section>
+</div>
+</main>
+<footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+<div id="toast" role="status" hidden></div>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/agreed-estimate.js"></script><script src="../shared/testpro-export.js"></script>
+<script>
+(function(){
+'use strict';
+const TOOL='Ratio and Extrapolation Estimator';
+const blank=()=>({dev:null,from:'past',ownDev:null,ownTest:null,past:[],basis:'iteration',last:'3',unit:'story points',left:null,iters:[],people:2,perDay:6,rate:null});
+const ex=(o,past,iters)=>({...blank(),...o,past:past.map(([name,dev,test],i)=>({id:i+1,name,dev,test})),iters:iters.map(([name,hours,size],i)=>({id:i+1,name,hours,size}))});
+const EXAMPLES=[ex({dev:320,left:3,people:3},[['Mobile wallet',420,250],['Card services portal',300,165],['Branch app',360,205]],[['Sprint 1',28,18],['Sprint 2',31,20],['Sprint 3',34,21]]),
+ex({dev:150,basis:'size',left:22},[['Gift shop website',200,104],['Booking website',120,58],['Grocery app',260,141]],[['Sprint 1',14,12],['Sprint 2',17,15],['Sprint 3',13,10],['Sprint 4',16,13]])];
+const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),copy=v=>JSON.parse(JSON.stringify(v));
+const n1=n=>n.toLocaleString('en-US',{maximumFractionDigits:1}),n2=n=>n.toLocaleString('en-US',{maximumFractionDigits:2}),h=n=>n1(n)+' h',sum=(l,f)=>l.reduce((n,x)=>n+f(x),0),has=v=>v!==null&&v!==undefined;
+let db=blank(),agreed=null,ready=false,toastTimer=null;
+
+/* ---------- calculation: each returns {need} or the hours with a range ---------- */
+function ratioResult(){
+  let r,low,high;
+  if(db.from==='own'){if(!(db.ownDev>0&&has(db.ownTest)))return{need:'Enter both parts of the ratio.'};r=low=high=db.ownTest/db.ownDev}
+  else{if(!db.past.length)return{need:'Add at least one past project, or enter your own ratio.'};r=sum(db.past,x=>x.test)/sum(db.past,x=>x.dev);const all=db.past.map(x=>x.test/x.dev);low=Math.min(...all);high=Math.max(...all)}
+  return has(db.dev)?{r,e:db.dev*r,low:db.dev*low,high:db.dev*high}:{r,need:'Enter the development effort of this project.'};
+}
+const used=()=>Number(db.last)?db.iters.slice(-Number(db.last)):db.iters;
+function extraResult(){
+  const list=used(),size=db.basis==='size';if(!list.length)return{need:'Add at least one finished iteration.'};
+  const missing=size?list.filter(x=>!(x.size>0)):[];if(missing.length)return{need:'Add the size of '+missing.map(x=>x.name).join(', ')+'.'};
+  const per=size?sum(list,x=>x.hours)/sum(list,x=>x.size):sum(list,x=>x.hours)/list.length,each=list.map(x=>size?x.hours/x.size:x.hours),spent=sum(db.iters,x=>x.hours);
+  if(!has(db.left))return{per,need:size?'Enter the size that is left.':'Enter the number of iterations left.'};
+  return{per,spent,rest:per*db.left,e:spent+per*db.left,low:spent+Math.min(...each)*db.left,high:spent+Math.max(...each)*db.left};
+}
+const days=v=>Math.ceil(v/(db.people*db.perDay)-1e-9),dayText=v=>days(v)+(days(v)===1?' day':' days');
+
+function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
+async function save(){if(!ready)return false;try{await QUESTToolData.save('ratio',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
+
+/* ---------- screens ---------- */
+const btns='<td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button><button class="btn small" type="button" data-do="delete">Delete</button></div></td>';
+function render(){
+  const size=db.basis==='size',unit=esc(db.unit);
+  $('ownBox').hidden=db.from!=='own';$('unitBox').hidden=$('sizeBox').hidden=!size;$('leftLabel').textContent=size?'Size left, '+db.unit+' *':'Iterations left *';$('sizeLabel').textContent='Size, '+db.unit+' *';$('left').step=size?'any':'1';
+  const pd=sum(db.past,x=>x.dev),pt=sum(db.past,x=>x.test);
+  const R=ratioResult(),X=extraResult();
+  $('ratioNow').textContent=R.need||n1(db.dev)+' h × '+(db.from==='own'?n2(db.ownTest)+' ÷ '+n2(db.ownDev):n1(pt)+' ÷ '+n1(pd))+' = '+h(R.e)+' of testing';
+  $('extraNow').textContent=X.need||h(X.spent)+' spent + '+(size?h(sum(used(),x=>x.hours))+' ÷ '+n1(sum(used(),x=>x.size)):n2(X.per)+' h')+' × '+n1(db.left)+(size?' '+db.unit:' iterations')+' left = '+h(X.e);
+  $('pastList').innerHTML=db.past.length?'<div class="wrap"><table><thead><tr><th style="width:40%">Project</th><th class="n">Development</th><th class="n">Testing</th><th class="n">Ratio</th><th></th></tr></thead><tbody>'+db.past.map(x=>'<tr data-id="'+x.id+'"><td dir="auto"><b>'+esc(x.name)+'</b></td><td class="n">'+h(x.dev)+'</td><td class="n">'+h(x.test)+'</td><td class="n"><b>'+(x.test/x.dev).toFixed(2)+'</b></td>'+btns+'</tr>').join('')+'</tbody><tfoot><tr><td>All past projects</td><td class="n">'+h(pd)+'</td><td class="n">'+h(pt)+'</td><td class="n">'+(pt/pd).toFixed(2)+'</td><td></td></tr></tfoot></table></div>':'<div class="empty">No past projects yet.</div>';
+  const on=new Set(used().map(x=>x.id));
+  $('iterList').innerHTML=db.iters.length?'<div class="wrap"><table><thead><tr><th style="width:40%">Iteration</th><th class="n">Test effort</th>'+(size?'<th class="n">Size, '+unit+'</th><th class="n">Hours per unit</th>':'')+'<th class="n">Used</th><th></th></tr></thead><tbody>'+db.iters.map(x=>'<tr data-id="'+x.id+'"><td dir="auto"><b>'+esc(x.name)+'</b></td><td class="n">'+h(x.hours)+'</td>'+(size?'<td class="n">'+(x.size>0?n1(x.size):'–')+'</td><td class="n">'+(x.size>0?(x.hours/x.size).toFixed(2):'–')+'</td>':'')+'<td class="n">'+(on.has(x.id)?'Yes':'No')+'</td>'+btns+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">No finished iterations yet.</div>';
+  const list=[['Ratio',R],['Extrapolation',X]],good=list.filter(([,x])=>!x.need);
+  const card=([name,x])=>'<div class="kpi"><span>'+name+'</span>'+(x.need?'<small style="margin-top:6px">'+esc(x.need)+'</small>':'<b>'+h(x.e)+'</b><small>'+(x.high-x.low>.05?'From '+n1(x.low)+' to '+h(x.high):'No range: the records do not differ')+'</small><small>'+dayText(x.e)+' with '+db.people+(db.people===1?' tester':' testers')+(db.rate?' · cost '+Math.round(x.e*db.rate).toLocaleString('en-US'):'')+'</small>'+(has(x.rest)?'<small>'+h(x.spent)+' spent, '+h(x.rest)+' left</small>':''))+'</div>';
+  let compare='';
+  if(good.length===2){const top=Math.max(R.high,X.high)||1,gap=Math.abs(R.e-X.e)/(Math.max(R.e,X.e)||1)*100;compare='<section class="panel"><h2>Compare the two methods</h2><p class="sub">'+(gap<.5?'The two results are the same.':'The results differ by '+h(Math.abs(R.e-X.e))+', '+Math.round(gap)+'% of the larger one.')+'</p>'+good.map(([name,x])=>'<div class="cmp"><b>'+name+'</b><div class="track"><i style="left:'+x.low/top*100+'%;width:'+Math.max(.6,(x.high-x.low)/top*100)+'%"></i><u style="left:'+x.e/top*100+'%"></u></div><span>'+h(x.e)+'</span></div>').join('')+'<p class="sub" style="margin:8px 0 0">Orange is the range and the dark mark is the estimate. The scale starts at 0.</p></section>'}
+  const pick=$('agreePick')?.value,avg=(R.e+X.e)/2,from=agreed&&good.find(([name])=>TOOL+': '+name===agreed.tool);
+  $('totals').innerHTML='<section class="grid g2 kpis">'+list.map(card).join('')+'</section>'+compare+(good.length||agreed?'<section class="panel"><h2>Agreed estimate</h2><p class="sub">Save the number your team agreed on. Test Effort Variance in Measurement &amp; Control then starts with it as the planned hours.</p><div class="agree">'+(good.length?'<div class="field"><label for="agreePick">Hours to agree on</label><select id="agreePick">'+good.map(([name,x])=>'<option value="'+name+'">'+name+': '+h(x.e)+'</option>').join('')+(good.length===2?'<option value="Average">Average of both: '+h(avg)+'</option>':'')+'</select></div><button class="btn primary" id="agreeBtn" type="button">Save as Agreed Estimate</button>':'')+(agreed?'<button class="btn" id="unagreeBtn" type="button">Remove</button>':'')+'</div>'+(agreed?'<p class="sub" id="agreedText" style="margin:10px 0 0">'+QUESTAgreedEstimate.text(agreed,String(agreed.tool).startsWith(TOOL)?agreed.tool:TOOL,from?from[1].e:agreed.tool===TOOL+': Average'?avg:NaN)+'</p>':'')+'</section>':'');
+  if(pick&&$('agreePick')&&[...$('agreePick').options].some(o=>o.value===pick))$('agreePick').value=pick;
+}
+$('totals').addEventListener('click',async e=>{if(!ready)return;try{
+  if(e.target.id==='agreeBtn'){const name=$('agreePick').value,R=ratioResult(),X=extraResult(),v=name==='Ratio'?R.e:name==='Extrapolation'?X.e:(R.e+X.e)/2;agreed=await QUESTAgreedEstimate.save(v,TOOL+': '+name,v);render();toast('Agreed estimate saved: '+h(agreed.hours))}
+  else if(e.target.id==='unagreeBtn'){agreed=await QUESTAgreedEstimate.remove();render()}}catch(err){console.error(err);toast('Not saved: '+(err.message||'unable to save'))}});
+
+/* ---------- the two lists ---------- */
+const number=el=>el.value.trim()===''?NaN:Number(el.value),okHours=v=>v>=0&&v<=1e6;
+const FORMS={past:{noun:'Project',read(){const x={name:$('pastName').value.trim(),dev:number($('pastDev')),test:number($('pastTest'))};return!x.name?['pastName','Enter the project name.']:!(x.dev>0&&x.dev<=1e6)?['pastDev','Development hours must be more than 0.']:!okHours(x.test)?['pastTest','Enter the testing hours, 0 or more.']:x},fill(x){$('pastName').value=x.name;$('pastDev').value=x.dev;$('pastTest').value=x.test}},
+iters:{noun:'Iteration',read(){const size=db.basis==='size',x={name:$('iterName').value.trim(),hours:number($('iterHours'))},s=number($('iterSize'));if(size)x.size=s;return!x.name?['iterName','Enter the iteration name.']:!okHours(x.hours)?['iterHours','Enter the test hours, 0 or more.']:size&&!(s>0&&s<=1e6)?['iterSize','The size must be more than 0.']:x},fill(x){$('iterName').value=x.name;$('iterHours').value=x.hours;$('iterSize').value=x.size??''}}};
+const wire=(key,form,list,first)=>{const F=FORMS[key],f=$(form),err=f.querySelector('.error'),go=f.querySelector('[type=submit]'),cancel=f.querySelector('[data-cancel]');
+  F.edit=null;F.dirty=false;F.reset=()=>{F.edit=null;F.dirty=false;f.reset();err.hidden=true;cancel.hidden=true;go.textContent='Add '+F.noun};
+  f.addEventListener('input',()=>{F.dirty=true});cancel.onclick=F.reset;
+  f.addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;const x=F.read();err.hidden=!Array.isArray(x);if(Array.isArray(x)){err.textContent=x[1];$(x[0]).focus();return}
+    if(F.edit)Object.assign(db[key].find(k=>k.id===F.edit),x);else db[key].push({id:Math.max(0,...db[key].map(k=>k.id))+1,...x});F.reset();$(first).focus();render();if(await save())toast('Saved: '+x.name)});
+  $(list).addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db[key].find(k=>k.id===id);if(!x)return;
+    if(b.dataset.do==='edit'){if(F.dirty&&!confirm('Discard the changes in the form?'))return;F.reset();F.edit=id;F.fill(x);go.textContent='Save Changes';cancel.hidden=false;$(first).focus()}
+    else if(confirm('Delete "'+x.name+'"? This cannot be undone.')){db[key]=db[key].filter(k=>k.id!==id);if(F.edit===id)F.reset();render();save()}})};
+wire('past','pastForm','pastList','pastName');wire('iters','iterForm','iterList','iterName');
+const dirty=()=>FORMS.past.dirty||FORMS.iters.dirty;
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- single values ---------- */
+const from0=v=>v>=0&&v<=1e7,LIMITS={dev:[from0,'The development effort must be 0 or more.','ratioError'],ownDev:[v=>v>0&&v<=1e6,'The development part must be more than 0.','ratioError'],ownTest:[from0,'The test part must be 0 or more.','ratioError'],left:[v=>from0(v)&&(db.basis==='size'||Number.isInteger(v)),'Enter what is left as 0 or more. Iterations must be a whole number.','extraError'],people:[v=>Number.isInteger(v)&&v>=1&&v<=500,'Testers must be a whole number from 1 to 500.','teamError'],perDay:[v=>v>=.5&&v<=24,'Test hours per day must be between 0.5 and 24.','teamError'],rate:[from0,'The cost per hour must be 0 or more.','teamError']};
+const fields=[...document.querySelectorAll('[data-set]')],errors=['ratioError','extraError','teamError'];
+function fillSettings(){fields.forEach(el=>{el.value=db[el.id]??''});errors.forEach(id=>{$(id).hidden=true})}
+fields.forEach(el=>el.addEventListener('change',()=>{if(!ready)return;const k=el.id,raw=el.value.trim(),L=LIMITS[k];
+  if(!L){if(k==='unit'&&!raw){el.value=db.unit;return}db[k]=raw;if(k==='basis'){db.left=null;$('left').value='';$('extraError').hidden=true}}
+  else{const empty=raw===''&&!el.validity.badInput,optional=!['people','perDay'].includes(k),v=Number(raw),good=empty?optional:raw!==''&&L[0](v);$(L[2]).hidden=good;if(!good){$(L[2]).textContent=L[1]+' The last valid value is still in use.';return}db[k]=empty?null:v}
+  render();save()}));
+
+/* ---------- toolbar ---------- */
+function replaceAll(next){db=copy(next);fillSettings();FORMS.past.reset();FORMS.iters.reset();render();return save()}
+const hasData=()=>dirty()||JSON.stringify(db)!==JSON.stringify(blank());
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The data saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this tool? Past projects, iterations and team values will be removed. The agreed estimate stays. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+$('excelBtn').onclick=()=>{const R=ratioResult(),X=extraResult(),sheets=[],S=[['Summary','Hours','From','To','Working days']],per="/("+db.people+'*'+db.perDay+')';
+  if(R.need&&X.need){toast('Complete the ratio or the extrapolation first, then export.');return}
+  const line=(name,ref,x)=>{const n=S.length+1;S.push([name,...['e','low','high'].map((k,i)=>({f:ref[i],v:x[k]})),{f:'ROUNDUP(ROUND(B'+n+per+',9),0)',v:days(x.e)}])};
+  if(!R.need){const rows=[['Development effort of this project (hours)',db.dev],[],['Past project','Development','Testing','Ratio']];
+    if(db.from==='own')rows.push(['Ratio entered by the team',db.ownDev,db.ownTest,{f:'C4/B4',v:R.r}]);else db.past.forEach(x=>{const n=rows.length+1;rows.push([x.name,x.dev,x.test,{f:'C'+n+'/B'+n,v:x.test/x.dev}])});
+    const z=rows.length,c=k=>k+'4:'+k+z,T=z+1;rows.push(['Ratio used',{f:'SUM('+c('B')+')',v:sum(db.from==='own'?[{dev:db.ownDev}]:db.past,x=>x.dev)},{f:'SUM('+c('C')+')',v:sum(db.from==='own'?[{test:db.ownTest}]:db.past,x=>x.test)},{f:'C'+T+'/B'+T,v:R.r}]);
+    sheets.push({name:'Ratio',headerRow:3,widths:[42,15,12,10],rows});line('Ratio',['Ratio!B1*Ratio!D'+T,'Ratio!B1*MIN(Ratio!'+c('D')+')','Ratio!B1*MAX(Ratio!'+c('D')+')'],R)}
+  if(!X.need){const size=db.basis==='size',rows=[[size?'Size left ('+db.unit+')':'Iterations left',db.left],[],['Iteration','Test hours',size?'Size ('+db.unit+')':'Iterations',size?'Hours per unit':'Hours per iteration']];
+    db.iters.forEach(x=>{const n=rows.length+1,s=size?(x.size>0?x.size:''):1;rows.push([x.name,x.hours,s,s===''?'':{f:'B'+n+'/C'+n,v:x.hours/s}])});
+    const z=rows.length,a=z-used().length+1,c=k=>k+a+':'+k+z,T=z+1;rows.push(['Last '+used().length+' used',{f:'SUM('+c('B')+')',v:sum(used(),x=>x.hours)},{f:'SUM('+c('C')+')',v:size?sum(used(),x=>x.size):used().length},{f:'B'+T+'/C'+T,v:X.per}],['Spent in all iterations',{f:'SUM(B4:B'+z+')',v:X.spent}]);
+    const q='Extrapolation!',spent=q+'B'+(T+1)+'+'+q+'B1*';sheets.push({name:'Extrapolation',headerRow:3,widths:[32,12,22,20],rows});line('Extrapolation',[spent+q+'D'+T,spent+'MIN('+q+c('D')+')',spent+'MAX('+q+c('D')+')'],X)}
+  if(db.rate){S[0].push('Cost');S.slice(1).forEach((r,i)=>r.push({f:'B'+(i+2)+'*'+db.rate,v:r[1].v*db.rate}))}
+  if(agreed)S.push(['Agreed estimate, '+agreed.date,agreed.hours]);
+  TestPROExport.saveWorkbook('QUEST_Ratio-Extrapolation-Estimate.xlsx',[...sheets,{name:'Summary',headerRow:1,widths:[34,12,12,12,14,14],rows:S}])};
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b===t);$(b.dataset.tab).hidden=b!==t});window.scrollTo(0,0)});
+
+/* ---------- start ---------- */
+fillSettings();render();
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('ratio',null);agreed=await QUESTAgreedEstimate.load();if(stored&&Array.isArray(stored.past)&&Array.isArray(stored.iters))db={...blank(),...stored};ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();render()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+})();
+</script></body></html>

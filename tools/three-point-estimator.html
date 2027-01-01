@@ -96,18 +96,19 @@ footer{padding:18px 0;color:var(--muted);font-size:12px}
 </main>
 <footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
 <div id="toast" role="status" hidden></div>
-<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/testpro-export.js"></script>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/agreed-estimate.js"></script><script src="../shared/testpro-export.js"></script>
 <script>
 (function(){
 'use strict';
 const ACTIVITIES=['Test planning','Test monitoring and control','Test analysis','Test design','Test implementation','Test execution','Test completion'];
-const blank=()=>({tasks:[],level:'2',people:2,perDay:6,rate:null,agreed:null});
+const blank=()=>({tasks:[],level:'2',people:2,perDay:6,rate:null});
 const ex=(people,list)=>({...blank(),people,tasks:list.map(([activity,name,a,m,b],i)=>({id:i+1,activity,name,a,m,b}))});
 const EXAMPLES=[ex(3,[[0,'Write the test plan',6,10,20],[1,'Weekly status and control',8,12,16],[2,'Review the transfer requirements',6,8,16],[3,'Design transfer and bill payment tests',16,24,44],[3,'Design login and fingerprint tests',8,12,22],[4,'Prepare accounts and test data',6,12,36],[5,'Run functional tests, two rounds',30,42,72],[5,'Run security and recovery tests',12,20,46],[5,'Retest fixed defects',10,18,44],[6,'Write the test summary report',3,4,8]]),
 ex(2,[[0,'Write the test plan',3,4,8],[2,'Review the checkout stories',3,5,10],[3,'Design discount code tests',6,8,16],[3,'Design search and cart tests',4,6,11],[4,'Set up the card payment sandbox',2,6,22],[5,'Run functional tests',16,22,40],[5,'Test on phones and browsers',8,12,22],[5,'Retest fixed defects',4,8,24],[6,'Write the test summary report',2,3,4]])];
 const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),copy=v=>JSON.parse(JSON.stringify(v));
 const n1=n=>(Math.round(n*10)/10).toLocaleString('en-US'),h=n=>n1(n)+' h';
-let db=blank(),ready=false,editId=null,dirty=false,toastTimer=null;
+const TOOL='Three-Point Estimator';
+let db=blank(),agreed=null,ready=false,editId=null,dirty=false,toastTimer=null;
 
 /* ---------- calculation ---------- */
 const E=t=>(t.a+4*t.m+t.b)/6,SD=t=>(t.b-t.a)/6,sum=(l,f)=>l.reduce((n,t)=>n+f(t),0);
@@ -129,14 +130,15 @@ function render(){
   const acts=ACTIVITIES.map((name,i)=>({name,e:sum(db.tasks.filter(x=>x.activity===i),E)})).filter(x=>x.e>0),max=Math.max(...acts.map(x=>x.e));
   $('totals').innerHTML='<section class="grid '+(cost?'g4':'g3')+' kpis">'+kpi('Expected effort',h(t.e),'Standard deviation '+h(t.sd))+kpi('Range, '+pct+' confidence',n1(t.low)+' – '+h(t.high),'Use the upper end when a delay is costly')+kpi('Working days',days(t.e)+(days(t.e)===1?' day':' days'),'From '+days(t.low)+' to '+days(t.high)+', with '+db.people+(db.people===1?' tester':' testers'))+(cost?kpi('Cost',cost(t.e),'From '+cost(t.low)+' to '+cost(t.high)):'')+'</section>'
   +'<section class="panel"><h2>Range in hours</h2><div class="range"><div class="in" style="left:'+at(t.low)+'%;right:'+(100-at(t.high))+'%"></div><div class="mid" style="left:'+at(t.e)+'%"></div><span class="top" style="left:'+at(t.e)+'%">Expected '+h(t.e)+'</span><span class="l">All best cases '+h(t.a)+'</span><span class="r">All worst cases '+h(t.b)+'</span></div><p class="sub" style="margin:0">The orange part is the '+pct+' range, '+n1(t.low)+' to '+h(t.high)+'.</p></section>'
-  +'<section class="panel"><h2>Agreed estimate</h2><p class="sub">Save the number your team agreed on. Test Effort Variance in Measurement &amp; Control then starts with it as the planned hours.</p><div class="agree"><div class="field"><label for="agreePick">Hours to agree on</label><select id="agreePick"><option value="e">Expected: '+h(t.e)+'</option><option value="high">Upper end of the range: '+h(t.high)+'</option></select></div><button class="btn primary" id="agreeBtn" type="button">Save as Agreed Estimate</button>'+(db.agreed?'<button class="btn" id="unagreeBtn" type="button">Remove</button>':'')+'</div>'+(db.agreed?'<p class="sub" id="agreedText" style="margin:10px 0 0"><b>Agreed: '+h(db.agreed.hours)+'</b> on '+esc(db.agreed.date)+(Math.abs(db.agreed.from-t.e)>.05?'. The task list has changed since then: the expected effort was '+h(db.agreed.from)+'.':'.')+'</p>':'')+'</section>'
+  +'<section class="panel"><h2>Agreed estimate</h2><p class="sub">Save the number your team agreed on. Test Effort Variance in Measurement &amp; Control then starts with it as the planned hours.</p><div class="agree"><div class="field"><label for="agreePick">Hours to agree on</label><select id="agreePick"><option value="e">Expected: '+h(t.e)+'</option><option value="high">Upper end of the range: '+h(t.high)+'</option></select></div><button class="btn primary" id="agreeBtn" type="button">Save as Agreed Estimate</button>'+(agreed?'<button class="btn" id="unagreeBtn" type="button">Remove</button>':'')+'</div>'+(agreed?'<p class="sub" id="agreedText" style="margin:10px 0 0">'+QUESTAgreedEstimate.text(agreed,TOOL,t.e)+'</p>':'')+'</section>'
   +'<div class="grid g2"><section class="panel"><h2>Effort by test activity</h2><div class="wrap" style="margin-top:8px"><table><tbody>'+acts.map(x=>'<tr><td>'+x.name+'</td><td class="n"><b>'+h(x.e)+'</b></td><td class="n">'+Math.round(x.e/t.e*100)+'%</td><td><div class="bar2"><i style="width:'+x.e/max*100+'%"></i></div></td></tr>').join('')+'</tbody></table></div></section><section class="panel"><h2>Most uncertain tasks</h2><p class="sub">Ask more about these first. A clearer answer here narrows the range the most.</p>'+(unsure.length?'<div class="wrap"><table><tbody>'+unsure.map(x=>'<tr><td dir="auto"><b>'+esc(x.name)+'</b></td><td class="n">'+n1(x.a)+' – '+h(x.b)+'</td><td class="n">'+Math.round(SD(x)**2/t.variance*100)+'% of the uncertainty</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Best and worst cases are the same for every task.</div>')+'</section></div>';
 }
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.tasks.find(i=>i.id===id);if(!x)return;
   if(b.dataset.do==='edit')startEdit(x);else if(confirm('Delete "'+x.name+'"? This cannot be undone.')){db.tasks=db.tasks.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
 $('totals').addEventListener('click',async e=>{if(!ready)return;
-  if(e.target.id==='agreeBtn'){const t=totals(),hours=Math.round(($('agreePick').value==='e'?t.e:t.high)*10)/10,d=new Date();db.agreed={hours,from:t.e,date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};render();if(await save())toast('Agreed estimate saved: '+h(hours))}
-  else if(e.target.id==='unagreeBtn'){db.agreed=null;render();save()}});
+  try{if(e.target.id==='agreeBtn'){const t=totals();agreed=await QUESTAgreedEstimate.save($('agreePick').value==='e'?t.e:t.high,TOOL,t.e);render();toast('Agreed estimate saved: '+h(agreed.hours))}
+  else if(e.target.id==='unagreeBtn'){agreed=await QUESTAgreedEstimate.remove();render()}}
+  catch(err){console.error(err);toast('Not saved: '+(err.message||'unable to save'))}});
 
 /* ---------- form ---------- */
 $('activity').innerHTML='<option value="">Choose an activity</option>'+ACTIVITIES.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('');
@@ -162,22 +164,22 @@ Object.keys(LIMITS).forEach(k=>$(k).addEventListener('change',()=>{const raw=$(k
 /* ---------- toolbar ---------- */
 function replaceAll(next){db=copy(next);fillSettings();$('activity').value='';resetForm();render();return save()}
 const hasData=()=>dirty||JSON.stringify(db)!==JSON.stringify(blank());
-$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The tasks, team values and agreed estimate saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
-$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this estimate? All tasks, team values and the agreed estimate will be removed. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
+$('exampleBtn').onchange=async()=>{const pick=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!pick||(hasData()&&!confirm('Load the example? The tasks and team values saved in this tool will be replaced. This cannot be undone.')))return;if(await replaceAll(pick))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this estimate? All tasks and team values will be removed. The agreed estimate stays. This cannot be undone.'))return;if(await replaceAll(blank()))toast('Cleared')};
 $('excelBtn').onclick=()=>{if(!db.tasks.length){toast('Add a task first, then export.');return}
   const list=sorted(),t=totals(),rows=[['Three-Point Estimate (hours)'],[],['Test activity','Test task','Best','Most likely','Worst','Expected E','SD']];
   list.forEach(x=>{const n=rows.length+1;rows.push([ACTIVITIES[x.activity],x.name,x.a,x.m,x.b,{f:'(C'+n+'+4*D'+n+'+E'+n+')/6',v:E(x)},{f:'(E'+n+'-C'+n+')/6',v:SD(x)}])});
   const last=rows.length,r=c=>c+'4:'+c+last,T=last+1;
   rows.push(['Total','',{f:'SUM('+r('C')+')',v:t.a},{f:'SUM('+r('D')+')',v:sum(list,x=>x.m)},{f:'SUM('+r('E')+')',v:t.b},{f:'SUM('+r('F')+')',v:t.e},{f:'SQRT(SUMSQ('+r('G')+'))',v:t.sd}]);
   const S="'Three-Point'!",d=ref=>'ROUNDUP(ROUND('+ref+'/(B3*B4),9),0)',sumRows=[['Summary','Value'],['Range: number of SD',Number(db.level)],['Testers',db.people],['Test hours per person per day',db.perDay],['Cost per hour',db.rate||0],['Expected hours',{f:S+'F'+T,v:t.e}],['Standard deviation',{f:S+'G'+T,v:t.sd}],['Range from (hours)',{f:'MAX('+S+'C'+T+',B6-B2*B7)',v:t.low}],['Range to (hours)',{f:'MIN('+S+'E'+T+',B6+B2*B7)',v:t.high}],['Working days, expected',{f:d('B6'),v:days(t.e)}],['Working days, range from',{f:d('B8'),v:days(t.low)}],['Working days, range to',{f:d('B9'),v:days(t.high)}],['Cost, expected',{f:'B6*B5',v:t.e*(db.rate||0)}]];
-  if(db.agreed)sumRows.push(['Agreed estimate (hours), '+db.agreed.date,db.agreed.hours]);
+  if(agreed)sumRows.push(['Agreed estimate (hours), '+agreed.date,agreed.hours]);
   TestPROExport.saveWorkbook('QUEST_Three-Point-Estimate.xlsx',[{name:'Three-Point',headerRow:3,widths:[28,44,10,13,10,13,10],rows},{name:'Summary',headerRow:1,widths:[40,16],rows:sumRows}])};
 document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b===t);$(b.dataset.tab).hidden=b!==t});window.scrollTo(0,0)});
 
 /* ---------- start ---------- */
 fillSettings();preview();render();
-(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('threepoint',null);
-  if(stored&&Array.isArray(stored.tasks))db={...blank(),...stored};
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('threepoint',null);agreed=await QUESTAgreedEstimate.load();
+  if(stored&&Array.isArray(stored.tasks)){const {agreed:old,...rest}=stored;if(old)await QUESTToolData.save('estimate',agreed);db={...blank(),...rest}}
   ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillSettings();preview();render()}
 catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('main input,main select,main button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
 })();
