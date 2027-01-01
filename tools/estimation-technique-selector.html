@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>QUEST | Estimation Technique Selector</title>
+<style>
+:root{--navy:#0b192c;--blue:#17365d;--orange:#f97316;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--paper:#f8fafc;--shadow:0 4px 20px -2px rgba(11,25,44,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.container{max-width:1500px;width:100%;margin:0 auto;padding:0 22px}
+main{flex:1;padding-top:18px!important;padding-bottom:36px!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:9px;padding:8px 13px;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#f1f5f9}.btn.primary{background:#c2410c;border-color:#c2410c;color:#fff}.btn.primary:hover{background:#9a3412}
+.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+:is(.btn,.tab,input,select,textarea):focus-visible{outline:3px solid #f9731666;outline-offset:1px}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0b192c0a}
+.bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid transparent;background:none;color:#475569;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.tab.active{background:#fff1e7;color:#9a3412;border-color:#fed7aa}
+.project{font-weight:700;color:var(--blue);margin:0 0 12px;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.field textarea{min-height:62px;resize:vertical}.hint{font-size:12px;color:var(--muted);min-height:18px}
+.kpis{margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}.kpi b{font-size:23px;color:var(--navy);line-height:1.35}.kpi small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 0 0;min-width:0}legend{font-weight:800;color:var(--blue);font-size:13px;padding:0 8px 0 0}
+.score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px}#rows{min-width:1120px}
+th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
+.rpn{font-size:17px;font-weight:800;color:var(--navy)}.meter{height:5px;width:52px;margin:3px auto 0;background:#e9eef5;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--orange)}
+.flag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}.sev{background:#fee2e2;color:#991b1b;border-radius:6px;padding:2px 6px;font-weight:800}
+.note{display:block;color:#92400e;font-size:12px}.rowbtns{display:flex;flex-direction:column;gap:5px}.in-reg{font-size:12px;font-weight:700;color:#166534}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}.empty .actions{justify-content:center;margin-top:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.scale th:first-child,.scale td:first-child{width:64px;text-align:center;font-weight:800}.scale{margin-top:8px}
+dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24px));box-shadow:0 20px 60px #0b192c55;color:var(--ink)}dialog::backdrop{background:#0b192c88}dialog h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;font-size:13px;z-index:60;max-width:90vw}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+.row3{display:grid;gap:9px;margin-top:10px}.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:9px 12px;background:#fbfcfe}
+.pair .field textarea{min-height:52px}.field input,.field select,.field textarea{padding:6px 9px}.hint{font-size:12px;line-height:1.35}.panel{padding:14px 16px}
+.formfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.formfoot .score{margin:0 auto 0 0;font-size:15px;color:var(--navy)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.rate{width:100%;border:1px solid #cbd5e1;border-radius:9px;border-collapse:separate;border-spacing:0}.rate caption{text-align:left;font-weight:800;color:var(--blue);font-size:13px;padding:0 0 5px}.rate td,.rate th{padding:7px 10px;vertical-align:middle}.rate tr:first-child td{border-top:0}.rate select,.rate input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}.rate label{font-weight:700;color:var(--navy)}.rate .hint{min-height:0}
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+
+.ask{width:100%;border:1px solid #cbd5e1;border-radius:9px;border-collapse:separate;border-spacing:0;margin-top:10px}.ask td{padding:9px 12px;vertical-align:middle}.ask tr:first-child td{border-top:0}.ask label{font-weight:700;color:var(--navy)}.ask td:first-child{width:45%}.ask select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;background:#fff;font-size:13px}.k{display:block;font-size:12px;color:var(--muted)}
+.fac td{vertical-align:middle;padding:7px 10px}.fac{min-width:760px}.fac select,.fac input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}
+.best{border:1px solid #cbd5e1;border-left:4px solid var(--blue);border-radius:9px;padding:14px 16px;background:#fbfcfe}.best h3{font-size:20px;margin:2px 0 4px;color:var(--navy)}.best p{margin:0 0 10px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:10px 0 14px}.cols h4{margin:0 0 4px;font-size:13px;color:var(--blue)}.cols ul{margin:0;padding-left:18px}.cols li{margin:3px 0}
+.fit{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;background:#dcfce7;color:#166534}.fit.mid{background:#fef9c3;color:#713f12}.fit.low{background:#f1f5f9;color:#475569}.fit.no{background:#fee2e2;color:#991b1b}
+.next{margin:12px 0 0;font-size:13px}.cmp{min-width:820px}.cmp td{vertical-align:middle}
+@media(max-width:700px){.ask,.ask tbody,.ask tr,.ask td{display:block;width:100%!important}.ask td+td{border-top:0;padding-top:0}.cols{grid-template-columns:1fr}}
+</style><script src="../shared/quest-mode.js"></script></head><body>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>Estimation Technique Selector</h1><p>Which estimation technique fits this project? · Test Estimation</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../estimation-toolkit.html">← Test Estimation Toolkit</a><a class="quest-header-link" href="../management-dashboard.html">Project Dashboard</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><button class="tab active" type="button" data-tab="work">Choose a technique</button><button class="tab" type="button" data-tab="factors">Factors</button><button class="tab" type="button" data-tab="compare">Compare all</button><button class="tab" type="button" data-tab="ref">Reference</button></div><div class="actions"><select class="btn" id="exampleBtn" data-training-only aria-label="Load an example"><option value="">Load Example</option><option value="0">Mobile banking app</option><option value="1">Online shop</option><option value="2">SUV driver assistance</option><option value="3">Electric switch</option><option value="4">Hospital system upgrade</option></select><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="copyBtn" type="button">Copy Summary</button></div></div></nav>
+<main class="container">
+<p class="project" id="project">Loading project…</p>
+<div id="work">
+<section class="panel"><h2>Six questions about the project</h2><p class="sub" style="margin:0">The recommendation appears when all six are answered.</p><table class="ask"><tbody id="questions"></tbody></table></section>
+<section class="panel" aria-live="polite"><h2>Recommended technique</h2><div id="result"></div></section>
+</div>
+<div id="factors" hidden><section class="panel"><h2>What could move the estimate?</h2><p class="sub">Mark what is different in this project, and write why. Keep the list with your estimate as its assumptions.</p><div class="score" id="factorNow" style="margin:0 0 10px" aria-live="polite"></div><div class="wrap"><table class="fac"><thead><tr><th style="width:36%">Factor</th><th style="width:190px">Effect on test effort</th><th>Note</th></tr></thead><tbody id="factorRows"></tbody></table></div></section></div>
+<div id="compare" hidden></div>
+<div id="ref" hidden></div>
+</main>
+<footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+<div id="toast" role="status" hidden></div>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script>
+<script>
+(function(){
+'use strict';
+/* key: [question, short name, [answers]] */
+const Q={
+need:['What do you need most from the estimate?','Main need',['A quick first number','A range that shows the uncertainty','Agreement inside the team','A number based on real records']],
+life:['How is the project run?','Life cycle',['In phases, one after the other','In iterations (agile)','A mix of both']],
+data:['Which effort records do you have?','Records',['None that we trust','Similar past projects','Finished iterations of this project','Both']],
+people:['Who can estimate?','People',['Only one person','Two or more people from the team','A group of experts, for several rounds']],
+complex:['How complex is the work?','Complexity',['Simple and well known','Average','Complex or new to us']],
+time:['How much time do you have to estimate?','Time',['Less than an hour','A few hours','A day or more']]};
+const KEYS=Object.keys(Q),WEIGHT={need:2,life:1,data:1,people:1,complex:1,time:1},MAX=KEYS.reduce((n,k)=>n+2*WEIGHT[k],0);
+/* Points for each answer, in the order above: 0 does not fit, 1 possible, 2 fits well. */
+const T=[
+{name:'Three-Point Estimation',type:'Experts',url:'three-point-estimator.html',about:'Give each task a best, likely and worst case. The result is an expected value with a range.',p:{need:[0,2,1,0],life:[2,1,2],data:[2,1,1,1],people:[1,2,2],complex:[1,2,2],time:[0,2,2]}},
+{name:'Ratio',type:'Records',url:'ratio-extrapolation-estimator.html',about:'Take the test share of similar past projects and apply it to the development effort of this one.',p:{need:[2,1,0,2],life:[2,1,1],data:[0,2,0,2],people:[2,1,1],complex:[2,1,0],time:[2,2,1]}},
+{name:'Extrapolation',type:'Records',url:'ratio-extrapolation-estimator.html?tab=extra',about:'Carry the test effort of the finished iterations forward to the work that is left.',p:{need:[1,1,0,2],life:[0,2,1],data:[0,0,2,2],people:[2,1,1],complex:[2,1,0],time:[1,2,2]}},
+{name:'Planning Poker',type:'Experts',url:'group-estimation.html?method=poker',about:'The team picks cards in secret, shows them together, and discusses the lowest and the highest.',p:{need:[1,0,2,0],life:[0,2,1],data:[2,1,1,1],people:[0,2,2],complex:[1,2,2],time:[2,2,1]}},
+{name:'Wideband Delphi',type:'Experts',url:'group-estimation.html?method=delphi',about:'Experts estimate without names in several rounds, until the numbers are close.',p:{need:[0,1,2,0],life:[2,0,1],data:[2,1,1,1],people:[0,1,2],complex:[0,1,2],time:[0,1,2]}}];
+const WHY={
+need:['It gives a first number quickly.','It shows the uncertainty as a range.','It brings the team to one agreed number.','It is based on what the work really took before.'],
+life:['It suits a project that runs in phases.','It suits work in iterations.','It works when phases and iterations are mixed.'],
+data:['It does not need records.','Your past projects give it a base.','Your finished iterations give it a base.','It can use the records you have.'],
+people:['One person can do it.','Two or more people from the team are enough.','It makes good use of a group of experts.'],
+complex:['Simple and well-known work follows the records closely.','It handles work of average complexity.','It uses expert judgement, which helps with complex or new work.'],
+time:['It can be done in less than an hour.','It fits in a few hours.','You have enough time to do it properly.']};
+const CHECK={
+need:'It does not answer your main need directly.',
+life:['It is made for work in iterations. Split the work into similar parts first.','It is slow for many small items. Use it for the large ones.',''],
+data:['','','',''],
+people:['','',''],
+complex:['It may be more work than a simple project needs.','','Old records may not fit complex or new work. Check the result with an expert technique.'],
+time:['It needs more than an hour. Start with the largest tasks.','','']};
+const EXAMPLES=[
+{a:{need:2,life:1,data:3,people:1,complex:1,time:1},f:{basis:['less','User stories are reviewed with the business'],quality:['more','Security and recovery tests are required'],tools:['less','Regression on the main flows is automated'],env:['more','The bank test environment is shared with another team']}},
+{a:{need:3,life:1,data:2,people:0,complex:0,time:1},f:{process:['none','Same team and same way of working'],defects:['more','The last sprint had many payment defects']}},
+{a:{need:2,life:0,data:0,people:2,complex:2,time:2},f:{size:['more','Camera, radar and brakes work together'],quality:['more','Safety evidence is needed for every test'],skills:['more','Only two testers know the driving simulator'],place:['more','The supplier tests in another country']}},
+{a:{need:0,life:0,data:1,people:0,complex:0,time:0},f:{basis:['less','The requirements are complete and stable'],skills:['less','The team tested the previous model']}},
+{a:{need:1,life:2,data:0,people:1,complex:1,time:1},f:{basis:['more','Some requirements are still open'],leave:['more','The release is planned in the holiday season']}}];
+/* key: [area, factor, hint] */
+const F={
+basis:['Product','Quality of the requirements','Missing or unclear requirements add questions and rework'],
+size:['Product','Size and complexity of the product','Domain, environments and history of the product'],
+quality:['Product','Special quality needs','For example security, reliability or performance'],
+process:['Process','Stability of the process','A new or changing way of working adds effort'],
+tools:['Process','Automation and tools','Ready automation saves effort, new automation costs effort first'],
+env:['Process','Test environments and test data','Shared, late or unstable environments add waiting'],
+skills:['People','Skills and experience','Knowledge of the domain and of similar projects'],
+leave:['People','Holidays and motivation','Leave, other projects and overtime'],
+defects:['Test results','Defects found','How many, and how serious'],
+rework:['Test results','Rework and retesting','How often fixes come back'],
+place:['Context','Teams and locations','Several companies, teams or time zones, remote or in the office'],
+parts:['Context','Complexity of the project','Several systems or projects that depend on each other']};
+const EFFECT={more:'More effort',less:'Less effort',none:'No change'};
+const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let a={},f={},ready=false,toastTimer=null;
+const complete=()=>KEYS.every(k=>Number.isInteger(a[k]));
+
+/* ---------- decision ---------- */
+function blocked(t){if(t.name==='Ratio'&&t.p.data[a.data]===0)return'Needs records of similar past projects.';if(t.name==='Extrapolation'&&t.p.data[a.data]===0)return'Needs finished iterations of this project.';if(/Poker|Delphi/.test(t.name)&&a.people===0)return'Needs at least two people.';return''}
+function rank(){return T.map((t,i)=>({t,i,no:blocked(t),n:KEYS.reduce((s,k)=>s+t.p[k][a[k]]*WEIGHT[k],0)})).sort((x,y)=>(!!x.no)-(!!y.no)||y.n-x.n||x.i-y.i)}
+const why=t=>KEYS.filter(k=>t.p[k][a[k]]===2).map(k=>WHY[k][a[k]]);
+const check=t=>KEYS.filter(k=>t.p[k][a[k]]===0).map(k=>k==='need'?CHECK.need:CHECK[k][a[k]]).filter(Boolean);
+const fit=r=>r.no?'<span class="fit no">Not suitable</span>':'<span class="fit'+(r.n>=MAX*.75?'':r.n>=MAX*.5?' mid':' low')+'">'+r.n+' of '+MAX+'</span>';
+const open=(t,cls)=>t.url?'<a class="btn '+cls+'" href="'+t.url+'">Open '+t.name+'</a>':'';
+
+function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
+async function save(){if(!ready)return false;try{await QUESTToolData.save('esttechnique',{answers:a,factors:f});return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
+
+function pick(){const r=rank();return{r,best:r[0],second:r.slice(1).find(x=>!x.no)}}
+const checked=e=>Object.keys(F).filter(k=>f[k]?.e===e);
+function factorText(){const m=checked('more').length,l=checked('less').length,left=Object.keys(F).length-m-l-checked('none').length;$('factorNow').textContent=m+' could add effort, '+l+' could save effort, '+left+' not checked yet'}
+function render(){
+  KEYS.forEach(k=>{$('q-'+k).value=Number.isInteger(a[k])?a[k]:''});
+  if(!complete()){const left=KEYS.filter(k=>!Number.isInteger(a[k])).length;$('result').innerHTML='<div class="empty">'+(left===1?'1 question':left+' questions')+' left to answer.</div>';$('compare').innerHTML='<section class="panel"><h2>Compare all techniques</h2><div class="empty">Answer the six questions first.</div></section>';return}
+  const {r,best,second}=pick(),yes=why(best.t),no=check(best.t);
+  $('result').innerHTML='<div class="best">'+fit(best)+'<h3>'+best.t.name+'</h3><p>'+best.t.about+'</p><div class="cols"><div><h4>Why it fits</h4><ul>'+(yes.length?yes.map(x=>'<li>'+x+'</li>').join(''):'<li>It is the closest match, but no answer fits it fully.</li>')+'</ul></div>'+(no.length?'<div><h4>Check before you start</h4><ul>'+no.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'')+'</div>'+open(best.t,'primary')+'</div>'
+    +(second?'<div class="next"><b>Check the number with: '+second.t.name+'</b> '+fit(second)+' '+open(second.t,'small')+'</div>':'');
+  $('compare').innerHTML='<section class="panel"><h2>Compare all techniques</h2><p class="sub">Best match first, for the answers you gave.</p><div class="wrap"><table class="cmp"><thead><tr><th style="width:24%">Technique</th><th>Based on</th><th class="n">Match</th><th>Check before you start</th><th></th></tr></thead><tbody>'+r.map(x=>'<tr><td><b>'+x.t.name+'</b></td><td>'+x.t.type+'</td><td class="n">'+fit(x)+'</td><td>'+(x.no||check(x.t).join(' ')||'—')+'</td><td>'+open(x.t,'small')+'</td></tr>').join('')+'</tbody></table></div></section>';
+}
+
+/* ---------- actions ---------- */
+$('questions').innerHTML=KEYS.map(k=>'<tr><td><label for="q-'+k+'">'+Q[k][0]+'</label></td><td><select id="q-'+k+'"><option value="">Choose an answer</option>'+Q[k][2].map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select></td></tr>').join('');
+$('questions').addEventListener('change',e=>{if(!ready)return;const k=e.target.id.slice(2);if(e.target.value==='')delete a[k];else a[k]=Number(e.target.value);render();save()});
+$('factorRows').innerHTML=Object.keys(F).map(k=>'<tr><td><b>'+F[k][1]+'</b><span class="k">'+F[k][0]+' · '+F[k][2]+'</span></td><td><select id="f-'+k+'" data-k="'+k+'" aria-label="Effect of: '+F[k][1]+'"><option value="">Not checked</option>'+Object.keys(EFFECT).map(e=>'<option value="'+e+'">'+EFFECT[e]+'</option>').join('')+'</select></td><td><input id="n-'+k+'" data-k="'+k+'" dir="auto" maxlength="200" aria-label="Note on: '+F[k][1]+'"></td></tr>').join('');
+function fillFactors(){Object.keys(F).forEach(k=>{$('f-'+k).value=f[k]?.e||'';$('n-'+k).value=f[k]?.n||''});factorText()}
+$('factorRows').addEventListener('change',e=>{const k=e.target.dataset.k;if(!ready||!k)return;const x={e:$('f-'+k).value,n:$('n-'+k).value.trim()};if(x.e||x.n)f[k]=x;else delete f[k];factorText();save()});
+const hasData=()=>Object.keys(a).length+Object.keys(f).length>0;
+$('exampleBtn').onchange=async()=>{const x=EXAMPLES[$('exampleBtn').value];$('exampleBtn').value='';if(!x||(hasData()&&!confirm('Load the example? Your answers and factors saved in this project will be replaced. This cannot be undone.')))return;a={...x.a};f=Object.fromEntries(Object.entries(x.f).map(([k,[e,n]])=>[k,{e,n}]));render();fillFactors();if(await save())toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear your answers and factors? This cannot be undone.'))return;a={};f={};render();fillFactors();if(await save())toast('Cleared')};
+$('copyBtn').onclick=async()=>{if(!complete()){toast('Answer the six questions first.');return}const {best,second}=pick(),no=check(best.t);
+  const text=['Estimation technique: '+best.t.name,...KEYS.map(k=>Q[k][1]+': '+Q[k][2][a[k]]),'Why it fits: '+(why(best.t).join(' ')||'Closest match.'),...(no.length?['Check before you start: '+no.join(' ')]:[]),...(second?['Check the number with: '+second.t.name]:[]),...['more','less'].flatMap(e=>checked(e).map(k=>EFFECT[e]+': '+F[k][1]+(f[k].n?' ('+f[k].n+')':'')))].join('\n');
+  try{await navigator.clipboard.writeText(text);toast('Summary copied')}catch(e){console.error(e);toast('The browser did not allow copying')}};
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b===t);$(b.dataset.tab).hidden=b!==t});window.scrollTo(0,0)});
+
+/* ---------- start ---------- */
+$('ref').innerHTML='<section class="panel"><h2>The techniques</h2><p class="sub">Some techniques use records of real effort. Others use the judgement of experts.</p><div class="wrap"><table class="cmp"><thead><tr><th style="width:24%">Technique</th><th style="width:12%">Based on</th><th>What you do</th></tr></thead><tbody>'+T.map(t=>'<tr><td><b>'+t.name+'</b></td><td>'+t.type+'</td><td>'+t.about+'</td></tr>').join('')+'</tbody></table></div></section><section class="panel"><h2>How the match is calculated</h2><p class="formula">Each answer gives a technique 0 points (does not fit), 1 point (possible) or 2 points (fits well). The main need counts twice. The highest total is '+MAX+'.<br><b>Three fixed rules:</b> Ratio needs records of past projects, Extrapolation needs finished iterations, and Planning Poker and Wideband Delphi need at least two people.</p><p class="sub" style="margin:0">The points are a QUEST suggestion to start the discussion. Use a second technique to check an important estimate, and update the estimate when something changes.</p></section>';
+render();fillFactors();
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('esttechnique',null);
+  if(stored?.answers)KEYS.forEach(k=>{const v=stored.answers[k];if(Number.isInteger(v)&&Q[k][2][v])a[k]=v});
+  if(stored?.factors)Object.keys(F).forEach(k=>{const v=stored.factors[k];if(v)f[k]={e:EFFECT[v.e]?v.e:'',n:String(v.n||'')}});
+  ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');render();fillFactors()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('#work select,#factors select,#factors input,#exampleBtn,#clearBtn,#copyBtn').forEach(b=>b.disabled=true)}})();
+})();
+</script></body></html>
