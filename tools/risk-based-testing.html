@@ -3,6 +3,7 @@
 <html lang="en">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="../shared/quest-mode.js"></script>
 <title>TestPRO | Risk-Based Testing (RBT) Register &amp; TestPRO Quality Characteristics Matrix</title>
 <!-- Google Fonts with graceful offline system fallbacks -->
 <style>
@@ -1100,7 +1101,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <!-- Header -->
 <header class="quest-master-header">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>Risk-Based Testing (RBT) Register &amp; TestPRO Quality Characteristics Matrix</h1><p>TestPRO Workshop Tool — Quality Characteristics (FIRM SPFSC) &amp; RPN Assessment</p></div><div class="quest-master-actions">
-<button class="btn btn-header" id="btnLoadSampleSet" type="button">
+<button class="btn btn-header" id="btnLoadSampleSet" data-training-only type="button">
           Sample Risk Register Preset
         </button>
 <button class="btn btn-orange" id="btnSaveOffline" type="button">
@@ -2413,6 +2414,16 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       });
 
       document.getElementById('btnResetRegister').addEventListener('click', () => {
+        if (!window.QUESTMode?.isTraining()) {
+          if (risks.length && !confirm('Clear the register? All risks saved in this project will be removed. This cannot be undone.')) return;
+          risks = [];
+          persistRisks();
+          activeFilter = null;
+          exitEditMode();
+          renderAll();
+          showToast('Register cleared.');
+          return;
+        }
         if (risks.length && !confirm('Reset the register to the default risks? The risks saved in this project will be replaced. This cannot be undone.')) return;
         risks = JSON.parse(JSON.stringify(DEFAULT_RISKS));
         persistRisks();
