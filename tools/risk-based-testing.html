@@ -1121,6 +1121,10 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <span>2. TestPRO Quality Characteristics Guideline &amp; Examples</span>
 <span class="tab-pill">FIRM SPFSC Reference</span>
 </button>
+<a class="tab-btn" href="fmea.html" style="text-decoration:none">
+<span>3. FMEA</span>
+<span class="tab-pill">S × O × D</span>
+</a>
 </div>
 </nav>
 <main class="container">
@@ -1766,7 +1770,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       /* =====================================================================
        * TAB NAVIGATION
        * ===================================================================== */
-      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabButtons = document.querySelectorAll('.tab-btn[data-tab]');
       const tabPanels = document.querySelectorAll('.tab-panel');
       tabButtons.forEach((btn) => {
         btn.addEventListener('click', () => {

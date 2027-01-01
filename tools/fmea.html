@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>QUEST | FMEA</title>
+<style>
+:root{--navy:#0b192c;--blue:#17365d;--orange:#f97316;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--paper:#f8fafc;--shadow:0 4px 20px -2px rgba(11,25,44,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.container{max-width:1500px;width:100%;margin:0 auto;padding:0 22px}
+main{flex:1;padding-top:18px!important;padding-bottom:36px!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:9px;padding:8px 13px;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#f1f5f9}.btn.primary{background:#c2410c;border-color:#c2410c;color:#fff}.btn.primary:hover{background:#9a3412}
+.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+:is(.btn,.tab,input,select,textarea):focus-visible{outline:3px solid #f9731666;outline-offset:1px}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0b192c0a}
+.bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid transparent;background:none;color:#475569;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.tab.active{background:#fff1e7;color:#9a3412;border-color:#fed7aa}
+.project{font-weight:700;color:var(--blue);margin:0 0 12px;font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.field textarea{min-height:62px;resize:vertical}.hint{font-size:12px;color:var(--muted);min-height:18px}
+.kpis{margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}.kpi b{font-size:23px;color:var(--navy);line-height:1.35}.kpi small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:14px 0 0;min-width:0}legend{font-weight:800;color:var(--blue);font-size:13px;padding:0 8px 0 0}
+.score{font-size:13px;font-weight:700;margin-top:10px}.error{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.head .field{flex-direction:row;align-items:center}.head select{width:auto;padding:6px 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px}#rows{min-width:1180px}
+th{background:#f1f5f9;color:#475569;text-align:left;font-size:12px;padding:9px 10px;vertical-align:bottom}td{padding:10px;border-top:1px solid #edf1f5;vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:center;padding-left:5px;padding-right:5px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--navy)}td .k{display:block;font-size:12px;color:var(--muted)}td .p{margin:0 0 6px;white-space:pre-line}td .p:last-child{margin:0}
+.rpn{font-size:17px;font-weight:800;color:var(--navy)}.meter{height:5px;width:52px;margin:3px auto 0;background:#e9eef5;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--orange)}
+.flag{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:99px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}.sev{background:#fee2e2;color:#991b1b;border-radius:6px;padding:2px 6px;font-weight:800}
+.note{display:block;color:#92400e;font-size:12px}.rowbtns{display:flex;flex-direction:column;gap:5px}.in-reg{font-size:12px;font-weight:700;color:#166534}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}.empty .actions{justify-content:center;margin-top:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.scale th:first-child,.scale td:first-child{width:64px;text-align:center;font-weight:800}.scale{margin-top:8px}
+dialog{border:0;border-radius:13px;padding:20px;width:min(620px,calc(100vw - 24px));box-shadow:0 20px 60px #0b192c55;color:var(--ink)}dialog::backdrop{background:#0b192c88}dialog h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;font-size:13px;z-index:60;max-width:90vw}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g2{grid-template-columns:1fr}.container{padding:0 12px}.panel{padding:14px}.bar{position:static}}
+/* QUEST unified white master header — v7.3.04 */
+.quest-master-header{background:#fff;border-bottom:1px solid #d9e1eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;box-shadow:0 3px 14px rgba(15,35,60,.08);position:relative;z-index:30}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid #d9e1eb;padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:750}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#66758a;font-size:13px}
+.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quest-master-header .quest-header-version{font-size:11px;font-weight:800;color:#9a4b0b;border:1px solid #f3c99e;border-radius:99px;padding:6px 9px;background:#fff8ef;white-space:nowrap}
+.quest-master-header .quest-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d7e0ea;border-radius:9px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.quest-master-header .quest-header-link:hover{background:#fff4e9;border-color:#f5b77d;color:#9a3412}
+@media(max-width:900px){.quest-master-header{padding:11px 16px;gap:10px}.quest-master-header>.quest-master-logo{width:165px}}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+@media(max-width:420px){.quest-master-header>.quest-master-logo{width:112px}.quest-master-header>.quest-master-copy{flex-basis:calc(100% - 130px)}.quest-master-header .quest-master-copy h1{font-size:16px}.quest-master-header .quest-master-actions{gap:6px}.quest-master-header .quest-header-link{padding:7px 9px;font-size:11px}}
+
+</style></head><body>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"><div class="quest-master-copy"><h1>FMEA</h1><p>Failure Mode and Effects Analysis · Risk-Based Testing</p></div><div class="quest-master-actions"><span class="quest-header-version">v7.3.04</span><a class="quest-header-link" href="../management-dashboard.html">← Project Dashboard</a><a class="quest-header-link" href="../index.html">QUEST Home</a></div></header>
+<nav class="bar"><div class="container"><div class="tabs"><a class="tab" href="risk-based-testing.html">← Risk Register</a><button class="tab active" type="button" data-tab="work">FMEA Form</button><button class="tab" type="button" data-tab="scales">Rating Scales</button></div><div class="actions"><button class="btn" id="exampleBtn" type="button">Load Example</button><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="excelBtn" type="button">Export Excel</button></div></div></nav>
+<main class="container">
+<p class="project" id="project">Loading project…</p>
+<div id="work">
+<section class="panel"><div class="grid g5" id="info">
+<div class="field"><label for="product">Process / Product Name</label><input id="product" dir="auto"></div>
+<div class="field"><label for="responsible">Responsible</label><input id="responsible" dir="auto"></div>
+<div class="field"><label for="preparedBy">Prepared By</label><input id="preparedBy" dir="auto"></div>
+<div class="field"><label for="dateOrig">FMEA Date (Orig.)</label><input id="dateOrig" type="date"></div>
+<div class="field"><label for="dateRev">FMEA Date (Rev.)</label><input id="dateRev" type="date"></div>
+</div></section>
+<section class="grid g4 kpis" id="kpis"></section>
+<section class="panel" id="formPanel"><h2 id="formTitle">Add a failure mode</h2><p class="sub">RPN = Severity × Occurrence × Detection. A detection of 10 means today's controls would almost never catch it.</p>
+<form id="form" novalidate>
+<div class="grid g2"><div class="field"><label for="step">Process Step / Feature *</label><input id="step" dir="auto" placeholder="What is the process step or feature under investigation?"></div><div class="field"><label for="mode">Potential Failure Mode *</label><input id="mode" dir="auto" placeholder="In what ways could the step or feature go wrong?"></div></div>
+<div class="grid g3" style="margin-top:12px"><div class="field"><label for="effect">Potential Failure Effects</label><textarea id="effect" dir="auto" placeholder="What is the impact on the customer if this failure is not prevented or corrected?"></textarea></div><div class="field"><label for="cause">Potential Causes</label><textarea id="cause" dir="auto" placeholder="What causes the step or feature to go wrong?"></textarea></div><div class="field"><label for="controls">Current Controls</label><textarea id="controls" dir="auto" placeholder="What controls exist that either prevent or detect the failure?"></textarea></div></div>
+<fieldset><legend>Score today *</legend><div class="grid g3"><div class="field"><label for="s">Severity (1–10)</label><select id="s"></select><div class="hint" id="s-hint"></div></div><div class="field"><label for="o">Occurrence (1–10)</label><select id="o"></select><div class="hint" id="o-hint"></div></div><div class="field"><label for="d">Detection (1–10)</label><select id="d"></select><div class="hint" id="d-hint"></div></div></div><div class="score" id="nowScore" aria-live="polite"></div></fieldset>
+<fieldset><legend>Action</legend><div class="grid g3"><div class="field"><label for="action">Action Recommended</label><textarea id="action" dir="auto" placeholder="What would reduce the occurrence of the cause or improve detection?"></textarea></div><div class="field"><label for="taken">Actions Taken</label><textarea id="taken" dir="auto" placeholder="What actions were completed, and when?"></textarea></div><div class="field"><label for="resp">Responsible for the action</label><input id="resp" dir="auto"></div></div></fieldset>
+<fieldset><legend>Score after the action</legend><div class="grid g3"><div class="field"><label for="s2">Severity after (1–10)</label><select id="s2"></select></div><div class="field"><label for="o2">Occurrence after (1–10)</label><select id="o2"></select></div><div class="field"><label for="d2">Detection after (1–10)</label><select id="d2"></select></div></div><div class="score" id="afterScore" aria-live="polite"></div></fieldset>
+<p class="error" id="formError" role="alert" hidden></p>
+<div class="actions" style="margin-top:14px"><button class="btn primary" id="saveBtn" type="submit">Add to FMEA</button><button class="btn" id="cancelBtn" type="button" hidden>Cancel</button></div>
+</form></section>
+<section class="panel"><div class="head"><div><h2>Failure modes</h2><p class="sub" style="margin:0">A severity of 9 or 10 is always flagged, even when the RPN is low.</p></div><div class="actions"><div class="field"><label for="filter">Show</label><select id="filter"><option value="all">All</option><option value="sev">Severity 9–10</option><option value="open">Not re-scored yet</option></select></div><div class="field"><label for="sort">Sort by</label><select id="sort"><option value="rpn">Highest RPN</option><option value="sev">Highest severity</option><option value="entry">Order entered</option></select></div></div></div>
+<div id="list"></div></section>
+</div>
+<div id="scales" hidden></div>
+</main>
+<footer class="container">TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+<dialog id="regDialog" aria-labelledby="regTitle"><form id="regForm"><h2 id="regTitle">Send to the Risk Register</h2><p class="sub" id="regText"></p><div class="grid g2">
+<div class="field"><label for="regCat">Risk category</label><select id="regCat"></select></div><div class="field"><label for="regSub">Sub-characteristic</label><select id="regSub"></select></div>
+<div class="field"><label for="regProb">Probability (1–3)</label><select id="regProb"><option value="3">3 — High (Likely)</option><option value="2">2 — Medium (Possible)</option><option value="1">1 — Low (Rare)</option></select></div><div class="field"><label for="regImp">Impact (1–3)</label><select id="regImp"><option value="3">3 — High (Severe)</option><option value="2">2 — Medium (Moderate)</option><option value="1">1 — Low (Minor)</option></select></div></div>
+<p class="hint" id="regHint" style="margin:10px 0 0"></p><div class="actions" style="margin-top:14px"><button class="btn primary" type="submit">Add to Risk Register</button><button class="btn" id="regCancel" type="button">Cancel</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="../core/storage/project-repository.js"></script><script src="../core/storage/tool-data.js"></script><script src="../shared/testpro-export.js"></script>
+<script>
+(function(){
+'use strict';
+/* Rating scales: [rank, name, criteria]. */
+const SEVERITY=[
+[10,'Hazardous, without warning','May expose client to loss, harm or major disruption. Failure will occur without warning.'],
+[9,'Hazardous, with warning','May expose client to loss, harm or major disruption. Failure will occur with warning.'],
+[8,'Very High','Major disruption of service involving client interaction, resulting in either associate re-work or inconvenience to client.'],
+[7,'High','Minor disruption of service involving client interaction, resulting in either associate re-work or inconvenience to clients.'],
+[6,'Moderate','Major disruption of service not involving client interaction, resulting in either associate re-work or inconvenience to clients.'],
+[5,'Low','Minor disruption of service not involving client interaction, resulting in either associate re-work or inconvenience to clients.'],
+[4,'Very Low','Minor disruption of service involving client interaction that does not result in either associate re-work or inconvenience to clients.'],
+[3,'Minor','Minor disruption of service not involving client interaction that does not result in either associate re-work or inconvenience to clients.'],
+[2,'Very Minor','No disruption of service noticed by the client in any capacity, and no associate re-work or inconvenience to clients.'],
+[1,'None','No effect.']];
+const OCCURRENCE=[
+[10,'Very High','More than once per day, or at least 1 in 2. Failure is almost inevitable.'],
+[9,'Very High','Once every 3–4 days, or 1 in 3. Failure is almost inevitable.'],
+[8,'High','Once every week, or 1 in 8. Similar processes have often failed.'],
+[7,'High','Once every month, or 1 in 20. Similar processes have often failed.'],
+[6,'Moderate','Once every 3 months, or 1 in 80. Similar processes have had occasional failures.'],
+[5,'Moderate','Once every 6 months, or 1 in 400. Similar processes have had occasional failures.'],
+[4,'Moderate','Once a year, or 1 in 800. Similar processes have had occasional failures.'],
+[3,'Low','Once every 1–3 years, or 1 in 1,500. Isolated failures in similar processes.'],
+[2,'Very Low','Once every 3–6 years, or 1 in 3,000. Only isolated failures in almost identical processes.'],
+[1,'Remote','Once every 7+ years, or 1 in 6,000. No failures in almost identical processes.']];
+const DETECTION=[
+[10,'Almost Impossible','No known controls available to detect the failure mode.'],
+[9,'Very Remote','Very remote likelihood current controls will detect the failure mode.'],
+[8,'Remote','Remote likelihood current controls will detect the failure mode.'],
+[7,'Very Low','Very low likelihood current controls will detect the failure mode.'],
+[6,'Low','Low likelihood current controls will detect the failure mode.'],
+[5,'Moderate','Moderate likelihood current controls will detect the failure mode.'],
+[4,'Moderately High','Moderately high likelihood current controls will detect the failure mode.'],
+[3,'High','High likelihood current controls will detect the failure mode.'],
+[2,'Very High','Very high likelihood current controls will detect the failure mode.'],
+[1,'Almost Certain','Current controls are almost certain to detect the failure mode. Reliable detection controls are known with similar processes.']];
+/* Same categories and sub-characteristics as the Risk Register. */
+const CATEGORIES={"F": ["Functional Suitability", ["Completeness", "Correctness", "Appropriateness"]], "I": ["Interaction Capability", ["Appropriateness recognizability", "Learnability", "Operability", "User error protection", "User engagement", "Inclusivity", "User assistance", "Self-descriptiveness"]], "R": ["Reliability", ["Faultlessness", "Availability", "Fault tolerance", "Recoverability"]], "M": ["Maintainability", ["Modularity", "Reusability", "Analysability", "Modifiability", "Testability"]], "S": ["Safety", ["Operational constraint", "Risk identification", "Fail safe", "Hazard warning", "Safe integration"]], "P": ["Performance Efficiency", ["Time behaviour", "Resource utilization", "Capacity"]], "Fx": ["Flexibility", ["Adaptability", "Scalability", "Installability", "Replaceability"]], "Sc": ["Security", ["Confidentiality", "Integrity", "Non-repudiation", "Accountability", "Authenticity", "Resistance"]], "C": ["Compatibility", ["Co-existence", "Interoperability"]]};
+const EXAMPLE={info:{product:'SUV driver assistance (sample)',responsible:'',preparedBy:'',dateOrig:'',dateRev:''},items:[
+{id:1,step:'Radar/Sensor Input',mode:'"Ghost Braking" (False positive detection)',effect:'Sudden deceleration at high speed; risk of rear-end collision.',cause:'Shadow/Reflection interpreted as solid object.',controls:'Standard Signal Filtering.',s:10,o:4,d:7,action:'Implement "Sensor Fusion" (combining Radar + Camera data). The system should only brake if both sensors confirm the obstacle.',resp:'',taken:'',s2:10,o2:4,d2:2},
+{id:2,step:'Lane Centering',mode:'Lane Drift (Failure to detect lines)',effect:'Vehicle exits lane without driver input; potential side collision.',cause:'Faded road markings or glare on camera.',controls:'Visual lane-keep alerts.',s:9,o:5,d:4,action:'',resp:'',taken:'',s2:null,o2:null,d2:null},
+{id:3,step:'Speed Control',mode:'Failure to decelerate',effect:'SUV hits car in front; major harm/loss.',cause:'Software logic hang or sensor latency.',controls:'Emergency Brake Assist (EBA).',s:10,o:2,d:2,action:'',resp:'',taken:'',s2:null,o2:null,d2:null}]};
+const INFO=['product','responsible','preparedBy','dateOrig','dateRev'],TEXT=['step','mode','effect','cause','controls','action','taken','resp'],NOW=['s','o','d'],AFTER=['s2','o2','d2'],SCALE={s:SEVERITY,o:OCCURRENCE,d:DETECTION};
+const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const copy=v=>JSON.parse(JSON.stringify(v)),blank=()=>({info:{product:'',responsible:'',preparedBy:'',dateOrig:'',dateRev:''},items:[]});
+let db=blank(),risks=[],ready=false,editId=null,dirty=false,sendId=null,toastTimer=null,infoTimer=null;
+const product3=(a,b,c)=>a&&b&&c?a*b*c:null,rpn=x=>product3(x.s,x.o,x.d),rpn2=x=>product3(x.s2,x.o2,x.d2);
+
+function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},3200)}
+async function save(){if(!ready)return false;clearTimeout(infoTimer);infoTimer=null;try{await QUESTToolData.save('fmea',db);return true}catch(e){console.error(e);toast('Not saved: '+(e.message||'unable to save project data'));return false}}
+
+/* ---------- list ---------- */
+function para(text,label){return text?'<p class="p" dir="auto">'+(label?'<span class="k">'+label+'</span>':'')+esc(text)+'</p>':''}
+function render(){
+  const items=db.items,top=items.reduce((a,x)=>!a||rpn(x)>rpn(a)?x:a,null),sev=items.filter(x=>x.s>=9),done=items.filter(rpn2),before=done.reduce((n,x)=>n+rpn(x),0),after=done.reduce((n,x)=>n+rpn2(x),0);
+  const kpi=(label,value,small)=>'<div class="kpi"><span>'+label+'</span><b>'+value+'</b><small dir="auto">'+small+'</small></div>';
+  $('kpis').innerHTML=kpi('Failure modes',items.length,done.length+' re-scored after action')+kpi('Highest RPN',top?rpn(top):'—',top?esc(top.mode):'Nothing scored yet')+kpi('Severity 9–10',sev.length,'Review these whatever their RPN')+kpi('RPN change after action',done.length?(before+' → '+after):'—',done.length?'Total of the re-scored failure modes':'Re-score a failure mode to see this');
+  if(!items.length){$('list').innerHTML='<div class="empty">No failure modes yet. Add the first one above, or load the example to see how it works.</div>';return}
+  const f=$('filter').value,order=$('sort').value;
+  let shown=items.filter(x=>f==='sev'?x.s>=9:f==='open'?!rpn2(x):true);
+  if(order==='rpn')shown.sort((a,b)=>rpn(b)-rpn(a)||b.s-a.s);else if(order==='sev')shown.sort((a,b)=>b.s-a.s||rpn(b)-rpn(a));
+  if(!shown.length){$('list').innerHTML='<div class="empty">No failure modes match this view.</div>';return}
+  const max=rpn(top);
+  $('list').innerHTML='<div class="wrap"><table id="rows"><thead><tr><th style="width:17%">Step and failure mode</th><th style="width:21%">Effects and causes</th><th style="width:12%">Current controls</th><th class="n">S</th><th class="n">O</th><th class="n">D</th><th class="n">RPN</th><th style="width:20%">Action</th><th class="n">S, O, D after</th><th class="n">RPN after</th><th><span class="k">&nbsp;</span></th></tr></thead><tbody>'+shown.map(x=>{
+    const r=rpn(x),r2=rpn2(x),linked=risks.some(k=>k.id===x.riskId);
+    return '<tr data-id="'+x.id+'"><td dir="auto"><span class="k">'+esc(x.step)+'</span><b>'+esc(x.mode)+'</b>'+(x.s>=9?'<br><span class="flag">Severity '+x.s+'</span>':'')+'</td><td>'+(para(x.effect,'Effect')+para(x.cause,'Cause')||'—')+'</td><td>'+(para(x.controls)||'—')+'</td><td class="n"><span class="'+(x.s>=9?'sev':'')+'">'+x.s+'</span></td><td class="n">'+x.o+'</td><td class="n">'+x.d+'</td><td class="n"><span class="rpn">'+r+'</span><div class="meter"><i style="width:'+Math.max(3,Math.round(r/max*100))+'%"></i></div></td><td>'+(para(x.action,'Recommended')+para(x.taken,'Taken')+para(x.resp,'Responsible')||'—')+(r2&&!x.taken?'<span class="note">Re-scored, but no action taken is recorded.</span>':'')+'</td><td class="n">'+(r2?[x.s2,x.o2,x.d2].join(', '):'')+'</td><td class="n">'+(r2?'<span class="rpn">'+r2+'</span>':'<span class="k">Not re-scored<br>yet</span>')+'</td><td><div class="rowbtns"><button class="btn small" type="button" data-do="edit">Edit</button>'+(linked?'<span class="in-reg">In register as #'+x.riskId+'</span>':'<button class="btn small" type="button" data-do="send">Send to Register</button>')+'<button class="btn small" type="button" data-do="delete">Delete</button></div></td></tr>'}).join('')+'</tbody></table></div>';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||!ready)return;const id=Number(b.closest('tr').dataset.id),x=db.items.find(i=>i.id===id);if(!x)return;
+  if(b.dataset.do==='edit')startEdit(x);else if(b.dataset.do==='send')openSend(x);
+  else if(confirm('Delete "'+x.mode+'"? This cannot be undone.')){db.items=db.items.filter(i=>i.id!==id);if(editId===id)resetForm();render();save()}});
+$('filter').onchange=$('sort').onchange=render;
+
+/* ---------- form ---------- */
+const num=id=>Number($(id).value)||null;
+function fillScales(){for(const k of NOW){const opts=SCALE[k].map(r=>'<option value="'+r[0]+'">'+r[0]+' · '+r[1]+'</option>').join('');$(k).innerHTML='<option value="">Choose a score</option>'+opts;$(k+'2').innerHTML='<option value="">Not re-scored yet</option>'+opts}}
+function preview(){for(const k of NOW){const r=SCALE[k].find(r=>r[0]===num(k));$(k+'-hint').textContent=r?r[2]:''}
+  const a=NOW.map(num),b=AFTER.map(num),r=product3(...a),r2=product3(...b);
+  $('nowScore').textContent=r?'RPN = '+a.join(' × ')+' = '+r:'RPN appears when all three scores are chosen.';
+  $('afterScore').textContent=r2?'RPN after = '+b.join(' × ')+' = '+r2+(r?' (was '+r+')':''):b.some(Boolean)?'Choose all three scores to get the new RPN.':'Leave these until the action is done.'}
+function resetForm(){editId=null;dirty=false;$('form').reset();$('formTitle').textContent='Add a failure mode';$('saveBtn').textContent='Add to FMEA';$('cancelBtn').hidden=true;$('formError').hidden=true;preview()}
+function startEdit(x){if(dirty&&!confirm('Discard the changes in the form?'))return;resetForm();editId=x.id;TEXT.forEach(k=>$(k).value=x[k]||'');[...NOW,...AFTER].forEach(k=>$(k).value=x[k]||'');$('formTitle').textContent='Edit failure mode';$('saveBtn').textContent='Save Changes';$('cancelBtn').hidden=false;preview();$('formPanel').scrollIntoView({block:'start'});window.scrollBy(0,-64);$('step').focus({preventScroll:true})}
+$('form').addEventListener('input',()=>{dirty=true;preview()});
+$('cancelBtn').onclick=resetForm;
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready)return;
+  const x={};TEXT.forEach(k=>x[k]=$(k).value.trim());[...NOW,...AFTER].forEach(k=>x[k]=num(k));
+  const after=AFTER.filter(k=>x[k]).length,bad=!x.step?['step','Enter the process step or feature.']:!x.mode?['mode','Enter the failure mode.']:NOW.some(k=>!x[k])?[NOW.find(k=>!x[k]),'Choose severity, occurrence and detection.']:after&&after<3?[AFTER.find(k=>!x[k]),'Choose all three scores after the action, or leave all three empty.']:null;
+  $('formError').hidden=!bad;if(bad){$('formError').textContent=bad[1];$(bad[0]).focus();return}
+  if(editId){const i=db.items.findIndex(k=>k.id===editId);db.items[i]={...db.items[i],...x}}else db.items.push({id:Math.max(0,...db.items.map(k=>k.id))+1,...x});
+  const edited=editId;resetForm();render();if(await save())toast((edited?'Saved: ':'Added: ')+x.mode+' (RPN '+rpn(x)+')')});
+
+/* ---------- FMEA information ---------- */
+const fillInfo=()=>INFO.forEach(k=>$(k).value=db.info[k]||'');
+$('info').addEventListener('input',e=>{if(!ready)return;db.info[e.target.id]=e.target.value;clearTimeout(infoTimer);infoTimer=setTimeout(save,250)});
+window.addEventListener('pagehide',()=>{if(infoTimer)save()});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- toolbar ---------- */
+const hasData=()=>db.items.length||INFO.some(k=>db.info[k])||dirty;
+function replaceAll(next){db=copy(next);resetForm();fillInfo();render();return save()}
+$('exampleBtn').onclick=async()=>{if(hasData()&&!confirm('Load the example? The FMEA saved in this project will be replaced. This cannot be undone.'))return;if(await replaceAll(EXAMPLE))toast('Example loaded')};
+$('clearBtn').onclick=async()=>{if(hasData()&&!confirm('Clear this FMEA? All its failure modes will be removed. This cannot be undone.'))return;if(await replaceAll(blank()))toast('FMEA cleared')};
+$('excelBtn').onclick=()=>{if(!db.items.length){toast('Add a failure mode first, then export.');return}
+  const i=db.info,rows=[['FMEA Form'],['Process/Product Name:',i.product,'','Prepared By:',i.preparedBy],['Responsible:',i.responsible,'','FMEA Date (Orig.):',i.dateOrig,'','(Rev.):',i.dateRev],[],
+  ['Process Step/Input','Potential Failure Mode','Potential Failure Effects','SEVERITY (1 - 10)','Potential Causes','OCCURRENCE (1 - 10)','Current Controls','DETECTION (1 - 10)','RPN','Action Recommended','Resp.','Actions Taken','SEVERITY after (1 - 10)','OCCURRENCE after (1 - 10)','DETECTION after (1 - 10)','RPN after']];
+  db.items.forEach(x=>{const n=rows.length+1;rows.push([x.step,x.mode,x.effect,x.s,x.cause,x.o,x.controls,x.d,{f:'D'+n+'*F'+n+'*H'+n,v:rpn(x)},x.action,x.resp,x.taken,x.s2,x.o2,x.d2,{f:'IF(COUNT(M'+n+':O'+n+')=3,M'+n+'*N'+n+'*O'+n+',"")',v:rpn2(x)||''}])});
+  const scale=(name,data)=>({name,headerRow:1,widths:[10,28,90],rows:[['Ranking','Rating','Criteria'],...data]});
+  TestPROExport.saveWorkbook('QUEST_FMEA'+(i.product?'_'+i.product.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40):'')+'.xlsx',[{name:'FMEA',headerRow:5,widths:[24,28,32,12,28,14,26,13,9,36,16,30,12,14,13,9],rows},scale('Severity Scale',SEVERITY),scale('Occurrence Scale',OCCURRENCE),scale('Detection Scale',DETECTION)])};
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===t));$('work').hidden=t.dataset.tab!=='work';$('scales').hidden=t.dataset.tab!=='scales';window.scrollTo(0,0)});
+
+/* ---------- risk register ---------- */
+const probOf=o=>o>=7?3:o>=4?2:1,impOf=s=>s>=8?3:s>=4?2:1;
+function fillSubs(){$('regSub').innerHTML=CATEGORIES[$('regCat').value][1].map(s=>'<option>'+esc(s)+'</option>').join('')}
+$('regCat').onchange=fillSubs;$('regCancel').onclick=()=>$('regDialog').close();
+function openSend(x){sendId=x.id;$('regText').textContent=x.mode+' ('+x.step+')';$('regCat').value='F';fillSubs();$('regProb').value=probOf(x.o);$('regImp').value=impOf(x.s);$('regHint').textContent='Suggested from occurrence '+x.o+' and severity '+x.s+'. The register uses a 1–3 scale and does not include detection, so check both values.';$('regDialog').showModal()}
+$('regForm').addEventListener('submit',async e=>{e.preventDefault();const x=db.items.find(i=>i.id===sendId);if(!x)return;
+  try{const stored=await QUESTToolData.load('risk',{risks:[]}),list=Array.isArray(stored)?stored:(stored?.risks||[]),id=Math.max(0,...list.map(r=>r.id))+1;
+    list.push({id,category:$('regCat').value,subChar:$('regSub').value,item:x.mode+(x.effect?': '+x.effect:''),prob:Number($('regProb').value),impact:Number($('regImp').value),rma:x.action||'—',status:'Not Mitigated'});
+    await QUESTToolData.save('risk',Array.isArray(stored)?{risks:list}:{...stored,risks:list});risks=list;x.riskId=id;$('regDialog').close();render();if(await save())toast('Added to the Risk Register as #'+id)}
+  catch(err){console.error(err);$('regDialog').close();toast('Not sent: '+(err.message||'unable to save'))}});
+
+/* ---------- start ---------- */
+$('scales').innerHTML='<p class="formula"><b>RPN = Severity × Occurrence × Detection.</b> Each is rated from 1 to 10, so the RPN runs from 1 to 1,000. Adapt the wording to your product if the team agrees on it first.</p>'+[['Severity','How bad is the effect if the failure happens?',SEVERITY],['Occurrence','How often is the failure likely to happen?',OCCURRENCE],['Detection','How likely are current controls to catch it before the client does? A high score means it is hard to catch.',DETECTION]].map(s=>'<section class="panel"><h2>'+s[0]+'</h2><p class="sub">'+s[1]+'</p><div class="wrap"><table class="scale"><thead><tr><th>Score</th><th style="width:210px">Rating</th><th>Criteria</th></tr></thead><tbody>'+s[2].map(r=>'<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></div></section>').join('');
+$('regCat').innerHTML=Object.entries(CATEGORIES).map(([k,v])=>'<option value="'+k+'">'+k+' — '+v[0]+'</option>').join('');
+fillScales();preview();render();
+(async()=>{try{const c=await QUESTToolData.getContext(),stored=await QUESTToolData.load('fmea',null),risk=await QUESTToolData.load('risk',{risks:[]});
+  if(stored&&Array.isArray(stored.items))db={info:{...blank().info,...stored.info},items:stored.items};
+  risks=Array.isArray(risk)?risk:(risk?.risks||[]);ready=true;$('project').textContent='Active project: '+c.name+(c.code?' ('+c.code+')':'');fillInfo();render()}
+catch(e){console.error(e);$('project').innerHTML='No project is open, so nothing can be saved here. <a href="../management-suite.html">Open a project first</a>.';document.querySelectorAll('#work input,#work select,#work textarea,#work button,#exampleBtn,#clearBtn,#excelBtn').forEach(b=>b.disabled=true)}})();
+})();
+</script></body></html>
