@@ -27,6 +27,6 @@ if (!in_array($page, QUEST_OPEN_PAGES, true)) {
 }
 header('Content-Type: text/html; charset=utf-8');
 $html = (string)file_get_contents($file);
-$script = '<script src="' . $up . 'account/account.js" defer></script>';
+$script = '<script src="' . $up . 'account/request.js" defer></script><script src="' . $up . 'account/account.js" defer></script>';
 $at = stripos($html, '<title>'); // every QUEST page has one, in its head
 echo $at === false ? $html : substr($html, 0, $at) . $script . substr($html, $at);
