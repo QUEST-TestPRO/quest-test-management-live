@@ -2581,19 +2581,21 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 #testpro-sticky-toolbar .tp-preset-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
 #testpro-sticky-toolbar .tp-export-menu button{display:flex!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;width:100%!important}
 #testpro-sticky-toolbar .tp-export-menu button:disabled{opacity:.45;cursor:not-allowed}
+.quest-master-actions #testpro-sticky-toolbar{position:static;padding:0;border:0;box-shadow:none;background:none}
+.quest-master-actions #testpro-sticky-toolbar .tp-menu{left:auto!important;right:0!important}
+@media(max-width:760px){.quest-master-actions #testpro-sticky-toolbar .tp-menu{left:0!important;right:auto!important}}
 </style>
 <script id="testpro-global-toolbar-script">
 (function(){
  'use strict';
  const cfg={"clear":["btnClearFilters"],"reset":["btnResetRegister"],"export":["btnDownloadCSV"]};
  const header=document.querySelector('body > header, body > .sub-header');
- const title=(document.querySelector('h1')?.textContent||document.title||'TestPRO Workbench').trim();
  const bar=document.createElement('div');bar.id='testpro-sticky-toolbar';
- const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
- bar.append(label,actions);
+ bar.append(actions);
 
- if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ // The page header already shows the tool name and stays on screen, so the buttons sit in it.
+ if(header){(header.querySelector('.quest-master-actions')||header).append(bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
  updateOffset();window.addEventListener('resize',updateOffset);
