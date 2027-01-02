@@ -34,9 +34,10 @@ if (!$user['is_admin']) {
 <p id="message" class="message" role="alert"></p>
 <div id="content" hidden>
 <section class="card switch"><p id="loginState"></p><button type="button" id="loginSwitch"></button></section>
-<h2>Traffic</h2><div class="tiles" id="trafficTiles"></div>
-<section class="card"><h3>Visits</h3><div class="chart" id="visitsChart"></div></section>
-<div class="three"><section class="card"><h3>Top pages <small>times opened</small></h3><div id="pages"></div></section><section class="card"><h3>Where visitors came from <small>visits</small></h3><div id="sources"></div></section><section class="card"><h3>Device <small>visits</small></h3><div id="devices"></div></section></div>
+<h2>Registered users</h2><div class="tiles" id="memberTiles"></div>
+<section class="card"><h3>Visits by registered users</h3><div class="chart" id="visitsChart"></div></section>
+<div class="three"><section class="card"><h3>Top pages <small>times opened</small></h3><div id="pages"></div></section><section class="card"><h3>Where they came from <small>visits</small></h3><div id="sources"></div></section><section class="card"><h3>Device <small>visits</small></h3><div id="devices"></div></section></div>
+<h2>Visitors without login</h2><p class="lead">These numbers are less exact. They can include robots, and a browser that does not keep cookies counts as a new visitor on each page.</p><div class="tiles" id="guestTiles"></div>
 <h2>Registrations</h2><div class="tiles" id="userTiles"></div>
 <section class="card"><h3>New registrations</h3><div class="chart" id="joinChart"></div></section>
 <section class="card"><h3>Latest registrations</h3><div class="scroll"><table id="recent"></table></div></section>

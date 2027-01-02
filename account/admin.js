@@ -18,8 +18,8 @@
     const out=[];
     series.forEach((s,i)=>{
       const key=days===365?s.day.slice(0,7):Math.floor((i+(7-series.length%7)%7)/7);let g=out[out.length-1];
-      if(!g||g.key!==key)out.push(g={key,day:s.day,visits:0,registrations:0});
-      g.visits+=s.visits;g.registrations+=s.registrations;g.end=s.day;
+      if(!g||g.key!==key)out.push(g={key,day:s.day,visits:0,guestVisits:0,registrations:0});
+      g.visits+=s.visits;g.guestVisits+=s.guestVisits;g.registrations+=s.registrations;g.end=s.day;
     });
     return out.map(g=>({...g,label:date(g.day,days===365?{month:'short'}:short),full:date(g.day,short)+' to '+date(g.end,long)}));
   }
@@ -47,16 +47,17 @@
   }
   let last=null,turn=0;
   function draw(d){
-    const t=d.traffic,b=d.trafficBefore||{},u=d.users,data=group(d.series,d.days);
+    const m=d.members,mb=d.membersBefore||{},g=d.guests,gb=d.guestsBefore||{},u=d.users,data=group(d.series,d.days);
     $('since').textContent=d.since?'Visits counted since '+date(d.since,long)+'. Dates are in Cairo time.':'No visits counted yet.';
-    tiles($('trafficTiles'),[['Visits',t.visits,change(t.visits,b.visits)],['Visitors',t.visitors,change(t.visitors,b.visitors)],['Visitors who logged in',t.members,t.visitors?Math.round(t.members/t.visitors*100)+'% of visitors':''],['Pages opened',t.pages,change(t.pages,b.pages)]]);
+    tiles($('memberTiles'),[['People',m.people,change(m.people,mb.people)],['Visits',m.visits,change(m.visits,mb.visits)],['Pages opened',m.pages,change(m.pages,mb.pages)],['Pages in each visit',m.visits?Math.round(m.pages/m.visits*10)/10:0,'On average']]);
+    tiles($('guestTiles'),[['Visitors',g.visitors,change(g.visitors,gb.visitors)],['Visits',g.visits,change(g.visits,gb.visits)],['Pages opened',g.pages,change(g.pages,gb.pages)]]);
     tiles($('userTiles'),[['New registrations',u.new,change(u.new,u.newBefore)],['All users',u.total,u.paused?num(u.paused)+' paused':''],['Confirmed',u.confirmed,'Logged in at least once'],['Waiting',u.waiting,'Code sent, not used yet']]);
     tiles($('activityTiles'),[['Active today',u.today,''],['Active in 7 days',u.week,''],['Active in 30 days',u.month,''],['Stopped coming',u.quiet,'No visit for more than 30 days']]);
     chart($('visitsChart'),data,'visits','visit','visits');chart($('joinChart'),data,'registrations','registration','registrations');
     rows($('pages'),d.pages,pageName);rows($('sources'),d.sources,s=>s||'Direct, or not known');rows($('devices'),d.devices,s=>s.replace(/^./,c=>c.toUpperCase()));
     const status={active:'Confirmed',pending:'Waiting',blocked:'Paused'};
     table($('recent'),['Date','Name','Email','Company','Job role','Status'],d.recent.map(r=>[date(r.day,long),r.name,r.email,r.company,r.job_role,status[r.status]]),[]);
-    table($('table'),['Date','Visits','New registrations'],data.slice().reverse().map(x=>[x.full,num(x.visits),num(x.registrations)]),[1,2]);
+    table($('table'),['Date','Visits by registered users','Visits without login','New registrations'],data.slice().reverse().map(x=>[x.full,num(x.visits),num(x.guestVisits),num(x.registrations)]),[1,2,3]);
   }
   function drawSwitch(on){
     $('loginState').textContent=on?'Login is on. Only registered users can open the tools.':'Login is off. Anyone can open the tools without an account.';
