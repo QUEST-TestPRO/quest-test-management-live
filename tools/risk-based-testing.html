@@ -2008,7 +2008,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
         if (editId) {
           const idx = risks.findIndex((r) => r.id === Number(editId));
           if (idx !== -1) {
-            risks[idx] = { id: Number(editId), category, subChar, item: itemText, prob, impact, rma, status };
+            risks[idx] = { ...risks[idx], id: Number(editId), category, subChar, item: itemText, prob, impact, rma, status };
             showToast(`Updated Risk #${editId}`);
           }
           exitEditMode();
