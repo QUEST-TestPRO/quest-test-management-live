@@ -157,6 +157,7 @@ function quest_day(int $days = 0): string {
 
 /** Counts one opened page. A visit ends after 30 minutes without opening a page. Never call it after output has started. */
 function quest_count_view(string $page, ?array $user): void {
+    if (substr(quest_config()['site_url'], -7) === '/trial/') return; // the trial copy shares the database, and is only for our own tests
     $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || isset($_SERVER['HTTP_SEC_PURPOSE']) || $agent === ''
         || preg_match('/bot|crawl|spider|slurp|preview|monitor|headless|curl|wget|python|scan/i', $agent)) return;
